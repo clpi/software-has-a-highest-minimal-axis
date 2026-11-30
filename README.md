@@ -55,6 +55,19 @@ engaged hyperedge.
   supplied cache transitions and complete supplied outputs.
 - [solver/arena/README.md](solver/arena/README.md) — exact source pin,
   reproducible arena extraction, and lossless table encoding.
+- proof/Arena.lean, proof/Expect.lean — the coded arena module and the
+  expectations program from pull request 3, landed by the round 16
+  conflict resolution: the arena instance as coded Lean data at seeds
+  11 and 23 (instance files under solver/provenance/, in the landed
+  branch's array format, kept as provenance beside the arena instance
+  of record above — outside solver/instances/, whose inventory the
+  gate fixes explicitly), with the computation identities the expectations
+  rest on printed in proof/Axioms.lean and audited by the same gate.
+  The branch's own gate script and solver were not landed: the solver
+  of record and the gate of record are the ones above, and the
+  branch's Python companions (arena model, encoder, canonical
+  renderer, checker) are kept in solver/ as provenance for how the
+  coded arena was built.
 
 ## Headline results
 
