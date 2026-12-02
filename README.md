@@ -17,7 +17,8 @@ engaged hyperedge.
 - [solver/PARAMETRIC-REASONING.md](solver/PARAMETRIC-REASONING.md) — persistent
   online execution, exact Pareto frontiers and all-parameter regions, incrementally
   recertified finite-horizon control, complete frontiers of budget-feasible
-  adaptive policies, and empirical autonomous qualification.
+  adaptive policies, constructive selection of every Pareto identity, retained
+  successor evidence, and native autonomous qualification with measured-cost admission.
 - SPEC.md — the object, defined at agent proof
   resolution: the universe, variation and liveness, the
   emergence measure and the refinement vector,
@@ -53,6 +54,15 @@ engaged hyperedge.
   implementation is checked against this executed reference as well as the
   original definitions. Concrete incremental kernel certificates validate
   supplied cache transitions and complete supplied outputs.
+- proof/ReconcileTotality.lean, OnlineHmaTotality.lean — exact reconciliation
+  admission conditions and native compatible-update acceptance, deriving the
+  entire result's equality with fresh solving over the original definitions.
+- proof/ParetoAspiration.lean, PolicyAtlas.lean — a parameter family whose
+  selectable identities are exactly the complete frontier, and a finite
+  state-by-horizon policy atlas that reuses complete successor problems.
+- proof/HmaQualification.lean, OnlineQualification.lean — one native loop that
+  selects a batch, executes the certified witness update, checks actual work
+  against the model, and admits the outcome while preserving the component budget.
 - [solver/arena/README.md](solver/arena/README.md) — exact source pin,
   reproducible arena extraction, and lossless table encoding.
 - proof/Arena.lean, proof/Expect.lean — the coded arena module and the

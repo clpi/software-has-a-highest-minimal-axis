@@ -20,7 +20,8 @@ import verify
 
 ROOT = Path(__file__).resolve().parents[1]
 LANES = {"hma": "OnlineHma", "pareto": "OnlinePareto",
-         "controller": "OnlineController", "policy": "OnlinePolicy"}
+         "controller": "OnlineController", "policy": "OnlinePolicy",
+         "qualification": "OnlineQualification"}
 
 
 def modules_for(entries: list[str]) -> list[str]:

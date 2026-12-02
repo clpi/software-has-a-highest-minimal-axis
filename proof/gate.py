@@ -24,6 +24,23 @@ def require(condition: bool, message: str) -> None:
         raise RuntimeError(message)
 
 
+def axiom_printouts(output: str) -> dict[str, list[str]]:
+    """Parse complete records, allowing Lean to wrap a principle list only."""
+    pattern = re.compile(r"'([^']+)' (?:depends on axioms: \[([\w.,\s]*)\]|does not depend on any axioms)")
+    principles: dict[str, list[str]] = {}
+    position = 0
+    for match in pattern.finditer(output):
+        require(not output[position:match.start()].strip(), "Unexpected axiom audit output: " + output[position:match.start()])
+        name = match[1]
+        used = sorted(filter(None, (value.strip() for value in (match[2] or "").split(","))))
+        require(name not in principles, f"Duplicate axiom audit record: {name}")
+        require(set(used) <= ALLOWED, f"Nonstandard principle for {name}: {used}")
+        principles[name] = used
+        position = match.end()
+    require(not output[position:].strip(), "Unexpected axiom audit output: " + output[position:])
+    return principles
+
+
 def code_only(source: str) -> str:
     """Blank comments/strings for the restricted, fail-closed declaration census."""
     result = list(source)
@@ -195,23 +212,14 @@ def main() -> int:
                 pending = next_pending
             emit("Cold compilation: PASS (every Lean source; warnings as errors; isolated import path)")
             audit = build / "GateAudit.lean"
-            audit.write_text("\n".join([*("import " + module for module in sorted(modules)), "", *("#print axioms " + name for name in sorted(census))]) + "\n")
+            audit.write_text("\n".join([*("import " + module for module in sorted(modules)),
+                "set_option format.width 10000", "", *("#print axioms " + name for name in sorted(census))]) + "\n")
             result = subprocess.run([lean, "-DwarningAsError=true", str(audit)], cwd=build, env=env, text=True, capture_output=True)
             require(result.returncode == 0, "Axiom audit did not compile:\n" + result.stdout + result.stderr)
-            principles: dict[str, list[str]] = {}
-            for line in result.stdout.splitlines():
-                match = re.fullmatch(r"'([^']+)' depends on axioms: \[(.*)\]", line)
-                if match:
-                    name = match[1]
-                    used = sorted(filter(None, (value.strip() for value in match[2].split(","))))
-                else:
-                    match = re.fullmatch(r"'([^']+)' does not depend on any axioms", line)
-                    require(match is not None, "Unexpected axiom audit output: " + line)
-                    name, used = match[1], []
-                require(name not in principles, f"Duplicate axiom audit line: {name}")
-                require(set(used) <= ALLOWED, f"Nonstandard principle for {name}: {used}")
-                principles[name] = used
-                emit(line)
+            principles = axiom_printouts(result.stdout)
+            for name, used in principles.items():
+                emit(f"'{name}' depends on axioms: [{', '.join(used)}]" if used else
+                     f"'{name}' does not depend on any axioms")
             require(set(principles) == set(census), "Theorem census and axiom printouts disagree")
             for name, used in baseline["theorems"].items():
                 require(principles[name] == used, f"Axiom state changed for {name}")
@@ -256,8 +264,9 @@ def main() -> int:
                     "Unexpected online executable receipt")
             env["HMA_REASONING_BINARY"] = str(binary)
             emit("ONLINE EXECUTABLE: PASS (one fixed binary; runtime inputs; no campaign-specific compilation)")
-            for filename in ("online_check.py", "pareto_check.py", "controller_check.py", "policy_check.py",
-                             "autonomous_check.py", "reasoning_certificate_check.py"):
+            for filename in ("online_check.py", "admission_check.py", "pareto_check.py", "aspiration_check.py",
+                             "controller_check.py", "policy_check.py", "policy_certificate_check.py", "autonomous_check.py",
+                             "qualification_check.py", "reasoning_certificate_check.py"):
                 command = [sys.executable, str(ROOT / "solver" / filename)]
                 with subprocess.Popen(command, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE,
                                       stderr=subprocess.STDOUT, bufsize=1) as process:
@@ -267,7 +276,7 @@ def main() -> int:
                     require(process.wait() == 0, "Online reasoning gate failed: " + filename)
 
         require(digest_inputs() == input_digest, "Gate inputs changed during validation")
-        emit("GATE PASS: original proof baseline, materialized Lean transitions and complete renderer, kernel-checked incremental certificates, hypergraph/replay/counting proofs, online HMA, complete Pareto frontiers and parameter regions, incremental adaptive-policy certificates, globally optimal bounded controllers, empirical autonomous qualification, reconstruction, cumulative work, exponential controls, and byte-exact determinism")
+        emit("GATE PASS: original proof baseline, exact HMA admission and complete original-definition rendering, kernel-checked incremental certificates, hypergraph/replay/counting proofs, complete parametric Pareto identity coverage, retained adaptive-policy atlas and captured kernel receipts, globally optimal bounded controllers, native select/execute/measure/admit qualification, reconstruction, cumulative work, exponential controls, and byte-exact determinism")
         return 0
     except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as error:
         emit("REJECTED: " + str(error))

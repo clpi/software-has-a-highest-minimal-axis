@@ -337,9 +337,11 @@ byte before passing it to the same solver/checker used for X/D/E.
   equivalent reconstruction source.
 - The materialized Lean layer proves compatible transfer after behavior edits,
   correct accepted outputs, and reconstruction across different schema carrier
-  types. The Python transition code remains checked. General acceptance of
-  every compatible reconciliation is not proved; the batch Lean solver is
-  total under its stated premises. The compiled campaign driver stages the
+  types. The Python transition code remains checked. General reconciliation acceptance is now proved exactly for equal ordered
+  axis/component lists. The native bridge derives acceptance under stable
+  dimensions/scope/domains and the current clock, and derives full result
+  equality with a fresh solve over the original definitions. JSON encoding and
+  parsing remain checked boundaries. The compiled campaign driver stages the
   finite input trace; its current-state storage bound does not apply to that
   entire generated binary. The additional fixed online executable accepts
   requests after compilation and carries the same certified current state;

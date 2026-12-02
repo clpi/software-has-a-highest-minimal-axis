@@ -10,9 +10,9 @@ The original SPEC highest-minimal output keeps its original meaning. The resourc
 Pareto view adds a separate choice over every minimal sufficient vector. It does
 not rename a resource-preferred alternative as the original highest vector.
 
-## Four executable lanes
+## Five executable lanes
 
-One fixed executable supports four persistent JSON-lines lanes. It is compiled
+One fixed executable supports five persistent JSON-lines lanes. It is compiled
 before receiving the input model or any events. New inputs are read one request
 at a time, with no generated source for the future campaign.
 
@@ -21,7 +21,8 @@ at a time, with no generated source for the future campaign.
 | `hma` | SPEC finite-table computation | Current typed input, materialized pair-witness map, sequence/epoch |
 | `pareto` | Complete qualified catalogue or HMA minimal-vector resource view | Current profiles, pair-comparison cells, exact frontier regions |
 | `controller` | Finite-horizon worst-case scalar cost | Current finite model, parameters, state, all Bellman layers, accumulated cost vector |
-| `policy` | Complete budget-feasible adaptive-policy Pareto frontier | Current finite model, policy profiles and dependencies, comparison cells, remaining component budgets |
+| `policy` | Complete budget-feasible adaptive-policy Pareto frontier | Current finite model, complete state-by-horizon policy atlas and comparison cells, remaining component budgets |
+| `qualification` | Complete finite schedule for an ordered HMA corpus | One policy atlas, one materialized HMA prefix, unprocessed suffix, cumulative actual work |
 
 Run a lane using the public driver:
 
@@ -117,7 +118,50 @@ The complete Pareto frontier is broader than the set of points selected by
 positive linear weights. A kernel control preserves `(2,2)` on the frontier
 between `(0,3)` and `(3,0)` and proves that its primary-optimality region contains
 only the all-zero nonnegative weights. No unsupported point is silently dropped
-from the frontier.
+from the frontier. The shared aspiration selector below can also select each
+such identity, including points that the linear selector never selects.
+
+### Constructive coverage of every Pareto identity
+
+`ParetoAspiration.lean` adds integer targets `r`, nonnegative integer scales `s`,
+and a preferred numeric identity. It minimizes the full deterministic tuple
+
+\[
+\left(\max(0,\max_i s_i(c_i(p)-r_i)),\quad
+      \sum_i c_i(p),\quad \operatorname{rank}_{preferred}(p)\right),
+\]
+
+where the preferred identity has rank zero and every other identity has rank
+`id + 1`. The sum coordinate ensures nondominance even when all scales vanish.
+For any current frontier point `p`, choose its profile as the target, unit
+scales, and its own identity as preferred. The actual selector then returns
+exactly `p`. `selectable_iff_frontier` proves that the range of this parameter
+family is precisely the complete frontier; uniqueness of catalogue identities
+is explicit. Equal-profile identities are individually reachable.
+
+`selected_ranking_global` proves the entire deterministic ranking globally
+minimal over the catalogue. `threshold_exact` proves the exact componentwise
+threshold constraints. The existing cached region competitor records support
+both exact primary-optimality and exact winning-identity predicates. No second
+frontier representation is introduced.
+
+The `pareto` and `policy` lanes accept this shared preference representation:
+
+```json
+{"kind":"aspiration","target":[2,2],"scales":[1,1],"preferred":2}
+```
+
+A `preference` request carries that object and the current `seq`/`epoch`.
+`{"kind":"linear","weights":[1,0]}` restores linear selection. Existing
+weight-update operations also restore linear mode. Preference changes preserve
+the materialized comparison evidence and evaluate no new dominance predicates;
+ranking and serialization still execute.
+
+Generic Pareto identities belong to the current catalogue. Policy identities
+index the syntactic policy enumeration for the current carriers and remaining
+horizon. A numeric preferred policy ID retained after an outcome refers to the
+new, shorter-horizon enumeration; it does not designate the old policy's child
+automatically. Targets and scales retain their cost-coordinate meanings.
 
 ### HMA connection
 
@@ -131,9 +175,11 @@ predicate over the complete canonical subset space. The cost profile is
 
 The live-component coordinate is proved equal to the original `Hma.lam`.
 Resource costs are explicit declarations, not inferred wall-clock measurements.
-The selected resource vector is proved minimal sufficient, Pareto-nondominated,
-and globally weighted-optimal among all minimal sufficient vectors. It preserves
-the original engaged hyperedges by the sufficiency theorem.
+The selected resource vector is proved minimal sufficient and Pareto-nondominated.
+Linear mode is globally weighted-optimal among all minimal sufficient vectors;
+aspiration mode minimizes the declared aspiration ranking over the same complete
+catalogue. The selected vector preserves the original engaged hyperedges by the
+sufficiency theorem.
 
 For X, the original highest-minimal result remains `{a}`. With a resource cost
 of 10 for `a` and 0 for `c`, the resource frontier contains both vectors:
@@ -265,8 +311,8 @@ The selected policy satisfies
 
 A supported outcome from the actual selected record is proved to have an
 accepted feasible continuation. The complete remaining catalogue contains that
-continuation; feasibility is derived rather than assumed. Reoptimization is
-weighted-optimal among every budget-feasible adaptive policy. Pareto
+continuation; feasibility is derived rather than assumed. Reoptimization minimizes the active linear or aspiration objective among
+every budget-feasible adaptive policy. Pareto
 nondominance still holds against all structurally admissible policies, because
 any componentwise dominator would also fit the downward-closed budget box.
 The actual session totality theorem also proves that every carried state with
@@ -280,12 +326,45 @@ optimal under the new weights. Accumulated cost vectors belong to their current
 schema/commitment epoch; a rebase does not add numbers whose coordinate meanings
 have changed.
 
-At a changed observed state and reduced horizon, the policy lane constructs the
-new remaining-policy problem. That reconstruction is counted explicitly; it is
-not reported as a zero-cost suffix update. The scalar controller can instead
-retain its already computed lower Bellman layers across supported observations.
+### Retaining every successor problem
+
+`PolicyAtlas.lean` materializes every syntactic policy at every finite state and
+every retained horizon. Each actual vector-backed layer contains profiles,
+admission flags, dependency footprints and a certified unrestricted comparison
+matrix. Parent profiles are built from stored child summaries; `combine_exact`
+proves equality with the original recursive policy materializer.
+
+An accepted outcome drops the top layer and selects the complete lower-layer
+cell for the observed successor. `outcome_reuses_lower_atlas` proves that actual
+`acceptOutcome` carries that existing lower atlas. Budget projection filters it
+without evaluating a new dominance predicate. Every finite accepted outcome
+prefix performs zero new policy-record materializations and zero new dominance
+evaluations. Later preferences can select an unchosen continuation, including
+an unsupported frontier identity, because the whole successor problem remains.
+
+Model revision refreshes all retained cells bottom-up using the existing
+record dependency rules. Unchanged models perform zero new profile/dominance
+evaluations. Checkpoint reconstruction and rebase remain explicit cold work.
+The tradeoff is additional upfront work and storage: the atlas stores
+`states * sum(P(k), k=0..horizon)` records and every unrestricted cell's complete
+ordered comparison matrix. This is a deliberate latency/storage choice, not a
+proof of minimum runtime or memory.
+
+Policy metric semantics changed with this atlas: `comparisons_needed` and
+`comparisons_reused` describe the **unrestricted current policy cell**, marked
+by `comparison_scope = "unrestricted-policy-cell"`. The `comparisons` array is
+still the budget-filtered matrix, so its length need not equal the sum of those
+counters. `atlas_*` fields describe all retained state/horizon cells. Cold and
+revision counters are distinct. Cumulative counters describe accepted-transition
+evidence work; rejected revisions can perform work that is discarded and is
+not added to these persistent counters. They are not total CPU-work meters.
 
 ## Empirical autonomous qualification
+
+The original two-process harness remains a mandatory regression check. The new
+`qualification` lane additionally performs selection, execution, measurement,
+model checking and outcome admission within one fixed native Lean process.
+
 
 `autonomous_check.py` runs an actual decision-and-observation loop. Its finite
 task is to qualify all eight X rows in at most three nonempty batches. Every
@@ -318,6 +397,35 @@ Pareto nondominance and the cumulative bound. Reparameterization cannot silently
 abandon a prior component commitment. Every completed run qualifies all eight
 rows and introduces all 28 unordered pairs once.
 
+`HmaQualification.lean` retains a certified witness map and the unprocessed
+suffix of a fixed corpus. Its invariant says that the reverse of the processed
+row list followed by the remaining rows equals the complete contract. Each
+`perform` executes the actual `HmaReplay.insertRows` once and reads its pair
+work. The session retains no event history. Prefix reconstruction, receipt
+summation, cumulative pairs, and complete final original rendering are proved.
+
+`OnlineQualification.lean` constructs the finite schedule model internally.
+A public `tick` takes only the delivery clock: it does not accept a proposed
+action, empirical cost or outcome from the client. The selected policy action
+chooses the batch. The executor carries the actual materialized result and its
+cost vector, checks it against the model, verifies the successor and horizon,
+and only then admits the outcome. Mismatch returns an error and preserves the
+previous process state. Reusing the carried result avoids performing the batch
+again for output or admission.
+
+The mandatory native gate checks all five initial X frontier identities,
+continuous parameter changes, D, and empty/singleton E, with complete original
+HMA-definition agreement. Small captured transition values are checked by ordinary kernel reduction
+against the actual typed request/execute functions. Complete D/E renderings
+are checked against the original standing instances at the same prefixes;
+full fixture identity is required before binding those instances. Generic
+renderer refinement and fresh original-definition agreement cover the native
+string-hash boundary. Deliberately wrong
+internal models test cost mismatch, wrong successor, oversize batch and
+unfinished terminal refusal; corrupt observed receipts must also fail kernel
+reduction. The original full arena remains covered by the batch, incremental,
+HMA, and Pareto gates; exhaustive arena scheduling is not claimed.
+
 This empirically validates the executed finite model and these observations.
 It does not authenticate arbitrary supplied measurements or establish that
 every external system follows the declared transition/cost model.
@@ -341,8 +449,9 @@ For complete policy enumeration, `P(0)=1` and
 P(h+1)=a\,P(h)^o,
 \]
 
-where `a` and `o` are the declared action and outcome carrier sizes. This can
-grow doubly exponentially in the horizon. The complete policy Pareto lane pays
+where `a` and `o` are the declared action and outcome carrier sizes. For two
+outcomes, `PolicyAtlas.binary_policy_count` proves `P(h) = a^(2^h - 1)`. This can grow doubly
+exponentially in the horizon. The complete policy Pareto lane pays
 that explicit cost; no sampled or heuristically truncated policy universe is
 presented as complete. Its retained state is current-problem state, not an
 unbounded record of previous events. Storage counts do not bound the complete
@@ -356,8 +465,9 @@ against new execution; ordinary gate runs cannot rewrite them into agreement.
 `ReasoningControls.lean` contains concrete kernel proofs, and
 `reasoning_certificate_check.py` separately rejects false nearby result claims.
 
-The detailed receipts are `results/online.json`, `pareto.json`, `controller.json`,
-`policy.json`, `autonomous.json`, and `reasoning-certificates.json`. The full
+The detailed receipts are `results/online.json`, `admission.json`, `pareto.json`,
+`aspiration.json`, `controller.json`, `policy.json`, `policy-certificates.json`,
+`autonomous.json`, `qualification.json`, and `reasoning-certificates.json`. The full
 gate receipt remains `proof/CHECK.log`.
 
 The universal claims concern the actual Lean functions and explicit premises.

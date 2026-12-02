@@ -18,7 +18,7 @@ import solve
 import verify
 
 ROOT = Path(__file__).resolve().parents[1]
-MODULES = ("Exponential", "OnlineHma", "ParametricPareto", "HmaPareto", "OnlinePareto")
+MODULES = ("Exponential", "OnlineHma", "ParametricPareto", "HmaPareto", "ParetoAspiration", "OnlinePareto")
 
 
 def cold_build(build: Path, lean: str) -> None:
