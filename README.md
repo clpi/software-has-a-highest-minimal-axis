@@ -14,6 +14,10 @@ engaged hyperedge.
 
 ## Contents
 
+- [solver/COMPOSITIONAL-REASONING.md](solver/COMPOSITIONAL-REASONING.md) — exact
+  Pareto computation over finite coupled decision graphs, selected leaf
+  reconstruction, cumulative certified evidence across revisions and branches,
+  conflict-aware qualification, and streaming autonomous HMA arrivals/replay.
 - [solver/PARAMETRIC-REASONING.md](solver/PARAMETRIC-REASONING.md) — persistent
   online execution, exact Pareto frontiers and all-parameter regions, incrementally
   recertified finite-horizon control, complete frontiers of budget-feasible
@@ -63,6 +67,19 @@ engaged hyperedge.
 - proof/HmaQualification.lean, OnlineQualification.lean — one native loop that
   selects a batch, executes the certified witness update, checks actual work
   against the model, and admits the outcome while preserving the component budget.
+- proof/ParetoComposition.lean, ParetoCircuitSemantics.lean,
+  ParetoCircuitRealization.lean — finite dominance coverage, exact full-graph
+  frontier and ranking, every identity's constructive preference, and selected
+  derivation reconstruction through compatible additive composition.
+- proof/EvidenceArchive.lean, ParetoCircuitWork.lean, QualifiedEvidence.lean —
+  exact semantic reuse, cumulative distinct-key work, validated reconstruction,
+  branch merge and append-only positive/negative qualification evidence.
+- proof/BinaryCircuit.lean, StreamingQualification.lean — an exponential-choice
+  family with proved linear counted evaluation work, plus corpus extension and
+  reconstructed empirical work for the autonomous qualification loop.
+- proof/CircuitHypergraph.lean — exact identification of the entire circuit
+  decision universe with the pinned all-premise hypergraph closure, including
+  incremental support and cross-input compounding.
 - [solver/arena/README.md](solver/arena/README.md) — exact source pin,
   reproducible arena extraction, and lossless table encoding.
 - proof/Arena.lean, proof/Expect.lean — the coded arena module and the

@@ -120,6 +120,8 @@ class Native:
         errors = self.process.stderr.read()
         verify.need(not errors and self.process.returncode == 0,
                     "online Lean process failed: " + errors.decode(errors="replace"))
+        trailing = self.process.stdout.read()
+        verify.need(not trailing, "unexpected native trailing output after final response")
 
     def __enter__(self):
         return self

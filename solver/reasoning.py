@@ -21,7 +21,7 @@ import verify
 ROOT = Path(__file__).resolve().parents[1]
 LANES = {"hma": "OnlineHma", "pareto": "OnlinePareto",
          "controller": "OnlineController", "policy": "OnlinePolicy",
-         "qualification": "OnlineQualification"}
+         "qualification": "StreamingQualification", "circuit": "OnlineCircuit"}
 
 
 def modules_for(entries: list[str]) -> list[str]:
@@ -53,10 +53,11 @@ def command(args: list[str], *, env: dict, cwd: Path | None = None, timeout: int
     return result
 
 
-def cold_build(build: Path, lean: str, lanes: list[str] | None = None) -> None:
+def cold_build(build: Path, lean: str, lanes: list[str] | None = None,
+               extra_modules: list[str] | None = None) -> None:
     build.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, LEAN_PATH=str(build.resolve()))
-    for module in modules_for([LANES[k] for k in lanes or LANES]):
+    for module in modules_for([LANES[k] for k in lanes or LANES] + (extra_modules or [])):
         source = build / (module + ".lean")
         shutil.copyfile(ROOT / "proof" / source.name, source)
         command([lean, "-DwarningAsError=true", "-o", str(source.with_suffix(".olean")), str(source)],
