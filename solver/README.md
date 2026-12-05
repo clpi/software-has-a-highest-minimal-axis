@@ -62,6 +62,13 @@ gate checks exact frontiers, global bounded policy optimality, parameter regions
 dependency-based recertification, remaining component commitments, and an
 empirical autonomous qualification loop.
 
+[COMPOSITIONAL-REASONING.md](COMPOSITIONAL-REASONING.md) adds the `circuit` lane:
+coupled finite decisions, exact compositional Pareto pruning, complete identity
+selection, reconstructed contributing leaves, and certified semantic evidence
+that compounds across revisions and branches. The `qualification` lane now
+accepts new corpus suffixes and reconstructs full continuation from compact
+batch witnesses. Both use the same mandatory cold gate and fixed executable.
+
 `incremental.py` accepts a strict JSON campaign with `schema: 1`, an `initial`
 instance (or checkpoint), and `events`. Each event supplies the next contiguous
 `seq`, current schema `epoch`, an `op`, and its operation's payload. For example,

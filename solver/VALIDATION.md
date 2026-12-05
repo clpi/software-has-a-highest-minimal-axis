@@ -141,9 +141,9 @@ is executable evidence, not a new closed theorem for its complete result.
 
 The fixed native executable receives each request after compilation and carries
 current certified state across requests. It exposes the HMA, Pareto, scalar
-controller, budget-constrained policy and combined qualification lanes described in
+controller, budget-constrained policy, streaming qualification and circuit lanes described in
 [PARAMETRIC-REASONING.md](PARAMETRIC-REASONING.md). The mandatory gate runs all
-five against one freshly built executable and compares their reports with new
+six against one freshly built executable and compares their reports with new
 execution; a stale report fails rather than being overwritten.
 
 | Check | Recorded coverage | Required agreement |
@@ -262,6 +262,73 @@ Detailed receipts are [results/admission.json](results/admission.json),
 [results/policy-certificates.json](results/policy-certificates.json), and
 [results/qualification.json](results/qualification.json).
 
+## Compositional and cumulative reasoning
+
+[COMPOSITIONAL-REASONING.md](COMPOSITIONAL-REASONING.md) states the graph
+semantics, public protocol, proof endpoints and counter meanings. The complete
+typed graph evaluator has a universal frontier-membership equivalence to
+exhaustive evaluation. Its actual selector has full-ranking optimality and a
+constructive parameter witness for every Pareto identity. General selected
+reconstruction derives the exact point, every compatibility/qualification test,
+and each reported leaf's membership from the graph's structural bounds.
+
+`CircuitHypergraph.lean` identifies the entire exhaustive decision universe
+with the pinned all-premise qualification closure, then derives actual
+frontier exactness and selection optimality over that universe. It instantiates
+the existing incremental-closure theorem for old/new circuits and proves
+cross-input compounding under fixed rules. In the native cross-branch campaign,
+neither branch has a qualified solution alone; their complementary evidence
+creates one joint solution after merge. A conflicting witness then revokes it.
+The native engine remains the compositional evaluator, with the canonical
+hypergraph serving as its proved semantic interpretation.
+
+The generic evidence archive proves exact evaluator agreement, validated
+restore, compaction, extensional branch merge laws and a cumulative equation:
+for graph evaluations without intervening compaction or external archive imports,
+new evaluations equal distinct requested keys absent from the initial archive.
+`ParetoCircuitWork` proves that the actual graph evaluator satisfies this
+equation, including zero recomputation for every previously evaluated version
+while its evidence is retained. Positive/negative witness knowledge grows by
+append/merge; conflicts revoke admission rather than choosing a branch's claim.
+
+For the binary family, `BinaryCircuit.exact_cold_work` proves actual cold work
+for every size. With `n` binary factors, the exhaustive universe has `2^n`
+distinct identities, each of the `n` graph nodes retains one entry, the root
+frontier contains identity zero, and work is exactly `n+1` semantic evaluations,
+`n+3` dominance tests, `n-1` compatibility tests and `n+2` normalizer inputs
+(`n >= 1`). This is a theorem about those named operations on that family,
+not a global running-time bound. The 64-factor native capture is checked at
+`2^64` capacity. An eight-factor equal-profile case retains all 256 identities.
+
+The mandatory circuit gate records 123 native replies, 25 complete captured
+observations, 30 audited kernel obligations and nine false claims refused. It
+compares all node tables with an unpruned Cartesian oracle on small graphs and
+verifies every native observation field, including work and realization. It checks X/D/E/arena candidates freshly against the
+original definitions. Actual JSON transition prefixes are then independently
+kernel-reduced; both the typed carried-state projection and complete emitted
+observation must equal the captured native values. Snapshots additionally expose
+the archived evidence and branch definitions to that complete observation
+comparison. False outputs must produce exactly the logical false-proposition
+diagnostic; unrelated compilation failure cannot pass a corruption control.
+The full native transcript runs twice byte-for-byte, and unexpected trailing
+stdout is explicitly refused. See [results/circuit.json](results/circuit.json).
+
+The streaming gate records six campaigns, eight arrivals, 46 complete
+producer-to-restored checkpoint suffixes, 17 distinct original-definition input
+checks, six ordinary-kernel obligations and seven false claims refused. It also
+checks 13 inconsistent snapshots. X arrives and executes as `[1,2,1,2,0,1,1]`
+in one campaign and `[2,6]` in another. Both reconstruct the same complete HMA
+result and 28 cumulative pair evaluations. Their batch/tariff totals remain
+different: `(6,12)` and `(2,40)`. The system preserves measured history where
+it matters rather than claiming different schedules incurred identical costs.
+See [results/streaming.json](results/streaming.json).
+
+Circuit snapshots deliberately reset historical process counters and report
+their real validation/reconstruction cost separately. Their determinism check
+compares identical restored processes. Streaming qualification snapshots retain
+the necessary batch witnesses and compare each restored reply with the original
+producer's complete suffix. Neither protocol authenticates external provenance.
+
 ## Not landed / cannot say
 
 All SPEC section 7 computation/output obligations are implemented for the
@@ -308,7 +375,20 @@ The boundaries below remain explicit:
   model, cost coordinates, supported outcomes, horizon and remaining commitment.
   It does not cover undeclared alternatives, arbitrary real parameters, unknown
   physical outcomes, or an unbounded future. The combined qualification lane
-  consumes a fixed finite corpus and does not exhaustively schedule the arena.
+  accepts extending corpus suffixes with a new finite commitment at each arrival;
+  it does not exhaustively schedule the arena or optimize earlier choices with
+  foreknowledge of later arrivals.
+- The circuit engine has exact finite additive graph semantics. Factorization,
+  separator retention and interaction tables are explicit input. Automatic
+  extraction from arbitrary software, automatic optimal elimination order,
+  non-additive pruning and universal model fidelity are not implemented.
+  Positive/negative witness facts qualify declared assignments; they do not
+  authenticate real-world evidence. Compatible branch merge and exact semantic
+  archive import are local operations, not distributed durable transactions.
+- Circuit work counts exclude key construction, witness filtering, archive
+  lookup, selected derivation traversal, ranking and serialization. The full
+  frontier can be exponential. Exact work/reuse theorems do not prove a globally
+  fastest implementation or globally minimum memory use.
 - Arena evidence covers the pinned model, seed 11, period 8, and its full
   1,152-row contract. It does not establish physical-world fidelity, all seeds
   or periods, or universal planner optimality. The coordinator artifact named

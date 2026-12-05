@@ -10,9 +10,9 @@ The original SPEC highest-minimal output keeps its original meaning. The resourc
 Pareto view adds a separate choice over every minimal sufficient vector. It does
 not rename a resource-preferred alternative as the original highest vector.
 
-## Five executable lanes
+## Six executable lanes
 
-One fixed executable supports five persistent JSON-lines lanes. It is compiled
+One fixed executable supports six persistent JSON-lines lanes. It is compiled
 before receiving the input model or any events. New inputs are read one request
 at a time, with no generated source for the future campaign.
 
@@ -22,7 +22,12 @@ at a time, with no generated source for the future campaign.
 | `pareto` | Complete qualified catalogue or HMA minimal-vector resource view | Current profiles, pair-comparison cells, exact frontier regions |
 | `controller` | Finite-horizon worst-case scalar cost | Current finite model, parameters, state, all Bellman layers, accumulated cost vector |
 | `policy` | Complete budget-feasible adaptive-policy Pareto frontier | Current finite model, complete state-by-horizon policy atlas and comparison cells, remaining component budgets |
-| `qualification` | Complete finite schedule for an ordered HMA corpus | One policy atlas, one materialized HMA prefix, unprocessed suffix, cumulative actual work |
+| `qualification` | Finite schedule for an extending ordered HMA corpus | One policy atlas, one materialized HMA prefix, unprocessed suffix, cumulative actual work and reconstructible batch witnesses |
+| `circuit` | Coupled finite additive decision graph | Exact intermediate frontiers, selected derivation, certified semantic archive and compatible evidence branches |
+
+The circuit operations, compositional completeness proofs, cumulative reuse,
+scoped witness merge, and streaming qualification checkpoint protocol are
+documented in [COMPOSITIONAL-REASONING.md](COMPOSITIONAL-REASONING.md).
 
 Run a lane using the public driver:
 
@@ -398,11 +403,16 @@ abandon a prior component commitment. Every completed run qualifies all eight
 rows and introduces all 28 unordered pairs once.
 
 `HmaQualification.lean` retains a certified witness map and the unprocessed
-suffix of a fixed corpus. Its invariant says that the reverse of the processed
+suffix of the current corpus. Its invariant says that the reverse of the processed
 row list followed by the remaining rows equals the complete contract. Each
 `perform` executes the actual `HmaReplay.insertRows` once and reads its pair
 work. The session retains no event history. Prefix reconstruction, receipt
 summation, cumulative pairs, and complete final original rendering are proved.
+`StreamingQualification.lean` extends this state to new corpus suffixes without
+rebuilding the processed witness map. Its checkpoint retains the batch witnesses
+needed to reconstruct commitments and exact continuation; arrivals start an
+explicit new future commitment. See the streaming protocol in
+[COMPOSITIONAL-REASONING.md](COMPOSITIONAL-REASONING.md).
 
 `OnlineQualification.lean` constructs the finite schedule model internally.
 A public `tick` takes only the delivery clock: it does not accept a proposed

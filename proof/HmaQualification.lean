@@ -240,4 +240,150 @@ theorem perform_all_output_original {I : Inst A V B W} (s : Session I)
       (HmaReplay.solve I s.state.property.1 prefer).value :=
   completed_output_original _ (perform_all_complete s) prefer
 
+/- New evidence extends the unprocessed suffix.  The materialized witness
+   state is transported, not rebuilt, and its actual work summaries survive. -/
+def extend {I J : Inst A V B W} (s : Session I) (extra : List (A → V))
+    (compatible : Compatible I J s.state.val.rows)
+    (extended : J.contract = I.contract ++ extra) : Session J :=
+  { state := ⟨s.state.val, compatible_valid I J s.state.val s.state.property compatible⟩
+    remaining := s.remaining ++ extra
+    partition := by rw [← List.append_assoc, s.partition, ← extended]
+    cumulative := s.cumulative
+    cumulative_exact := s.cumulative_exact
+    batches := s.batches
+    tariff := s.tariff }
+
+omit [LawfulBEq A] in
+theorem extend_state {I J : Inst A V B W} (s : Session I) (extra : List (A → V))
+    (compatible : Compatible I J s.state.val.rows)
+    (extended : J.contract = I.contract ++ extra) :
+    (extend s extra compatible extended).state.val = s.state.val := rfl
+
+omit [LawfulBEq A] in
+theorem extend_remaining {I J : Inst A V B W} (s : Session I) (extra : List (A → V))
+    (compatible : Compatible I J s.state.val.rows)
+    (extended : J.contract = I.contract ++ extra) :
+    (extend s extra compatible extended).remaining = s.remaining ++ extra := rfl
+
+omit [LawfulBEq A] in
+theorem extend_summaries {I J : Inst A V B W} (s : Session I) (extra : List (A → V))
+    (compatible : Compatible I J s.state.val.rows)
+    (extended : J.contract = I.contract ++ extra) :
+    (extend s extra compatible extended).cumulative = s.cumulative ∧
+      (extend s extra compatible extended).batches = s.batches ∧
+      (extend s extra compatible extended).tariff = s.tariff := ⟨rfl, rfl, rfl⟩
+
+omit [LawfulBEq A] in
+theorem extend_partition {I J : Inst A V B W} (s : Session I) (extra : List (A → V))
+    (compatible : Compatible I J s.state.val.rows)
+    (extended : J.contract = I.contract ++ extra) :
+    (extend s extra compatible extended).state.val.rows.reverse ++
+      (extend s extra compatible extended).remaining = J.contract :=
+  (extend s extra compatible extended).partition
+
+omit [BEq A] [LawfulBEq A] [Hashable A] [BEq B] [LawfulBEq B] [Hashable B] in
+theorem compatible_trans (I J K : Inst A V B W) (rows : List (A → V))
+    (first : Compatible I J rows) (second : Compatible J K rows) : Compatible I K rows := by
+  refine ⟨first.1.trans second.1, first.2.1.trans second.2.1, ?_⟩
+  intro x hx b hb
+  exact (first.2.2 x hx b hb).trans (second.2.2 x hx b (first.2.1 ▸ hb))
+
+omit [LawfulBEq A] in
+theorem extend_compose {I J K : Inst A V B W} (s : Session I)
+    (left right : List (A → V))
+    (first : Compatible I J s.state.val.rows)
+    (firstContract : J.contract = I.contract ++ left)
+    (second : Compatible J K (extend s left first firstContract).state.val.rows)
+    (secondContract : K.contract = J.contract ++ right) :
+    extend (extend s left first firstContract) right second secondContract =
+      extend s (left ++ right) (compatible_trans I J K s.state.val.rows first second)
+        (by rw [secondContract, firstContract, List.append_assoc]) := by
+  simp only [extend]
+  congr 1
+  exact List.append_assoc ..
+
+theorem extend_finish {I J : Inst A V B W} (s : Session I) (extra : List (A → V))
+    (compatible : Compatible I J s.state.val.rows)
+    (extended : J.contract = I.contract ++ extra) (schedule : List Nat)
+    (covers : s.remaining.length + extra.length ≤ schedule.sum)
+    (prefer : List A → List A → Bool) :
+    (output (replay (extend s extra compatible extended) schedule) prefer).value =
+      (HmaReplay.solve J (extend s extra compatible extended).state.property.1 prefer).value ∧
+    (replay (extend s extra compatible extended) schedule).cumulative =
+      cumulativePairs J.contract.length := by
+  have h : (extend s extra compatible extended).remaining.length ≤ schedule.sum := by
+    simpa only [extend_remaining, List.length_append] using covers
+  exact ⟨replay_output_original _ _ h _, replay_cumulative_complete _ _ h⟩
+
+omit [LawfulBEq A] in
+theorem extend_segmentation_state {I J K : Inst A V B W} (s : Session I)
+    (left right : List (A → V))
+    (first : Compatible I J s.state.val.rows)
+    (firstContract : J.contract = I.contract ++ left)
+    (second : Compatible J K (extend s left first firstContract).state.val.rows)
+    (secondContract : K.contract = J.contract ++ right)
+    (direct : Compatible I K s.state.val.rows)
+    (directContract : K.contract = I.contract ++ (left ++ right)) :
+    (extend (extend s left first firstContract) right second secondContract).state.val =
+      (extend s (left ++ right) direct directContract).state.val ∧
+    (extend (extend s left first firstContract) right second secondContract).remaining =
+      (extend s (left ++ right) direct directContract).remaining ∧
+    (extend (extend s left first firstContract) right second secondContract).cumulative =
+      (extend s (left ++ right) direct directContract).cumulative := by
+  exact ⟨rfl, List.append_assoc .., rfl⟩
+
+theorem replay_append {I : Inst A V B W} (s : Session I) (left right : List Nat) :
+    replay s (left ++ right) = replay (replay s left) right := by
+  induction left generalizing s with
+  | nil => rfl
+  | cons k ks ih => exact ih (perform s k).1
+
+theorem replay_without_zero_batches {I : Inst A V B W} (s : Session I) (schedule : List Nat) :
+    replay s (schedule.filter (fun k => k != 0)) = replay s schedule := by
+  induction schedule generalizing s with
+  | nil => rfl
+  | cons k ks ih =>
+    by_cases zero : k = 0
+    · simpa [zero, replay, perform_zero] using ih s
+    · simpa [zero, replay] using ih (perform s k).1
+
+theorem replay_bounded_summaries {I : Inst A V B W} (s : Session I) (schedule : List Nat)
+    (bounded : schedule.sum ≤ s.remaining.length) :
+    (replay s schedule).state.val.rows.length = s.state.val.rows.length + schedule.sum ∧
+    (replay s schedule).cumulative = cumulativePairs (s.state.val.rows.length + schedule.sum) ∧
+    (replay s schedule).batches = s.batches + (schedule.filter (fun k => k != 0)).length ∧
+    (replay s schedule).tariff = s.tariff + (schedule.map (fun k => k ^ 2)).sum := by
+  have processed := replay_processed s schedule
+  have cumulative := replay_cumulative s schedule
+  rw [Nat.min_eq_left bounded] at processed cumulative
+  refine ⟨processed, cumulative, ?_⟩
+  clear processed cumulative
+  induction schedule generalizing s with
+  | nil => simp [replay]
+  | cons k ks ih =>
+    have headBound : k ≤ s.remaining.length := by
+      simp only [List.sum_cons] at bounded
+      omega
+    have tailBound : ks.sum ≤ (perform s k).1.remaining.length := by
+      rw [perform_remaining, List.length_drop]
+      simp only [List.sum_cons] at bounded
+      omega
+    have tail := ih (perform s k).1 tailBound
+    have cost := perform_cost_bounded s k headBound
+    simp only [replay, List.map_cons, List.sum_cons]
+    rw [tail.1, tail.2, perform_batches, perform_tariff, cost]
+    by_cases zero : k = 0
+    · simp [zero]
+    · simp [zero, Nat.add_assoc, Nat.add_comm]
+
+theorem completed_arrivals_output {I : Inst A V B W} (left right : Session I)
+    (leftComplete : left.remaining = []) (rightComplete : right.remaining = [])
+    (prefer : List A → List A → Bool) :
+    (output left prefer).value = (output right prefer).value ∧
+      left.cumulative = right.cumulative := by
+  rw [completed_output_original left leftComplete,
+    completed_output_original right rightComplete,
+    completed_cumulative left leftComplete, completed_cumulative right rightComplete]
+  exact ⟨rfl, rfl⟩
+
 end HmaQualification

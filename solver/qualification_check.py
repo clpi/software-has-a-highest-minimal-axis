@@ -207,7 +207,8 @@ def projection (reply : Except String (OnlineQualification.Packed × Json)) : Op
             verify.need(set(used) <= {"propext", "Classical.choice", "Quot.sound"}, "unexpected qualification axiom")
             audits[match[1]] = used
         verify.need(set(audits) == {c[0] for c in claims}, "incomplete qualification kernel audit")
-        actual = next(c for c in claims if c[3] is not None and c[3]["executed"] is not None)
+        actual = next((c for c in claims if c[3] is not None and c[3]["executed"] is not None), None)
+        verify.need(actual is not None, "qualification certificates require an actual executed receipt")
         for label in ("cumulative_pairs", "measured_pair_work", "selected_identity", "original_hma_output"):
             corrupted = copy.deepcopy(actual[3])
             if label == "cumulative_pairs":

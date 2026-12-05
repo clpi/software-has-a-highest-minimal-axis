@@ -1,8 +1,95 @@
 Lean (version 4.19.0, x86_64-unknown-linux-gnu, commit 6caaee842e94, Release)
-Gate input sha256: 89d7f65f1a301a95f6d1b13619f5246f8ad3b23cfce1fcdd14db7e9ef28734b6
+Gate input sha256: 2dd71987ded07e187b819e2fda0ff76acd6c94fc4dc5d3bccab60506318b20a0
 Hypergraph source pin: PASS (4 byte-identical modules at software-optimality@0bbc1f3b8aa3)
-Source coverage: 38 Lean files; 775 theorem/lemma declarations; escape scan PASS
+Source coverage: 49 Lean files; 1193 theorem/lemma declarations; escape scan PASS
 Cold compilation: PASS (every Lean source; warnings as errors; isolated import path)
+'BinaryCircuit.Controls.sixty_four_capacity' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.Controls.sixty_four_retained' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.Controls.sixty_four_work' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.Controls.two_choices_actual_work' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.Controls.two_choices_full' does not depend on any axioms
+'BinaryCircuit.actual_calls' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.actual_frontier' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.actual_node_calls' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.actual_retained_entries' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.actual_values' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.actual_work_linear' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.archive_growth' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.archive_growth_linear' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.binary_budget' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.binary_budgetFold' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.bits_bounded' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.bits_unique' does not depend on any axioms
+'BinaryCircuit.budgetFold_append' depends on axioms: [propext]
+'BinaryCircuit.budgetFold_evaluations' depends on axioms: [propext]
+'BinaryCircuit.calls_length' depends on axioms: [propext]
+'BinaryCircuit.calls_members' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.calls_nodup' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.choices_bounded' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.choices_length' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.choices_unique' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.cold_archive_size' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.demand_evaluations_bound' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.demand_work_le' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.distinct_of_nodup' depends on axioms: [propext]
+'BinaryCircuit.exact_cold_evaluations' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.exact_cold_work' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.execute_all_misses' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.execute_budget' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.execute_evaluations_bound' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.execute_requests_append' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.exhaustive_root' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.exponential_exhaustive_identities' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.fullFold_append' depends on axioms: [propext]
+'BinaryCircuit.full_values' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.joinKey_injective' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.join_bits_length' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.join_evaluation' does not depend on any axioms
+'BinaryCircuit.leaf_evaluation' does not depend on any axioms
+'BinaryCircuit.nodes_length' depends on axioms: [propext]
+'BinaryCircuit.project_evaluation' does not depend on any axioms
+'BinaryCircuit.reducedFold_append' depends on axioms: [propext]
+'BinaryCircuit.reduced_values' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.repeated_work_zero' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.requests_nodup' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.retained_entries' depends on axioms: [propext]
+'BinaryCircuit.run_all_misses' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.run_budget' depends on axioms: [Quot.sound, propext]
+'BinaryCircuit.sequence_first' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.sequence_last' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.sequence_size' depends on axioms: [propext]
+'BinaryCircuit.singleton_materialized_frontier' depends on axioms: [Classical.choice, Quot.sound, propext]
+'BinaryCircuit.sum_append_nat' depends on axioms: [propext]
+'BinaryCircuit.work_add_assoc' depends on axioms: [propext]
+'BinaryCircuit.work_add_le' does not depend on any axioms
+'BinaryCircuit.work_add_zero' depends on axioms: [propext]
+'BinaryCircuit.work_zero_add' depends on axioms: [propext]
+'CircuitHypergraph.Controls.combined_support_joins' depends on axioms: [propext]
+'CircuitHypergraph.Controls.compounding_is_more_than_union' depends on axioms: [Quot.sound, propext]
+'CircuitHypergraph.Controls.left_alone_cannot_join' depends on axioms: [Quot.sound, propext]
+'CircuitHypergraph.Controls.right_alone_cannot_join' depends on axioms: [Quot.sound, propext]
+'CircuitHypergraph.Controls.rule_requires_both' depends on axioms: [Quot.sound, propext]
+'CircuitHypergraph.compounding' depends on axioms: [Quot.sound, propext]
+'CircuitHypergraph.derivation_exhaustive_member' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.derivation_to_qualification' depends on axioms: [propext]
+'CircuitHypergraph.exhaustive_member_derivation' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.exhaustive_table_equation' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.fullFold_equation' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.fullFold_old' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.graph_derives_exact' depends on axioms: [propext]
+'CircuitHypergraph.incremental_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.qualification_exact' depends on axioms: [propext]
+'CircuitHypergraph.qualification_to_derivation' depends on axioms: [propext]
+'CircuitHypergraph.qualified_node_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.qualified_points_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.qualified_root_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.returned_frontier_qualified_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.run_capacity_agrees' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.selected_hypergraph_support' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.selected_incremental_support' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.selected_ranking_over_qualified' depends on axioms: [Classical.choice, Quot.sound, propext]
+'CircuitHypergraph.support_monotone' depends on axioms: [propext]
+'CircuitHypergraph.unaffected_support' depends on axioms: [Classical.choice, Quot.sound, propext]
 'ControllerRefinement.acceptOutcome_budget' depends on axioms: [Quot.sound, propext]
 'ControllerRefinement.acceptOutcome_counters' depends on axioms: [Quot.sound, propext]
 'ControllerRefinement.acceptOutcome_refines' depends on axioms: [Quot.sound, propext]
@@ -27,6 +114,82 @@ Cold compilation: PASS (every Lean source; warnings as errors; isolated import p
 'Ctl.xdeadnotminimal' depends on axioms: [propext]
 'Ctl.xlives' depends on axioms: [propext]
 'Ctl.xvalues' depends on axioms: [propext]
+'EvidenceArchive.Controls.corrupted_snapshot_refused' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.Controls.deliberate_forgetting_recomputes' does not depend on any axioms
+'EvidenceArchive.Controls.different_keys_same_value' does not depend on any axioms
+'EvidenceArchive.Controls.distinct_evaluation_count' does not depend on any axioms
+'EvidenceArchive.Controls.duplicate_snapshot_refused' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.Controls.evidence_size_is_not_branch_work' does not depend on any axioms
+'EvidenceArchive.Controls.exact_results' does not depend on any axioms
+'EvidenceArchive.Controls.nonconsecutive_reuse' does not depend on any axioms
+'EvidenceArchive.Controls.reconstructed_snapshot_work' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.Controls.sibling_merge_reuse' does not depend on any axioms
+'EvidenceArchive.Controls.snapshot_validation_work' does not depend on any axioms
+'EvidenceArchive.absorb_keys' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.absorb_valid' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.adopt_keys' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.adopt_valid' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.compact_keys' depends on axioms: [propext]
+'EvidenceArchive.compact_lookup' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.compact_valid' depends on axioms: [propext]
+'EvidenceArchive.demand_value' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.demand_work' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.distinct_members' depends on axioms: [propext]
+'EvidenceArchive.distinct_nodup' depends on axioms: [propext]
+'EvidenceArchive.empty_valid' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.equivalent_iff_keys' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.extends_iff_keys' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.extends_reflexive' does not depend on any axioms
+'EvidenceArchive.extends_transitive' does not depend on any axioms
+'EvidenceArchive.inspectEntries_exact' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.inspectEntries_work' depends on axioms: [propext]
+'EvidenceArchive.inspectSnapshot_exact' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.inspectSnapshot_work' depends on axioms: [propext]
+'EvidenceArchive.interleaved_revisit_zero' depends on axioms: [Classical.choice, Quot.sound, propext]
+'EvidenceArchive.lookupEntries_none' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.lookupEntries_sound' depends on axioms: [propext]
+'EvidenceArchive.lookup_exact' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.lookup_none' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.lookup_some_mem' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.lookup_sound' depends on axioms: [propext]
+'EvidenceArchive.merge_associative' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.merge_commutative' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.merge_idempotent' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.merge_keys' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.merge_least_upper_bound' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.merge_lookup' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.merge_no_conflict' depends on axioms: [propext]
+'EvidenceArchive.merge_reuses_sibling' depends on axioms: [Classical.choice, Quot.sound, propext]
+'EvidenceArchive.merge_size' depends on axioms: [Classical.choice, Quot.sound, propext]
+'EvidenceArchive.merge_valid' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.missingKeys_members' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.missingKeys_nodup' depends on axioms: [propext]
+'EvidenceArchive.nodup_same_members_length' depends on axioms: [Classical.choice, Quot.sound, propext]
+'EvidenceArchive.nodup_subset_length' depends on axioms: [Classical.choice, Quot.sound, propext]
+'EvidenceArchive.old_missing_nodup' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.replay_again_zero' depends on axioms: [Classical.choice, Quot.sound, propext]
+'EvidenceArchive.replay_append' depends on axioms: [propext]
+'EvidenceArchive.replay_empty_work' depends on axioms: [Classical.choice, Quot.sound, propext]
+'EvidenceArchive.replay_extends' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.replay_keys' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.replay_known_zero' depends on axioms: [Classical.choice, Quot.sound, propext]
+'EvidenceArchive.replay_length' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.replay_order_independent_lookup' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.replay_order_independent_work' depends on axioms: [Classical.choice, Quot.sound, propext]
+'EvidenceArchive.replay_valid' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.replay_values' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.replay_work_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'EvidenceArchive.request_hit' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.request_keys' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.request_length' depends on axioms: [propext]
+'EvidenceArchive.request_valid' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.request_value' depends on axioms: [propext]
+'EvidenceArchive.request_work' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.restore_accepts_iff' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.restore_none_iff' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.restore_receipt_exact' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.restore_rejects_duplicate_keys' depends on axioms: [Quot.sound, propext]
+'EvidenceArchive.restore_rejects_wrong_value' depends on axioms: [Quot.sound, propext]
 'ExecutableClosure.boundedOK_exact' depends on axioms: [Quot.sound, propext]
 'ExecutableClosure.checkedClose_admitted' depends on axioms: [Classical.choice, Quot.sound, propext]
 'ExecutableClosure.checkedClose_rejects' depends on axioms: [Quot.sound, propext]
@@ -318,11 +481,20 @@ Cold compilation: PASS (every Lean source; warnings as errors; isolated import p
 'HmaPareto.qualifiedRows_exact' depends on axioms: [propext]
 'HmaPareto.selected_hma_optimal' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaPareto.start_selects' depends on axioms: [Classical.choice, Quot.sound, propext]
+'HmaQualification.compatible_trans' does not depend on any axioms
+'HmaQualification.completed_arrivals_output' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.completed_cumulative' depends on axioms: [Quot.sound, propext]
 'HmaQualification.completed_output_original' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.completed_rows_match' depends on axioms: [Quot.sound, propext]
 'HmaQualification.conservation' depends on axioms: [Quot.sound, propext]
 'HmaQualification.cumulative_pair_work' depends on axioms: [Quot.sound, propext]
+'HmaQualification.extend_compose' depends on axioms: [Quot.sound, propext]
+'HmaQualification.extend_finish' depends on axioms: [Classical.choice, Quot.sound, propext]
+'HmaQualification.extend_partition' depends on axioms: [Quot.sound, propext]
+'HmaQualification.extend_remaining' depends on axioms: [Quot.sound, propext]
+'HmaQualification.extend_segmentation_state' depends on axioms: [Quot.sound, propext]
+'HmaQualification.extend_state' depends on axioms: [Quot.sound, propext]
+'HmaQualification.extend_summaries' depends on axioms: [Quot.sound, propext]
 'HmaQualification.output_original' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.perform_all_complete' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.perform_all_output_original' depends on axioms: [Classical.choice, Quot.sound, propext]
@@ -338,6 +510,8 @@ Cold compilation: PASS (every Lean source; warnings as errors; isolated import p
 'HmaQualification.perform_zero' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.processed_prefix' depends on axioms: [Quot.sound, propext]
 'HmaQualification.remaining_suffix' depends on axioms: [Quot.sound, propext]
+'HmaQualification.replay_append' depends on axioms: [Classical.choice, Quot.sound, propext]
+'HmaQualification.replay_bounded_summaries' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.replay_complete' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.replay_cost_summaries' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.replay_cumulative' depends on axioms: [Classical.choice, Quot.sound, propext]
@@ -347,6 +521,7 @@ Cold compilation: PASS (every Lean source; warnings as errors; isolated import p
 'HmaQualification.replay_processed' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.replay_remaining' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.replay_same_prefix' depends on axioms: [Classical.choice, Quot.sound, propext]
+'HmaQualification.replay_without_zero_batches' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaQualification.start_summary' depends on axioms: [Quot.sound, propext]
 'HmaReconcile.advance_pair_balance' depends on axioms: [Classical.choice, Quot.sound, propext]
 'HmaReconcile.advance_some_iff_schema_clock' depends on axioms: [Classical.choice, Quot.sound, propext]
@@ -652,6 +827,178 @@ Cold compilation: PASS (every Lean source; warnings as errors; isolated import p
 'ParetoAspiration.threshold_exact' depends on axioms: [Quot.sound, propext]
 'ParetoAspiration.unique_id_identifies' depends on axioms: [Quot.sound, propext]
 'ParetoAspiration.unit_zero_exact' depends on axioms: [Quot.sound, propext]
+'ParetoCircuit.archive_independent_output' depends on axioms: [Quot.sound, propext]
+'ParetoCircuit.execute_values' depends on axioms: [Quot.sound, propext]
+'ParetoCircuit.run_frontier' depends on axioms: [Quot.sound, propext]
+'ParetoCircuit.run_values' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitRealization.derivation_leaf_membership' depends on axioms: [propext]
+'ParetoCircuitRealization.nodeKey_agrees_below' depends on axioms: [propext]
+'ParetoCircuitRealization.realize_derives' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitRealization.realize_retained' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitRealization.reducedFold_equation' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitRealization.reducedFold_old' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitRealization.reducedFold_size' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitRealization.run_frontier_realizes' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitRealization.run_retained_realizes' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitRealization.run_table_equation' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitRealization.selected_derivation' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitRealization.selected_realizes' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitRealization.tableAt_push_new' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitRealization.tableAt_push_old' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitRealization.unique_find_id' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitSemantics.arrays_push' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.arrays_refl' does not depend on any axioms
+'ParetoCircuitSemantics.cold_refinement' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.empty_identities_valid' does not depend on any axioms
+'ParetoCircuitSemantics.empty_identity_valid' does not depend on any axioms
+'ParetoCircuitSemantics.entry_dominance' depends on axioms: [propext]
+'ParetoCircuitSemantics.evaluated_identity_valid' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitSemantics.evaluated_table' depends on axioms: [propext]
+'ParetoCircuitSemantics.every_exhaustive_frontier_identity_reachable' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.execute_refinement' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.folds_refinement' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.full_fold_identity_valid' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.full_node_identity_valid' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitSemantics.node_key_raw' depends on axioms: [propext]
+'ParetoCircuitSemantics.node_refinement' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitSemantics.point_project' does not depend on any axioms
+'ParetoCircuitSemantics.points_project' depends on axioms: [propext]
+'ParetoCircuitSemantics.preference_dominance_rank' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.project_empty_boundary' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.projected_boundary_empty' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.push_identities_valid' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.reduced_fold_identity_valid' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.reduced_node_identity_valid' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitSemantics.resultState_frontier' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.resultState_unique' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.resultState_valid' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitSemantics.run_boundary_empty' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_capacity_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_frontier_basis' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_frontier_empty_iff' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_frontier_entries' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitSemantics.run_frontier_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_full_nondominance' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_identity_valid' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_ids_bounded' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_ids_unique' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_omitted_has_strict_witness' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_points_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_select_none_iff' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_selection_nondominated' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_selection_ranking_global' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.run_selects_nonempty' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.select_is_preference' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.selectable_iff_exhaustive_frontier' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitSemantics.tables_refl' does not depend on any axioms
+'ParetoCircuitWork.Controls.cold_demands' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.Controls.cumulative_version_evaluations' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.Controls.hidden_edit_one_new_key' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.Controls.hidden_edit_preserves_frontier' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.Controls.nonconsecutive_native_reuse' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.Controls.repeated_native_work' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.demand_credit' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.every_prior_version_no_recomputation' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitWork.every_prior_version_reuses' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitWork.execute_archive_replay' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.execute_credit_balance' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.execute_evaluations_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitWork.execute_evaluations_replay' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.execute_keys' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.execute_requests_independent' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.execute_zero_evaluations' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.nonconsecutive_run_zero' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitWork.repeated_run_no_recomputation' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitWork.repeated_run_zero' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitWork.runMany_archive_replay' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.runMany_contains_requests' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.runMany_credit_balance' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.runMany_evaluations_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitWork.runMany_evaluations_order_independent' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitWork.runMany_evaluations_replay' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.runMany_keys' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.runMany_requests_independent' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.runMany_requests_spec' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.run_archive_replay' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.run_credit_balance' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.run_evaluations_exact' depends on axioms: [Classical.choice, Quot.sound, propext]
+'ParetoCircuitWork.run_evaluations_replay' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.run_keys' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.run_requests_independent' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.run_zero_evaluations' depends on axioms: [Quot.sound, propext]
+'ParetoCircuitWork.workCharge_add' does not depend on any axioms
+'ParetoCircuitWork.workCharge_current' does not depend on any axioms
+'ParetoComposition.Controls.all_equal_profile_identities_retained' does not depend on any axioms
+'ParetoComposition.Controls.boundary_blind_pruning_loses_solution' does not depend on any axioms
+'ParetoComposition.Controls.boundary_prevents_unsound_pruning' does not depend on any axioms
+'ParetoComposition.Controls.forgetting_required_boundary_changes_contract' does not depend on any axioms
+'ParetoComposition.Controls.individually_nonempty_can_be_incompatible' does not depend on any axioms
+'ParetoComposition.Controls.max_context_can_resurrect_dominated_identity' does not depend on any axioms
+'ParetoComposition.basis_append' depends on axioms: [propext]
+'ParetoComposition.basis_empty_iff' does not depend on any axioms
+'ParetoComposition.basis_filter' depends on axioms: [propext]
+'ParetoComposition.basis_frontier_exact' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.basis_map' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.basis_product' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.basis_refl' does not depend on any axioms
+'ParetoComposition.basis_trans' does not depend on any axioms
+'ParetoComposition.dominates_exact' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.dominates_irrefl' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.dominates_trans' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.equal_profile_identity' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.false_of_not_true' depends on axioms: [propext]
+'ParetoComposition.filterMeasured_count_le' depends on axioms: [propext]
+'ParetoComposition.filterMeasured_full_scan' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.filterMeasured_value' depends on axioms: [propext]
+'ParetoComposition.filter_ids_unique' depends on axioms: [propext]
+'ParetoComposition.frontier_basis' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.join_basis' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.join_cost' depends on axioms: [propext]
+'ParetoComposition.join_exact' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.join_raw_basis' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.join_raw_bounded' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.join_raw_unique' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.join_strict_left' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.join_strict_right' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.join_unique' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.lift_frontier' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.map_ids_unique' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.mem_product' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.nodup_append_of' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.normalizeMeasured_count_le' depends on axioms: [propext]
+'ParetoComposition.normalizeMeasured_full_scan' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.normalizeMeasured_value' depends on axioms: [propext]
+'ParetoComposition.normalize_basis' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.normalize_basis_exact' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.normalize_basis_trans' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.normalize_bounded' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.normalize_exact' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.normalize_omitted' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.normalize_unique' depends on axioms: [propext]
+'ParetoComposition.project_basis' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.project_dominates' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.project_exact' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.project_raw_basis' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.project_raw_bounded' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.project_raw_unique' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.project_unique' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.radix_injective' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.radix_lt' depends on axioms: [propext]
+'ParetoComposition.restrict_basis' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.restrict_exact' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.restrict_raw_basis' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.restrict_raw_unique' depends on axioms: [propext]
+'ParetoComposition.restrict_unique' depends on axioms: [propext]
+'ParetoComposition.scanMeasured_count_le' depends on axioms: [propext]
+'ParetoComposition.scanMeasured_false_count' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.scanMeasured_value' depends on axioms: [propext]
+'ParetoComposition.shift_dominates' does not depend on any axioms
+'ParetoComposition.union_basis' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.union_exact' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.union_raw_basis' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.union_raw_bounded' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.union_raw_unique' depends on axioms: [Quot.sound, propext]
+'ParetoComposition.union_unique' depends on axioms: [Quot.sound, propext]
 'ParetoPolicy.admissible_exact' depends on axioms: [Quot.sound, propext]
 'ParetoPolicy.all_congr' depends on axioms: [propext]
 'ParetoPolicy.assignments_complete' depends on axioms: [Quot.sound, propext]
@@ -763,6 +1110,69 @@ Cold compilation: PASS (every Lean source; warnings as errors; isolated import p
 'QualificationTotality.outcome_shape' depends on axioms: [Quot.sound, propext]
 'QualificationTotality.restore_shape' depends on axioms: [Quot.sound, propext]
 'QualificationTotality.root_action_admissible' depends on axioms: [propext]
+'QualifiedEvidence.Controls.absent_scope_refused' depends on axioms: [propext]
+'QualifiedEvidence.Controls.duplicate_scope_canonical' depends on axioms: [propext]
+'QualifiedEvidence.Controls.hidden_binding_ignored' depends on axioms: [propext]
+'QualifiedEvidence.Controls.knowledge_growth_can_revoke_admission' depends on axioms: [propext]
+'QualifiedEvidence.Controls.opposing_branch_evidence_conflicts' depends on axioms: [propext]
+'QualifiedEvidence.Controls.qualified_projection' depends on axioms: [propext]
+'QualifiedEvidence.Controls.repeated_witness_retains_one' depends on axioms: [propext]
+'QualifiedEvidence.Controls.unknown_projection_refused' depends on axioms: [propext]
+'QualifiedEvidence.addNegative_idempotent' depends on axioms: [propext]
+'QualifiedEvidence.addNegative_members' depends on axioms: [propext]
+'QualifiedEvidence.addPositive_idempotent' depends on axioms: [propext]
+'QualifiedEvidence.addPositive_members' depends on axioms: [propext]
+'QualifiedEvidence.allowed_conflict_refused' depends on axioms: [propext]
+'QualifiedEvidence.allowed_equivalent_evidence' depends on axioms: [propext]
+'QualifiedEvidence.allowed_exact' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.allowed_missing_scope' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.allowed_scope_local' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.allowed_unknown_refused' depends on axioms: [propext]
+'QualifiedEvidence.append_extends' depends on axioms: [propext]
+'QualifiedEvidence.append_idempotent' depends on axioms: [propext]
+'QualifiedEvidence.color_conflict' depends on axioms: [propext]
+'QualifiedEvidence.color_lawful' depends on axioms: [propext]
+'QualifiedEvidence.color_unknown' depends on axioms: [propext]
+'QualifiedEvidence.color_unlawful' depends on axioms: [propext]
+'QualifiedEvidence.conflict_refused' depends on axioms: [propext]
+'QualifiedEvidence.equivalent_color' depends on axioms: [propext]
+'QualifiedEvidence.equivalent_lawful' depends on axioms: [propext]
+'QualifiedEvidence.gather_congr' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.gather_exists' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.gather_keys' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.includeKey_idempotent' depends on axioms: [propext]
+'QualifiedEvidence.includeKey_members' depends on axioms: [propext]
+'QualifiedEvidence.insertSlot_members' depends on axioms: [propext]
+'QualifiedEvidence.insertSlot_nodup' depends on axioms: [propext]
+'QualifiedEvidence.insertSlot_sorted' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.lawful_exact' depends on axioms: [propext]
+'QualifiedEvidence.lawful_iff_color' depends on axioms: [propext]
+'QualifiedEvidence.merge_associative' depends on axioms: [propext]
+'QualifiedEvidence.merge_commutative' depends on axioms: [propext]
+'QualifiedEvidence.merge_idempotent' depends on axioms: [propext]
+'QualifiedEvidence.merge_lawful_preserved' depends on axioms: [propext]
+'QualifiedEvidence.merge_least_upper_bound' depends on axioms: [propext]
+'QualifiedEvidence.merge_negative' depends on axioms: [propext]
+'QualifiedEvidence.merge_opposing_evidence_conflicts' depends on axioms: [propext]
+'QualifiedEvidence.merge_positive' depends on axioms: [propext]
+'QualifiedEvidence.negative_extension_conflicts' depends on axioms: [propext]
+'QualifiedEvidence.negative_fold_members' depends on axioms: [propext]
+'QualifiedEvidence.negative_fold_positive' depends on axioms: [propext]
+'QualifiedEvidence.orderedScope_members' depends on axioms: [propext]
+'QualifiedEvidence.orderedScope_nodup' depends on axioms: [propext]
+'QualifiedEvidence.orderedScope_sorted' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.positive_fold_members' depends on axioms: [propext]
+'QualifiedEvidence.positive_fold_negative' depends on axioms: [propext]
+'QualifiedEvidence.project_congr' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.project_exists' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.project_keys' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.project_unique_keys' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.read_none' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.read_present' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.sortSlots_members' depends on axioms: [propext]
+'QualifiedEvidence.sortSlots_nodup' depends on axioms: [propext]
+'QualifiedEvidence.sortSlots_sorted' depends on axioms: [Quot.sound, propext]
+'QualifiedEvidence.unknown_refused' depends on axioms: [propext]
 'ReasoningControls.all_adaptive_tree_count' depends on axioms: [propext]
 'ReasoningControls.chain_value' depends on axioms: [Quot.sound, propext]
 'ReasoningControls.changed_chain_value' depends on axioms: [Quot.sound, propext]
@@ -778,10 +1188,18 @@ Cold compilation: PASS (every Lean source; warnings as errors; isolated import p
 'ReasoningControls.x_liveness_parameter' depends on axioms: [Classical.choice, Quot.sound, propext]
 'ReasoningControls.x_resource_parameter' depends on axioms: [Classical.choice, Quot.sound, propext]
 'ReasoningControls.zero_parameters_stay_pareto' depends on axioms: [Quot.sound, propext]
+'StreamingQualification.applyReceipt_history_consistent' depends on axioms: [Classical.choice, Quot.sound, propext]
+'StreamingQualification.current_committed_ledger' depends on axioms: [Quot.sound, propext]
+'StreamingQualification.current_cumulative_pairs' depends on axioms: [Quot.sound, propext]
+'StreamingQualification.current_original_output' depends on axioms: [Classical.choice, Quot.sound, propext]
+'StreamingQualification.historyConsistent_exact' depends on axioms: [Quot.sound, propext]
+'StreamingQualification.natSum_append' depends on axioms: [propext]
+'StreamingQualification.restore_consistent' depends on axioms: [Classical.choice, Quot.sound, propext]
+'StreamingQualification.restore_recomputed_summaries' depends on axioms: [Classical.choice, Quot.sound, propext]
 Original proof baseline: PASS (58/58; Hma.lean and Controls.lean byte-identical; per-theorem axioms unchanged)
-Axiom subset check: PASS (775/775; subset of {propext, Classical.choice, Quot.sound})
-Environment audit: PASS (1863 theorem constants including 1088 generated helpers; zero custom logical axioms)
-Compiler metadata: 1279 generated unsafe placeholders; none in theorem dependencies
+Axiom subset check: PASS (1193/1193; subset of {propext, Classical.choice, Quot.sound})
+Environment audit: PASS (2769 theorem constants including 1576 generated helpers; zero custom logical axioms)
+Compiler metadata: 1432 generated unsafe placeholders; none in theorem dependencies
 GATE ATTACK CONTROL: PASS (unused metaprogram-generated logical axiom rejected)
 ARENA SOURCE PASS: 1152 rows; compact bytes match; original observation SHA256 d8719eba53bd3f0143a37597f6c1c555b6c8042adadf987890347041c2bcb865; lossless interning checked
 INSTANCE D: PASS; subsets=8; rows=2; chosen=['a', 'b', 'c']; rho=[1, 2]; minimal=['a', 'b', 'c']:[1, 2]
@@ -874,8 +1292,8 @@ PASS s3 d.json: incremental result equals solver.py's from scratch at every one 
 PASS s3 e-empty.json: incremental result equals solver.py's from scratch at every one of 1 row-append prefixes (full JSON result)
 PASS s3 e-singleton.json: incremental result equals solver.py's from scratch at every one of 2 row-append prefixes (full JSON result)
 PASS s3 x.json: incremental result equals solver.py's from scratch at every one of 9 row-append prefixes (full JSON result)
-PASS s3 synthetic-dense 6 axes, 200 -> 220 rows: join computed 4190 new pairs vs 24090 from scratch, re-measured 0 of 64 subsets; agrees with solver.py (wall 6.7 ms vs 36.2 ms, single run, indicative)
-PASS s3 synthetic-binary 6 axes, 40 -> 60 rows: join computed 990 new pairs vs 1770 from scratch, re-measured 0 of 64 subsets; agrees with solver.py (wall 2.1 ms vs 5.1 ms, single run, indicative)
+PASS s3 synthetic-dense 6 axes, 200 -> 220 rows: join computed 4190 new pairs vs 24090 from scratch, re-measured 0 of 64 subsets; agrees with solver.py (wall 33.6 ms vs 126.1 ms, single run, indicative)
+PASS s3 synthetic-binary 6 axes, 40 -> 60 rows: join computed 990 new pairs vs 1770 from scratch, re-measured 0 of 64 subsets; agrees with solver.py (wall 5.5 ms vs 13.4 ms, single run, indicative)
 PASS s3 staged: 20 rows that first vary axis f re-measure 24 subsets, all containing f (at most 32 can); agrees with solver.py
 PASS s3 two-axis: a join re-measures 2 of 4 subsets ({b} and {a,b}; the empty subset can never be live, so 3 of 4 is the maximum, not evidence of scoping); agrees with solver.py
 PASS s3 d.json: withdrawing rows one by one back to empty agrees with solver.py after every step
@@ -945,4 +1363,38 @@ QUALIFICATION X-identity-360: batches=[4, 4, 0]; costs=[28, 2, 32]; actual witne
 QUALIFICATION X-identity-648: batches=[8, 0, 0]; costs=[28, 1, 64]; actual witness work/model admission EXACT; original definitions EXACT; outcome evidence reuse EXACT; bytes EXACT
 QUALIFICATION GATE PASS: 11 regimes; 26 native autonomous decisions; every X frontier identity reachable; 9 kernel receipts; 8 false claims refused; native measurements before admission; raw bytes EXACT
 REASONING CERTIFICATE GATE PASS: 6 concrete outputs kernel-checked; 6 false nearby receipts rejected by kernel reduction; standard dependencies only
-GATE PASS: original proof baseline, exact HMA admission and complete original-definition rendering, kernel-checked incremental certificates, hypergraph/replay/counting proofs, complete parametric Pareto identity coverage, retained adaptive-policy atlas and captured kernel receipts, globally optimal bounded controllers, native select/execute/measure/admit qualification, reconstruction, cumulative work, exponential controls, and byte-exact determinism
+STREAMING X-arrivals: 3 arrivals; batches=[1, 2, 1, 2, 0, 1, 1]; costs=[28, 6, 12]; 23 checkpoint suffixes EXACT; original definitions EXACT; bytes EXACT
+STREAMING X-segmentation: 1 arrivals; batches=[2, 6]; costs=[28, 2, 40]; 5 checkpoint suffixes EXACT; original definitions EXACT; bytes EXACT
+STREAMING D: 1 arrivals; batches=[1, 1]; costs=[1, 2, 2]; 5 checkpoint suffixes EXACT; original definitions EXACT; bytes EXACT
+STREAMING E-empty: 1 arrivals; batches=[]; costs=[0, 0, 0]; 3 checkpoint suffixes EXACT; original definitions EXACT; bytes EXACT
+STREAMING E-singleton: 1 arrivals; batches=[0, 1]; costs=[0, 1, 1]; 5 checkpoint suffixes EXACT; original definitions EXACT; bytes EXACT
+STREAMING kernel-transport: 1 arrivals; batches=[1, 1]; costs=[1, 2, 2]; 5 checkpoint suffixes EXACT; original definitions EXACT; bytes EXACT
+STREAMING GATE PASS: 6 campaigns; 8 arrivals; 46 complete checkpoint suffixes; 17 original-definition inputs; 6 kernel obligations; 7 false claims refused; raw bytes EXACT
+circuit kernel PASS coupled-1
+circuit kernel PASS coupled-4
+circuit kernel PASS reuse-1
+circuit kernel PASS reuse-2
+circuit kernel PASS reuse-4
+circuit kernel PASS reuse-8
+circuit kernel PASS reuse-11
+circuit kernel PASS reuse-13
+circuit kernel PASS witness-1
+circuit kernel PASS witness-7
+circuit kernel PASS witness-8
+circuit kernel PASS witness-11
+circuit kernel PASS restore-1
+circuit kernel PASS bad-restore-1
+circuit kernel PASS cross-branch-6
+circuit kernel PASS higher-order-1
+circuit kernel PASS union-1
+circuit kernel PASS union-2
+circuit kernel PASS edge-cases-1
+circuit kernel PASS family-64-False-1
+circuit kernel PASS hma-X-1
+circuit kernel PASS hma-D-1
+circuit kernel PASS hma-E-empty-1
+circuit kernel PASS hma-E-singleton-1
+circuit kernel PASS hma-arena-1
+CIRCUIT PASS: exhaustive small-graph agreement, complete identity reachability, 64-factor reconstruction, cumulative archive reuse, scoped conflict refusal, kernel-captured native transitions, byte-exact replay
+{"campaign":{"binary_families":[{"equal_profiles":false,"exhaustively_enumerated_in_gate":true,"factors":1,"frontier_count":1,"reconstructed_leaves":1,"syntactic_capacity":2,"work":{"evaluations":2,"join_tests":0,"normalization_tests":4,"normalizer_inputs":3}},{"equal_profiles":false,"exhaustively_enumerated_in_gate":true,"factors":2,"frontier_count":1,"reconstructed_leaves":2,"syntactic_capacity":4,"work":{"evaluations":3,"join_tests":1,"normalization_tests":5,"normalizer_inputs":4}},{"equal_profiles":false,"exhaustively_enumerated_in_gate":true,"factors":4,"frontier_count":1,"reconstructed_leaves":4,"syntactic_capacity":16,"work":{"evaluations":5,"join_tests":3,"normalization_tests":7,"normalizer_inputs":6}},{"equal_profiles":false,"exhaustively_enumerated_in_gate":true,"factors":8,"frontier_count":1,"reconstructed_leaves":8,"syntactic_capacity":256,"work":{"evaluations":9,"join_tests":7,"normalization_tests":11,"normalizer_inputs":10}},{"equal_profiles":true,"exhaustively_enumerated_in_gate":true,"factors":8,"frontier_count":256,"reconstructed_leaves":8,"syntactic_capacity":256,"work":{"evaluations":9,"join_tests":508,"normalization_tests":152916,"normalizer_inputs":766}},{"equal_profiles":false,"exhaustively_enumerated_in_gate":false,"factors":64,"frontier_count":1,"reconstructed_leaves":64,"syntactic_capacity":18446744073709551616,"work":{"evaluations":65,"join_tests":63,"normalization_tests":67,"normalizer_inputs":66}}],"captured_kernel_prefixes":25,"coupled":{"boundary_interactions_checked":true,"frontier_ids":[2,3,4,5],"full_identity_reachability":true,"requests":7},"cross_branch_compounding":{"combined_frontier":[{"boundary":[],"id":0,"profile":[1,2]}],"combined_new_evaluations":2,"conflict_reuses_empty_result":true,"requests":7,"separate_branch_frontier_sizes":[0,0]},"edge_cases":{"atomic_refusals":13,"empty_and_zero_axes":true,"missing_scope_fail_closed":true,"requests":29},"higher_order":{"feasible_assignments":4,"frontier":[{"boundary":[],"id":5,"profile":[0,0,-1]},{"boundary":[],"id":10,"profile":[0,-1,0]},{"boundary":[],"id":19,"profile":[-1,0,0]}],"selected_leaf_count":4,"syntactic_capacity":32},"hma_instances":[{"instance":"X","original_definition_minima":2,"pareto_frontier":[{"boundary":[],"id":1,"profile":[1,-3,2]},{"boundary":[],"id":4,"profile":[1,-2,0]}],"requests":3,"selected":{"id":4,"profile":[1,-2,0]}},{"instance":"D","original_definition_minima":1,"pareto_frontier":[{"boundary":[],"id":7,"profile":[3,-2,3]}],"requests":2,"selected":{"id":7,"profile":[3,-2,3]}},{"instance":"E-empty","original_definition_minima":1,"pareto_frontier":[{"boundary":[],"id":0,"profile":[0,0,0]}],"requests":2,"selected":{"id":0,"profile":[0,0,0]}},{"instance":"E-singleton","original_definition_minima":1,"pareto_frontier":[{"boundary":[],"id":0,"profile":[0,0,0]}],"requests":2,"selected":{"id":0,"profile":[0,0,0]}},{"instance":"arena","original_definition_minima":4,"pareto_frontier":[{"boundary":[],"id":1,"profile":[1,-5,1]},{"boundary":[],"id":2,"profile":[1,-5,1]},{"boundary":[],"id":4,"profile":[1,-5,1]},{"boundary":[],"id":8,"profile":[1,-5,1]}],"requests":5,"selected":{"id":1,"profile":[1,-5,1]}}],"native_response_count":123,"reconstruction":{"restored_suffix_byte_exact":true,"restored_suffix_sha256":"08088d09fb49b45fdab7cd33cf6cbcd25e915c94b46abfed21a3c3e951b6772d","semantic_views_reconstructed":true,"snapshot_contains_historical_work":false},"reuse":{"archive_after_compaction":3,"archive_before_compaction":5,"atomic_refusals":2,"hidden_edit_new_evaluations":1,"import_verification":{"evaluations":5,"join_tests":0,"normalization_tests":27,"normalizer_inputs":12},"requests":16,"revisit_new_evaluations":0},"witness":{"atomic_refusals":2,"conflict_withdrawal":true,"merged_frontier_ids":[1,2,3],"redundant_evidence_new_evaluations":0,"requests":18}},"kernel_receipts":{"accepted_proof_modules":25,"captured_runtime_receipts":25,"cases":["coupled-1","coupled-4","reuse-1","reuse-2","reuse-4","reuse-8","reuse-11","reuse-13","witness-1","witness-7","witness-8","witness-11","restore-1","bad-restore-1","cross-branch-6","higher-order-1","union-1","union-2","edge-cases-1","family-64-False-1","hma-X-1","hma-D-1","hma-E-empty-1","hma-E-singleton-1","hma-arena-1"],"checked_fields":["current_branch","next_seq","epoch","dimensions","capacity","nodes","frontier","selected","realization","preference","witnesses","archive_entries","requests","hits","work","cumulative_work","verification_work","cumulative_verification","branches","work_scope","all additional emitted fields including snapshot and restore flags"],"false_receipts_refused":["frontier-omission","equal-profile-identity","frontier-cost","operation-work","cumulative-work","omitted-verification-work","unqualified-witness-admission","corrupt-cache-restore-acceptance","corrupt-cache-import-acceptance"],"kernel_real_step_prefixes":25,"ordinary_kernel_reduction":true,"proof_dependencies":{"decode_preference_r019_family_64_False_1":["propext"],"decode_program_r019_family_64_False_1":["propext"],"realized_r019_family_64_False_1":["propext"],"receipt_r000_coupled_1":["Quot.sound","propext"],"receipt_r001_coupled_4":["Quot.sound","propext"],"receipt_r002_reuse_1":["Quot.sound","propext"],"receipt_r003_reuse_2":["Quot.sound","propext"],"receipt_r004_reuse_4":["Quot.sound","propext"],"receipt_r005_reuse_8":["Quot.sound","propext"],"receipt_r006_reuse_11":["Quot.sound","propext"],"receipt_r007_reuse_13":["Quot.sound","propext"],"receipt_r008_witness_1":["Quot.sound","propext"],"receipt_r009_witness_7":["Quot.sound","propext"],"receipt_r010_witness_8":["Quot.sound","propext"],"receipt_r011_witness_11":["Quot.sound","propext"],"receipt_r012_restore_1":["Quot.sound","propext"],"receipt_r013_bad_restore_1":["Quot.sound","propext"],"receipt_r014_cross_branch_6":["Quot.sound","propext"],"receipt_r015_higher_order_1":["Quot.sound","propext"],"receipt_r016_union_1":["Quot.sound","propext"],"receipt_r017_union_2":["Quot.sound","propext"],"receipt_r018_edge_cases_1":["Quot.sound","propext"],"receipt_r019_family_64_False_1":["Classical.choice","Quot.sound","propext"],"receipt_r020_hma_X_1":["Quot.sound","propext"],"receipt_r021_hma_D_1":["Quot.sound","propext"],"receipt_r022_hma_E_empty_1":["Quot.sound","propext"],"receipt_r023_hma_E_singleton_1":["Quot.sound","propext"],"receipt_r024_hma_arena_1":["Quot.sound","propext"],"start_r019_family_64_False_1":["Quot.sound","propext"],"start_step":["Quot.sound","propext"]},"raw_receipts_sha256":"48e2b5bbd4d66d303883f0ebbdbab00b72ebff352c47dbc27b61bacaa158e984","receipt_hash_scope":"native reply bytes in record order, framed by unsigned 64-bit big-endian length","scope":"finite captured OnlineCircuit.step prefixes; source-level proofs are audited separately","source_hash_scope":"canonical ordered array of accepted module names and complete accepted proof sources","source_sha256":"ed2c5bb6dafb774c81758239a5a01af8221c19d96fcd1f3dde918f719087e199","theorem_normalized_binary_prefixes":["family-64-False-1"],"typed_carried_state_and_complete_observation":true},"native_byte_exact":true,"native_sha256":"6d6e8316402e9d0109899d5c9d39fd06afc4ccbe9bd98514c1181da07cc13673","native_trailing_output_rejected":true,"schema":1,"scope":"finite additive keyed circuits; exact declared model and counted operations","status":"PASS","typed_observation_corruption_rejected":true}
+GATE PASS: original proof baseline, exact HMA admission and complete original-definition rendering, kernel-checked incremental certificates, hypergraph/replay/counting proofs, complete parametric Pareto identity coverage, retained adaptive-policy atlas, globally optimal bounded controllers, streaming native select/execute/measure/admit qualification, exact compositional circuits and selected derivations, cumulative semantic evidence across branches and revisions, conflict-aware witnesses, reconstruction, exponential controls, captured native kernel receipts, and byte-exact determinism
