@@ -141,18 +141,22 @@ is executable evidence, not a new closed theorem for its complete result.
 
 The fixed native executable receives each request after compilation and carries
 current certified state across requests. It exposes the HMA, Pareto, scalar
-controller and budget-constrained policy lanes described in
+controller, budget-constrained policy and combined qualification lanes described in
 [PARAMETRIC-REASONING.md](PARAMETRIC-REASONING.md). The mandatory gate runs all
-four against one freshly built executable and compares their reports with new
+five against one freshly built executable and compares their reports with new
 execution; a stale report fails rather than being overwritten.
 
 | Check | Recorded coverage | Required agreement |
 | --- | --- | --- |
 | Online HMA | 14 campaigns, 108 prefixes | Current input, full original-definition output, witnesses, clocks, work, checkpoint suffixes and raw bytes |
+| HMA admission | 16 closed controls, 7 derived complete outputs, 16 false claims refused | Compatible updates and current clocks derive actual acceptance and the entire original-definition result; native refusal is atomic |
 | Pareto | 90 prefixes: 42 generic and 48 HMA | Full catalogue/frontier, all-parameter linear regions, equal-cost identities, resurrection, exact comparison reuse and raw bytes |
+| Constructive Pareto selection | 144 prefixes, 60 distinct captured kernel obligations, 7 corrupt receipts refused | Every frontier identity is selectable; unsupported and equal-profile points, exact thresholds/regions and full deterministic ranking |
 | Scalar controller | 75 accepted prefixes, 10 refusals | Every cached Bellman layer, values/actions against complete adaptive-tree enumeration, dependency work, cumulative vector and raw bytes |
-| Policy controller | 7 campaigns, 30 prefixes, 14 refusals | Every adaptive policy/profile, budget-feasible catalogue/frontier, global nondominance, weighted optimum, dependencies, cumulative bounds and raw bytes |
+| Policy controller | 11 campaigns, 55 prefixes, 18 refusals | Every adaptive policy/profile, budget-feasible catalogue/frontier, shared objective, dependencies, complete retained-atlas work, cumulative bounds and raw bytes |
+| Policy kernel receipts | 12 captured receipts, 8 model-decoder bridges, 5 startup bridges, 7 false receipts refused | Actual policy core transitions, retained cells and all work fields, complete current profiles/frontier/selection, commitment and raw bytes |
 | Autonomous qualification | 5 parameter regimes, 15 decisions | Selected actions drive real online HMA updates; fresh original-definition agreement and measured work precede outcome admission |
+| Native combined qualification | 11 regimes, 26 decisions, 9 kernel obligations, 8 false claims refused | One process selects, executes and checks measured witness work before policy admission; all five initial X frontier identities; D and both E cases; raw-byte replay |
 | Concrete reasoning certificates | 6 accepted and 6 rejected claims | Lean kernel accepts exact claims and rejects nearby false claims for the expected logical reason |
 
 The autonomous initial problem contains 729 syntactic policies and all 29
@@ -169,7 +173,7 @@ compared byte for byte across two fresh executions.
 The policy lane first chooses globally over all admissible policies and commits
 the resulting cost vector. Its subsequent emitted frontier is complete among
 budget-feasible policies. The selected policy remains globally nondominated
-among all structurally admissible policies and minimizes the current weighted
+among all structurally admissible policies and minimizes the current linear or aspiration
 objective among every budget-feasible continuation. Parameter changes preserve
 the cumulative component commitment. Unsupported or infeasible model revisions
 reject atomically; a rebase explicitly starts a new commitment.
@@ -182,6 +186,81 @@ selected-record/action existence and acceptance of every supported outcome
 for each carried positive-horizon state. The autonomous Python orchestration
 and concrete transcript are checked integration, not a new closed theorem for
 the entire external loop.
+
+### What the stronger contract adds
+
+`ReconcileTotality.lean` proves the exact pure reconciliation admission boundary:
+equality of the ordered axis and component lists. Its clocked version adds the
+current sequence and epoch. Row coverage, successful finish and equality of the
+entire rendered result are conclusions, not success premises. The native bridge
+adds stable dimensions/scope/domains and proves actual observation success and
+the JSON result field's equality to fresh solving over the original definitions.
+
+The shared aspiration selector has a constructive parameter witness for every
+frontier identity: its own profile as target, unit scales and its own preferred
+ID. The selectable family equals the full frontier. Integer profiles/targets and
+natural scales, including zero, are explicit. Complete identity coverage holds
+at unrestricted policy commitment and at every current budget-feasible frontier.
+
+The policy atlas retains complete problems at all finite states and remaining
+horizons. An outcome selects an existing lower layer and filters its stored
+matrix to the residual budget. The actual transition and every successful finite
+outcome prefix preserve the profile/dominance evaluation counters. Revision
+refreshes retained lower layers as well as the current root. Exact upfront record
+storage is `states * sum(P(k), k=0..h)`, with `P(0)=1` and
+`P(k+1)=actions * P(k)^outcomes`. For binary outcomes the proved count is
+`actions^(2^h-1)`. The native constructor shares the policy template array across
+states and uses array indexing; it does not enumerate the templates per record.
+
+In the retained-successor campaign, a cold start stores 62 records and 1,478
+comparison cells. The next outcome retains 8 records and 20 cells with zero
+new profile/dominance evaluations. Each of its three frontier identities,
+including an unsupported point, is then selected without reevaluation. A changed
+branch refreshes 31 of 62 records and 995 of 1,478 comparisons; repeating that
+model revision needs zero new evaluations.
+
+The policy kernel gate captures concrete native responses and proves 25 closed
+obligations. Model decoding and startup requests have definitional-equality
+bridges to their typed inputs/sessions. Subsequent receipt checks execute the
+actual `revise`, `acceptOutcome`, `reconstruct` and `withPreference` functions on
+carried typed states. Its seven negative receipts include omitted lower-layer
+work and substituted equal-profile identity. This is concrete protocol/core
+agreement, with the precise projection recorded, rather than a universal proof
+of every JSON request or a dump of every off-root retained policy tree.
+
+`HmaQualification.lean` proves the actual batch executor's prefix/suffix
+conservation, actual receipt sums, cumulative pair count, reconstruction, and
+full final original rendering. `QualificationTotality.execute_total` derives
+native execution acceptance from a positive horizon and finite analytic branch
+agreement (legal batches, supported outcome, exact cost formula and successor
+encoding). It derives record lookup and policy admission. `Follows` and
+`admitted_schedule_completes` prove completion of every admitted finite schedule.
+The JSON construction/decoding of the native schedule template is checked,
+rather than a universally proved encoding theorem.
+
+The combined native process accepts only a clocked `tick`; it chooses the action
+and obtains costs from the actual `insertRows` result. It retains that result for
+admission and rendering, so the update is not executed again to issue a receipt.
+External actions, costs and outcomes cannot be submitted through this lane.
+Before any positive-horizon batch executes, the gate challenges injected actions,
+injected measurements, external outcomes and stale clocks, then checks unchanged
+state. Direct internal model controls challenge wrong costs, wrong successors,
+oversize batches and premature completion.
+
+The nine qualification kernel obligations combine two precisely stated checks:
+typed projections of actual request transitions (costs, counts, budgets, complete
+policy frontier and selection), and the entire captured HMA rendering against
+the original D/E `Controls` instance at that prefix. Full encoded fixture identity
+is required before choosing a `Controls` binding. Native string hashing is not
+kernel-reduced; the general renderer refinement theorem and full checks against
+the original definitions remain required. This does not claim a universal
+proof of the JSON parser, serializer or compiled machine code.
+
+Detailed receipts are [results/admission.json](results/admission.json),
+[results/aspiration.json](results/aspiration.json),
+[results/policy.json](results/policy.json),
+[results/policy-certificates.json](results/policy-certificates.json), and
+[results/qualification.json](results/qualification.json).
 
 ## Not landed / cannot say
 
@@ -196,9 +275,11 @@ The boundaries below remain explicit:
   executable Lean layer proves transfer across behavior changes on retained
   rows, carries proofs through replacement and edge/weight edits, and admits
   heterogeneous schema rebase by reconstruction. Actual Python operations
-  remain checked executions. There is no universal theorem that every
-  schema-compatible reconciliation request is accepted; every accepted Lean
-  result is certified, and the batch `solve` is total for its stated premises.
+  remain checked executions. The new `ReconcileTotality` module proves reconciliation acceptance iff
+  the ordered axis/component lists agree; it derives coverage and full output
+  equality rather than assuming successful finish. `OnlineHmaTotality` derives
+  native acceptance under stable dimensions/scope/domains and a current clock.
+  The original parser/encoding trust boundary remains checked.
 - The ordered sequence adapter rejects duplicate deliveries. It does not
   implement the separate distributed admission protocol with idempotent
   delivery, permanent identity tombstones, arbitrary merge order, durable
@@ -213,6 +294,21 @@ The boundaries below remain explicit:
   semantic-event cumulative counters. No universal speedup or polynomial cost
   is promised; the explicit subset table and full minimal list can be
   exponentially large, as the new theorem demonstrates.
+- Policy evidence counts cover accepted-transition materializations and
+  dominance evaluations. They exclude discarded work from rejected revisions,
+  ranking, dependency scans, child lookup, copying and serialization. The complete
+  atlas can require substantially more upfront work and storage than a root-only
+  solver. No global optimality of CPU time, memory or dependency detection is proved.
+- Policy `comparisons_needed/reused` now refer to the unrestricted current atlas
+  cell, marked by `comparison_scope`; the `comparisons` array remains the
+  budget-filtered matrix. Preferred policy IDs are scoped by current carriers and
+  remaining horizon. Preserving a numeric ID across an outcome does not preserve
+  the identity of its old policy's continuation.
+- Parametric optimality quantifies over the declared finite catalogue or finite
+  model, cost coordinates, supported outcomes, horizon and remaining commitment.
+  It does not cover undeclared alternatives, arbitrary real parameters, unknown
+  physical outcomes, or an unbounded future. The combined qualification lane
+  consumes a fixed finite corpus and does not exhaustively schedule the arena.
 - Arena evidence covers the pinned model, seed 11, period 8, and its full
   1,152-row contract. It does not establish physical-world fidelity, all seeds
   or periods, or universal planner optimality. The coordinator artifact named

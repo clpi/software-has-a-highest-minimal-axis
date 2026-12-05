@@ -69,6 +69,21 @@ and requested instance contract have the same membership. It then returns an
 `HmaCertified.RenderCorrect I value`. The result cannot be certified merely
 because a cache is internally consistent with a different input.
 
+`ReconcileTotality.lean` now derives this coverage check. Pure reconciliation
+succeeds if and only if the ordered axis and component lists agree. The
+clocked advance theorem adds exactly the current sequence/epoch requirement.
+It requires a valid carried map but does not assume prior row coverage,
+successful reconciliation, successful lookup or successful finish. It derives
+the exact resulting rows, complete output equality with a fresh solve, and
+cumulative pair balance. Row uniqueness is a separate preservation theorem.
+
+`OnlineHmaTotality.lean` bridges those results to actual native operations:
+stable dimensions, scope and domains plus the current clock derive successful
+advance and observation, whose entire JSON `result` field equals the fresh
+batch rendering. Rebase and checkpoint have corresponding acceptance results.
+`solve_original_value` makes the equality endpoint explicit as rendering with
+the original `Hma.livelist`. Typed JSON parsing remains a checked boundary.
+
 ## Complete output, including the tie-break
 
 [`CertifiedTable.lean`](../proof/CertifiedTable.lean) implements the finite
