@@ -671,7 +671,8 @@ def main():
             if args.record:
                 path.write_text(verify.canonical(result))
             else:
-                verify.need(verify.read_json(path) == result, "recorded circuit validation differs")
+                verify.need(verify.canonical(verify.read_json(path)) == verify.canonical(result),
+                            "recorded circuit validation differs")
             print("CIRCUIT PASS: exhaustive small-graph agreement, complete identity reachability, "
                   "64-factor reconstruction, cumulative archive reuse, scoped conflict refusal, "
                   "kernel-captured native transitions, byte-exact replay")

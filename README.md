@@ -14,6 +14,11 @@ engaged hyperedge.
 
 ## Contents
 
+- [solver/SYSTEMS-REASONING.md](solver/SYSTEMS-REASONING.md) — arbitrary-state
+  machine/resource semantics, exact finite behavior and improvement checking,
+  canonical hypergraph refutations, complete workload measurements and capability
+  portfolios, state-preserving funded migrations, and finite-horizon minimax
+  control over accumulated additive and peak resources.
 - [solver/COMPOSITIONAL-REASONING.md](solver/COMPOSITIONAL-REASONING.md) — exact
   Pareto computation over finite coupled decision graphs, selected leaf
   reconstruction, cumulative certified evidence across revisions and branches,

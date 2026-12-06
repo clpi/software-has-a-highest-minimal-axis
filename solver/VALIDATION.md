@@ -49,6 +49,78 @@ The existing `hma-table-v1` entry point from merged PR #2 is preserved through
 certificates, and checks the single authoritative arena table. No separate
 copy of the arena fixture is required for that interface.
 
+## General machines, portfolios, and cumulative control
+
+[SYSTEMS-REASONING.md](SYSTEMS-REASONING.md) documents the general semantic
+interface and executable `systems` lane. [results/systems.json](results/systems.json)
+records **19 scenario groups, 173 complete native responses per run, and 35
+refusals with atomic state preservation**. Two fresh complete runs have identical
+bytes. The mandatory gate reruns these campaigns against the same cold-built
+seven-lane executable used by all previous checks.
+
+| Obligation | Concrete result |
+| --- | --- |
+| Finite behavior/improvement relation | Full greatest relations agree; observations, ownership, state permutations, extra labels and expensive nondeterministic branches are distinguished |
+| No bounded-trace substitute | Seven-state terminating chain against a loop rejects after seven refinement rounds |
+| Robust mixed workload | Terminal costs `[4,9]`, `[6,7]`; exact envelope `[6,9]`; 12 edge inspections and 4 produced transitions |
+| Uniform execution | A blocked alternative rejects qualification despite another successful branch |
+| Adaptive minimax | Complete contingent-policy worst final costs `[6,2,7,7]`; selected policy has value `2` and changes continuation after the observed environment branch |
+| Accumulated peak | Replanning retains an already incurred peak instead of charging it again |
+| Cross-provider synthesis | Both direct baselines `[10,10]`; actual hybrid `[3,1]`, including two dispatch fees and one switch fee |
+| Complete portfolio space | Full compatible assignments, equal-profile identities, budgets, missing capability, boundary conflicts, high fees, extension, negative evidence and revisit all checked |
+| Live replacement | Funded migration retains costs and state correspondence; unfunded fees, wrong resets and degradation from the current model refuse |
+| Reconstruction | Seven accepted requests rebuild nonempty relation, workload and portfolio evidence; all seven suffix replies equal the producer's bytes |
+
+The transcript SHA-256 is
+`1e3f8921a7897ecb801367fd78f679c5afdc043770867091a69dc57fb53bbc2d`.
+These resource numbers are executions of declared finite-model charges. They
+are not hardware timings or a census of external systems' best performance.
+
+Twelve captured actual native prefixes have ordinary kernel proofs of complete
+JSON observations/errors and complete source-level carried state. The projection
+includes all 25 `Core` data fields, all three full evidence archives, every work
+counter, and the reconstruction recipe. Sixteen false claims reject specifically
+because `decide` proves the proposition false; an import error, parser failure,
+timeout, or crash does not satisfy a negative control. Their proof dependencies
+are limited to `propext` and `Quot.sound`. The captured byte digest is
+`f16e9f54118f0148e281a009ca8463bfbe4756547ef2834319f86feef5c485b8`.
+
+Live and saved-result comparisons preserve JSON types, rejecting Boolean/integer
+aliasing, omitted fields, added fields, and stale reports. The saved circuit
+report receives the same type-sensitive comparison. Native hidden memory and
+the compiler are not separately proved correct; emitted behavior and replay are
+checked against the source-level definitions.
+
+The universal theorems are separate from these concrete receipts:
+
+- `SystemSemantics` covers arbitrary state and resource types, all finite path
+  lengths, compositional improvement, safety and budget transfer; finite and
+  infinite-state examples instantiate it.
+- `FiniteSystem` proves the actual solver's greatest fixed point and executable
+  work bounds. `SystemRefutation` identifies rejection exactly with the existing
+  canonical hypergraph derivability and proves finite replay-witness existence,
+  verification, and affected-region reuse.
+- `SystemWorkloads` proves complete execution/enabledness and exact robust budget
+  checking. `CapabilityPortfolio` and `PortfolioSynthesis` prove complete feasible
+  plan/frontier membership, real selected witnesses, and every frontier identity's
+  constructive parameter reachability.
+- `SystemRuntimeProofs` connects actual execution, funded migration, evidence
+  reuse and reconstruction to their cumulative invariants. Its actual JSON tick
+  bridge proves the returned successor, baseline invariant and minimax step bound.
+  Native portfolio synthesis has a full execution-frame theorem through both
+  folds and selection recovery; the portfolio, advance and migration JSON
+  branches also have direct invariant-preservation theorems.
+
+Strong bisimulation is not complete for nondeterministic trace-language
+equivalence. The current controller treats all nonzero owners as one adversarial
+side and proves finite-horizon scalar minimax. It does not optimize migration
+choices, prove infinite-horizon or probabilistic guarantees, or infer faithful
+external models. Full portfolio enumeration can be exponential, and cache work
+counters exclude enumeration and other uncounted CPU work. Automatic refutation
+witness extraction and native dependency-cone machine updates remain absent.
+The module-level proofs establish their stated mathematical contracts; the
+concrete receipts establish the checked runtime cases at this source pin.
+
 ## Incremental execution
 
 [results/incremental.json](results/incremental.json) records **14 campaigns,
@@ -141,9 +213,9 @@ is executable evidence, not a new closed theorem for its complete result.
 
 The fixed native executable receives each request after compilation and carries
 current certified state across requests. It exposes the HMA, Pareto, scalar
-controller, budget-constrained policy, streaming qualification and circuit lanes described in
+controller, budget-constrained policy, streaming qualification, circuit and systems lanes described in
 [PARAMETRIC-REASONING.md](PARAMETRIC-REASONING.md). The mandatory gate runs all
-six against one freshly built executable and compares their reports with new
+seven against one freshly built executable and compares their reports with new
 execution; a stale report fails rather than being overwritten.
 
 | Check | Recorded coverage | Required agreement |
