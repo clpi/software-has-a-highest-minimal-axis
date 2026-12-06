@@ -91,11 +91,14 @@ its old negative evidence monotonically.
 The executable `verify` checks finite append-only `WitnessRow` sequences. Each
 premise must already be available and each root/rule must be genuine.
 `finite_witness_exact` proves a bounded pair is rejected exactly when a checked
-finite witness exists. Circular and forged witnesses reject. Automatic witness
-extraction is not implemented. `badFast` uses the actual solver complement;
-`bad` is the exponential closed-set reference. Native comparison currently
-caches complete semantic problems; it does not yet execute the proved
-dependency-cone update on edited machine pairs.
+finite witness exists. Circular and forged witnesses reject.
+`RefutationExtraction.extract` now constructs a complete ordered witness and
+proves agreement with this verifier. `IncrementalSystem.repair` executes the
+affected-region update and proves exact list equality with a fresh solve.
+The `comparison_start`, `comparison_edit`, and `explain` operations expose
+those paths after `adapt`; their full protocol and work accounting are in
+[ADAPTIVE-SYSTEMS.md](ADAPTIVE-SYSTEMS.md). `badFast` remains the solver
+complement and `bad` remains the exponential closed-set reference.
 
 ## Complete workloads and cross-provider portfolios
 
@@ -221,11 +224,12 @@ The native `transition_tick_valid`, `transition_tick_successor`, and
 transition: its returned state preserves the baseline invariant, is a legal
 selected successor, and satisfies the accumulated-plus-remaining minimax bound.
 
-This lane proves scalar minimax per declared finite problem. It does not optimize
-migration choices or return the complete Pareto frontier of adaptive policies;
-the existing `policy` lane provides the latter for its own explicit model.
-There is no infinite-horizon, learned-model, probabilistic, or physical reward
-guarantee. Planning work is outside comparison/workload cache counters.
+The legacy `plan` and `tick` commands prove scalar minimax for execution in the
+active machine. The `joint_*` and `frontier_*` commands in
+[ADAPTIVE-SYSTEMS.md](ADAPTIVE-SYSTEMS.md) add funded migration schedules and
+complete contingent-policy frontiers. There is no infinite-horizon, learned-model,
+probabilistic, or physical reward guarantee. Planning work is outside the legacy
+comparison/workload cache counters.
 
 ## Run and reconstruct
 
@@ -233,7 +237,7 @@ guarantee. Planning work is outside comparison/workload cache counters.
 LEAN=lean python3 solver/reasoning.py systems < requests.jsonl
 ```
 
-The fixed binary supports all seven lanes and is compiled before requests arrive.
+The fixed binary supports all eight lanes and is compiled before requests arrive.
 A minimal session is:
 
 ```json
@@ -283,7 +287,7 @@ reconstruction state, not minimum checkpoint size or historical authentication.
 ## Evidence and remaining work
 
 `proof/check.sh` cold-compiles every proof, audits all theorem dependencies,
-preserves the original 58 sources/axiom sets, builds the fixed executable, and
+preserves both original source files and all 58 theorem dependency sets, builds the fixed executable, and
 runs `systems_check.py` with all previous gates. Stale recorded reports fail.
 `systems_certificates.py` checks captured native replies and complete carried
 source-level states against actual Lean transitions using ordinary kernel
@@ -297,10 +301,15 @@ all compatible portfolio assignments, fees, mixed resources, frontiers, witnesse
 archives, and clocks. [results/systems.json](results/systems.json) is the concrete
 receipt; [VALIDATION.md](VALIDATION.md) describes integrated evidence.
 
-Still absent: a universal extractor, physical benchmarks, semantic adapters and
-preservation theorems for probability/time/strategic refinements, automatic
-refutation-witness extraction, native dependency-cone machine edits, compact
-mixed-resource portfolio factorization, and optimization over live migration
-choices. These are explicit extension obligations. A union of empirical bests,
-a favorable score, or a finite campaign is not a proof of unrestricted optimality
-across every system.
+The adaptive extension now implements generated refutation witnesses, native
+affected-region machine edits, and joint optimization over funded live migration
+choices. [PROGRAM-REASONING.md](PROGRAM-REASONING.md) adds guarded programs with
+unbounded natural state and explicit completion goals. Its `PolicyTransport`
+layer proves transfer from local semantic obligations and includes a concrete
+finite-table compiler.
+
+Still absent: a universal extractor, authenticated physical benchmarks,
+probabilistic or continuous-time semantics, unrestricted strategic refinements,
+and compact mixed-resource portfolio factorization. The theorems apply under
+their stated model/admissibility/coverage hypotheses and finite horizons.
+They do not establish unrestricted optimality across every external system.

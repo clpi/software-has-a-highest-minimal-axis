@@ -486,4 +486,176 @@ theorem runs_reference (providers : List Candidate) (state final : State) (histo
     · rw [firstLedger,(listMixed _).compose_assoc] at restBound
       exact restBound
 
+
+theorem migrateOne_clocks (state successor : State) (candidate : Candidate)
+    (accepted : migrateOne state candidate = .ok successor) :
+    successor.core.nextSeq = state.core.nextSeq+1 ∧ successor.core.epoch = state.core.epoch+1 ∧
+      successor.core.migrations = state.core.migrations+1 ∧ successor.core.horizon = state.core.horizon := by
+  obtain ⟨receipt,actual,_⟩ := migrateOne_actual state successor candidate accepted
+  obtain ⟨_,_,_,_,same,_⟩ := SystemRuntimeProofs.migrate_guards _ _ _ _ _ _ actual
+  rw [same]
+  exact ⟨rfl,rfl,rfl,rfl⟩
+
+theorem follow_clocks (providers : List Candidate) (state successor : State) (route : List Nat)
+    (accepted : follow providers state route = .ok successor) :
+    successor.core.nextSeq = state.core.nextSeq+route.length ∧
+      successor.core.epoch = state.core.epoch+route.length ∧
+      successor.core.migrations = state.core.migrations+route.length ∧
+      successor.core.horizon = state.core.horizon := by
+  induction route generalizing state with
+  | nil =>
+    have same := Except.ok.inj accepted
+    cases same
+    simp
+  | cons id rest ih =>
+    obtain ⟨candidate,moved,_,migration,continued⟩ := follow_cons providers state successor id rest accepted
+    have first := migrateOne_clocks state moved candidate migration
+    have tail := ih moved continued
+    simp only [List.length_cons]
+    omega
+
+theorem executeMove_clocks (state successor : State) (move : Move)
+    (accepted : executeMove state move = .ok successor) :
+    successor.core.nextSeq = state.core.nextSeq+1 ∧ successor.core.epoch = state.core.epoch ∧
+      successor.core.migrations = state.core.migrations ∧ successor.core.horizon = state.core.horizon-1 := by
+  obtain ⟨_,details⟩ := executeMove_actual state successor move accepted
+  rcases details with ⟨_,_,same⟩ | ⟨edge,core,receipt,_,actual,same⟩
+  · rw [same]; exact ⟨rfl,rfl,rfl,rfl⟩
+  · obtain ⟨_,_,witness,_,_,performed,_⟩ := SystemRuntimeProofs.perform_guards _ _ _ _ actual
+    rw [same,performed]
+    exact ⟨rfl,rfl,rfl,rfl⟩
+
+theorem commit_clocks (providers : List Candidate) (state successor : State) (action : Action) (move : Move)
+    (accepted : commit providers state action move = .ok successor) :
+    successor.core.nextSeq = state.core.nextSeq+action.route.length+1 ∧
+      successor.core.epoch = state.core.epoch+action.route.length ∧
+      successor.core.migrations = state.core.migrations+action.route.length ∧
+      successor.core.horizon = state.core.horizon-1 := by
+  obtain ⟨_,_,destination,followed,performed⟩ := commit_guards providers state action move successor accepted
+  have first := follow_clocks providers state destination action.route followed
+  have last := executeMove_clocks destination successor move performed
+  omega
+
+theorem commit_deterministic (providers : List Candidate) (state first second : State)
+    (action : Action) (move : Move)
+    (one : commit providers state action move = .ok first)
+    (two : commit providers state action move = .ok second) : first = second :=
+  Except.ok.inj (one.symm.trans two)
+
+theorem selected_commit_bound (providers : List Candidate) (weights : List Nat) (future : Nat)
+    (state successor : State) (outcome : Move)
+    (accepted : commit providers state (choose providers weights future state) outcome = .ok successor) :
+    value providers weights future successor ≤ value providers weights (future+1) state := by
+  have legal := commit_guards providers state _ outcome successor accepted
+  have bounded := selected_outcome_bound providers weights future state outcome legal.2.1
+  simpa only [next,accepted,Except.toOption,Option.getD_some] using bounded
+
+theorem value_all_policies (providers : List Candidate) (weights : List Nat) (horizon : Nat) (state : State)
+    (policy : OptimalController.Policy Action Move horizon)
+    (valid : OptimalController.Admissible (controller providers) state policy) :
+    value providers weights horizon state ≤ OptimalController.worst (controller providers) weights state policy :=
+  OptimalController.value_optimal (controller providers) weights horizon state policy valid
+
+theorem optimum_attained (providers : List Candidate) (weights : List Nat) (horizon : Nat) (state : State) :
+    OptimalController.Admissible (controller providers) state
+      (OptimalController.optimize (controller providers) weights horizon state) ∧
+    OptimalController.worst (controller providers) weights state
+      (OptimalController.optimize (controller providers) weights horizon state) = value providers weights horizon state :=
+  ⟨OptimalController.optimize_admissible _ _ _ _,OptimalController.optimize_attains _ _ _ _⟩
+
+namespace Controls
+
+def edge (cost : Nat) : FiniteSystem.Edge := ⟨0,0,[cost],0⟩
+
+def loop (cost : Nat) (owner : Nat := 0) : FiniteSystem.Model := ⟨[0],[owner],[edge cost]⟩
+
+def initialCore : Core where
+  context := ⟨"joint-controls",["work"],["system","environment"],[⟨"units","declared",false⟩]⟩
+  baseline := loop 10
+  active := loop 10
+  referenceNode := 0
+  node := 0
+  referenceCost := []
+  actualCost := []
+  word := []
+  moves := 0
+  migrations := 0
+  archive := ⟨EvidenceArchive.empty,EvidenceArchive.empty_valid evaluateKey⟩
+  queries := 0
+  evaluations := 0
+  pairChecks := 0
+  horizon := 2
+  weights := [1]
+  nextSeq := 1
+  epoch := 0
+
+def initial : State := ⟨initialCore,2,(validB_exact initialCore).mp (by decide)⟩
+
+def providers : List Candidate := [⟨loop 4,0,[0]⟩,⟨loop 1,0,[2]⟩]
+
+def firstAction : Action := ⟨[0],some (edge 4)⟩
+
+def afterFirst : State := next providers initial firstAction (some (edge 4))
+
+def secondAction : Action := ⟨[1],some (edge 1)⟩
+
+def finished : State := next providers afterFirst secondAction (some (edge 1))
+
+theorem complete_route_universe : routes [0,1] 2 = [[],[0],[0,0],[0,1],[1],[1,0],[1,1]] := by decide
+
+theorem unfunded_setup_is_refused :
+    (migrateOne initial ⟨loop 1,0,[2]⟩).toOption.isNone = true := by decide
+
+theorem funded_schedule_is_globally_better :
+    value providers [1] 2 initial = 7 ∧ value [] [1] 2 initial = 20 := by decide
+
+theorem exact_first_choice : choose providers [1] 1 initial = firstAction := by decide
+
+theorem actual_first_step :
+    (commit providers initial firstAction (some (edge 4))).toOption.map
+      (fun state => (state.remaining,state.core.actualCost,state.core.referenceCost)) = some (1,[4],[10]) := by decide
+
+theorem exact_second_choice : choose providers [1] 0 afterFirst = secondAction := by decide
+
+theorem cumulative_budget_and_reference :
+    finished.remaining = 0 ∧ finished.core.actualCost = [7] ∧
+      finished.core.referenceCost = [20] ∧ finished.core.moves = 2 ∧
+      finished.core.migrations = 2 ∧ finished.core.nextSeq = 5 ∧
+      finished.core.epoch = 2 ∧ finished.core.horizon = 0 := by decide
+
+def oneMigration : State := ⟨initialCore,1,(validB_exact initialCore).mp (by decide)⟩
+
+theorem budget_is_total_across_rounds : value providers [1] 2 oneMigration = 8 := by decide
+
+theorem exhausted_budget_refuses_more_migration :
+    (migrateOne finished ⟨loop 1,0,[0]⟩).toOption.isNone = true := by decide
+
+theorem no_live_halt : executeMove initial none =
+    .error "halt is unavailable while an execution edge is enabled" := rfl
+
+def adversarialCore : Core := {
+  initialCore with
+  baseline := ⟨[0],[1],[edge 10]⟩
+  active := ⟨[0],[1],[edge 1,edge 9]⟩
+}
+
+def adversarial : State := ⟨adversarialCore,0,(validB_exact adversarialCore).mp (by decide)⟩
+
+theorem every_environment_outcome_counts :
+    outcomes [] adversarial ⟨[],none⟩ = [some (edge 1),some (edge 9)] ∧
+      value [] [1] 1 adversarial = 9 := by decide
+
+def peakCore : Core := {initialCore with
+  context := ⟨"peak-controls",["work"],["system","environment"],[⟨"units","declared",true⟩]⟩,
+  active := loop 2,actualCost := [5],referenceCost := [10]}
+
+def peakState : State := ⟨peakCore,1,(validB_exact peakCore).mp (by decide)⟩
+
+theorem carried_peak_is_not_added_again : value [] [1] 2 peakState = 5 := by decide
+
+theorem migration_fee_uses_peak_composition :
+    (migrateOne peakState ⟨loop 1,0,[6]⟩).toOption.map (fun state => state.core.actualCost) = some [6] := by decide
+
+end Controls
+
 end AdaptiveSystem

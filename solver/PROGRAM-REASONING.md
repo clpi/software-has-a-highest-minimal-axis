@@ -226,7 +226,7 @@ selecting a new policy. Every remaining execution still finishes the goal and
 stays within that original final-resource bound. The runtime proof bridge is
 in [ProgramRuntimeProofs.lean](../proof/ProgramRuntimeProofs.lean), including
 `selection_actual_goal_bound`, `continueSelected_accepts`, and
-`commitSelected_observation`.
+`commitSelected_actual`.
 
 Changing preference through `frontier` is read-only; `tick` uses the preference
 supplied in that request, which may differ from the last query. To choose again
@@ -273,7 +273,8 @@ they are not interchangeable with another lane's schema-1 snapshots.
 
 Replay performs computation again. Its returned counters describe the
 reconstructed logical session, not the additional CPU spent restoring it.
-`recorded_replays` and `restore_reconstructs` establish source-level
+`first_mutation_replays`, `mutation_step_replays`,
+`readOnly_preserves_recording`, and `restore_reconstructs` and `restore_reconstructs` establish source-level
 reconstruction; the native campaigns compare subsequent replies byte for byte
 between the original producer and a fresh restored consumer.
 

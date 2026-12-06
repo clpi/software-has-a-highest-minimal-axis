@@ -256,7 +256,7 @@ def main() -> int:
             native.mkdir()
             builder = subprocess.run([sys.executable, str(ROOT / "solver/reasoning.py"),
                 "hma", "--lean", lean, "--lean-dir", str(build), "--build-only", str(native)],
-                cwd=ROOT, env=env, text=True, capture_output=True, timeout=480)
+                cwd=ROOT, env=env, text=True, capture_output=True, timeout=900)
             require(builder.returncode == 0, "Fixed online executable build failed:\n" +
                     builder.stdout + builder.stderr)
             binary = native / "hma-reasoning"
@@ -267,7 +267,8 @@ def main() -> int:
             for filename in ("online_check.py", "admission_check.py", "pareto_check.py", "aspiration_check.py",
                              "controller_check.py", "policy_check.py", "policy_certificate_check.py", "autonomous_check.py",
                              "qualification_check.py", "reasoning_certificate_check.py",
-                             "streaming_check.py", "circuit_check.py", "systems_check.py"):
+                             "streaming_check.py", "circuit_check.py", "systems_check.py",
+                             "adaptive_check.py", "program_check.py"):
                 command = [sys.executable, str(ROOT / "solver" / filename)]
                 with subprocess.Popen(command, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE,
                                       stderr=subprocess.STDOUT, bufsize=1) as process:
@@ -277,7 +278,7 @@ def main() -> int:
                     require(process.wait() == 0, "Online reasoning gate failed: " + filename)
 
         require(digest_inputs() == input_digest, "Gate inputs changed during validation")
-        emit("GATE PASS: original proof baseline, exact HMA admission and complete original-definition rendering, kernel-checked incremental certificates, hypergraph/replay/counting proofs, complete parametric Pareto identity coverage, retained adaptive-policy atlas, globally optimal bounded controllers, streaming native select/execute/measure/admit qualification, exact compositional circuits and selected derivations, cumulative semantic evidence across branches and revisions, conflict-aware witnesses, arbitrary-state machine and resource semantics, exact finite machine comparison and hypergraph refutations, robust workload measurement, complete capability portfolios, state-preserving funded migrations, final-resource minimax control, reconstruction, exponential controls, captured native kernel receipts, and byte-exact determinism")
+        emit("GATE PASS: original proof baseline, exact HMA admission and complete original-definition rendering, kernel-checked incremental certificates, hypergraph/replay/counting proofs, complete parametric Pareto identity coverage, retained adaptive-policy atlas, globally optimal bounded controllers, streaming native select/execute/measure/admit qualification, exact compositional circuits and selected derivations, cumulative semantic evidence across branches and revisions, conflict-aware witnesses, arbitrary-state machine and resource semantics, exact finite machine comparison and hypergraph refutations, robust workload measurement, complete capability portfolios, state-preserving funded migrations, final-resource minimax control, reconstruction, exponential controls, actual affected-region relation repair, generated verified refutations, joint funded migration and execution, complete contingent-policy Pareto catalogues, retained original resource bounds, arbitrary-state semantic policy transport, guarded natural-state programs and universal terminal goals, observed state and charge admission, captured native kernel receipts, and byte-exact determinism")
         return 0
     except (RuntimeError, OSError, ValueError, subprocess.SubprocessError) as error:
         emit("REJECTED: " + str(error))

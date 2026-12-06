@@ -49,6 +49,112 @@ The existing `hma-table-v1` entry point from merged PR #2 is preserved through
 certificates, and checks the single authoritative arena table. No separate
 copy of the arena fixture is required for that interface.
 
+## Incremental repair, complete contingent policies, and guarded programs
+
+The same fixed native executable now has eight lanes. Its two additional
+mandatory campaigns run against actual `OnlineAdaptive.step` and
+`OnlineProgram.step` source definitions, including complete carried-state
+projections and exact observed replies. They do not replace the earlier gates.
+
+| Campaign | Scenario groups | Native responses per run | Captured kernel prefixes | Logically false claims refused |
+| --- | ---: | ---: | ---: | ---: |
+| Adaptive machines | 19 | 150 | 13 | 23 |
+| Guarded programs | 18 | 135 | 11 | 20 |
+| Preserved systems interface | 19 | 173 | 12 | 16 |
+
+Each campaign executes twice in fresh processes and requires byte-for-byte
+identical output. The adaptive campaign also contains 22 protocol refusals;
+the state, caches and recipe remain unchanged on each refusal. The systems
+campaign still matches its previously recorded report exactly.
+
+[results/adaptive.json](results/adaptive.json) records the full adaptive result.
+Its transcript SHA-256 is
+`edd0626ce0fdd1f44a8b86574148671dfdff734d71712000064dcf20eabcebdc`;
+the framed captured-reply digest is
+`bdaafc95156a009f91eaec905ed4740c9a5e8307de62e2f7d9e663a234b54a78`.
+[results/program.json](results/program.json) records the full program result.
+Its transcript SHA-256 is
+`8e43ab80909e51899add60bb9fb5a15fc610c8ef51d810568a7c49c385be3ce4`;
+the framed captured-reply digest is
+`f08db934519ab2001a8ea7e709957778c73a5a7df959825d0890e9e20f4da4d6`.
+
+| Obligation | Concrete checked outcome |
+| --- | --- |
+| Actual incremental repair | Removing a required transition rejects dependent predecessor pairs; isolated edits retain unaffected decisions and require fewer pair compatibility checks than a fresh solve |
+| Changed problem identity | Observation, owner, cost mode, carrier growth/contraction, and empty carriers are handled; exact revisits reuse the complete prior result |
+| Generated rejection evidence | Ordered canonical hypergraph rows replay through the existing verifier; all-premise rules and rootless cycles are distinguished; repeated explanations reuse extraction |
+| Future funded replacement | Start with a 10-unit baseline, a 7-unit implementation and a replacement with charge 1 plus overhead 3: the selected two-step policy first earns savings, then migrates, finishing at actual cost 11 against reference cost 20 |
+| Lifetime allowance | One allowance is granted at `adapt`; all subsequent manual/autonomous migrations consume it, catalogue changes cannot replenish it, and a second grant refuses |
+| Complete contingent Pareto space | All four identities with profiles `[0,5]`, `[3,3]`, `[5,0]`, `[3,3]` are retained and individually selectable; prepared parameter queries add no policy roots or dominance cells |
+| Adversarial adaptation | Outcome-specific continuations achieve coordinatewise worst profile `[4,4]`; committed branches preserve the original bound |
+| Retained replay | A snapshot rebuilds the complete preparation/continuation source and accepted recipe; subsequent replies match the original process byte for byte |
+| Explicit completion | Three ordinary jobs cost `[21,1]`; with a four-step horizon, compilation plus three specialized jobs costs `[13,4]`; preferences select the appropriate feasible tradeoff |
+| Unbounded state | A register advances from 1,000,000 to 1,000,002 with state-dependent multiplication charges, yielding `[2000002000001,1000002]`; no global finite-state enumeration is used |
+| Universal outcome completion | A policy with even one unfinished adversarial terminal branch is infeasible; goal states and non-goal dead ends are distinct |
+| Observed outcomes | Wrong supplied control, registers, accumulated resources or charged resources refuse atomically; accepted observations agree exactly with the interpreter |
+| Cost accounting | Additive and peak resources retain already incurred costs; a weighted worst path and a weighted coordinatewise envelope are treated as different objectives |
+
+The adaptive receipt projection includes every base `Core` data field, the
+entire comparison and generated-witness archives, original grant and remaining
+allowance, all prepared trees and table cells, complete prepared/retained source
+cores, original selected profile, counters and accepted recipe. The program
+projection includes the full decoded program and goal, state, preparation,
+feasible table, retained source/tree/profile, counters and recipe. Negative
+controls alter these fields individually. A parser/import/compiler error does
+not count as a rejected false claim: the gate requires the diagnostic that
+ordinary `decide` has proved the asserted proposition false.
+
+The universal source proofs have separate scopes:
+
+- `IncrementalSystem` proves exact list equality between actual repaired
+  relations and fresh solves, with affected-region reuse and measured pair work.
+  `RefutationExtraction` proves actual extraction/replay completeness, one row
+  per derived head, bounded rows and candidate tests.
+- `AdaptiveSystem` proves admissibility and finite-horizon minimax over joint
+  migration/execution actions, actual migration/execution chains, consumed total
+  allowance and original-baseline cumulative resource guarantees.
+- `AdaptiveFrontier` proves complete contingent-policy enumeration for arbitrary
+  state types with finite menus. Its resource frontiers use coordinatewise worst
+  terminal resources. `GoalFrontier` filters those policies by completion on
+  every admitted outcome and proves complete feasible-frontier coverage.
+- `GuardedProgram` supplies an executable interpreter over unbounded natural
+  control/register state. `PolicyTransport` derives policy, goal, profile and
+  optimum transfer from local one-step obligations; its finite-table compiler
+  provides concrete two-way adapters. Program identity numbers remain local to
+  each representation.
+- `PolicySpace` proves the enumeration sum-of-products recurrence and a
+  duplicate-free stationary two-action/two-outcome family with exactly
+  `N(h)=2^(2^h-1)` policies. Equal terminal profiles leave every identity on the
+  frontier and make every identity parameter-reachable. The materialized
+  comparison table has `N(h)^2` cells. This is an exact explicit-output result,
+  not a universal machine-time bound for compressed representations.
+- `AdaptiveRuntimeProofs` and `ProgramRuntimeProofs` connect accepted runtime
+  operations, source guards, actual continuation, counters and replay to their
+  corresponding source invariants.
+
+These guarantees do not prove universal model extraction, physical sensor
+authenticity, optimal machine time/memory, or unrestricted infinite-horizon
+optimality. Program observations are caller-supplied values checked against the
+declared interpreter. Arbitrary external automata require a faithful adapter and
+its local proof obligations; only the concrete frontends described here are
+implemented. A new `prepare` or explicit replan selects a new commitment;
+continuation preserves the retained original commitment while it is active.
+
+Relation repair is incremental. Policy preparation currently rebuilds after an
+invalidating model/catalogue/horizon change; arbitrary-edit repair of a prepared
+policy frontier and caching of scalar joint search are not implemented. Machine
+migration still requires strict refinement of the current implementation as
+well as correspondence with the original baseline. The finite checker decides
+its stated strong relation, not arbitrary nondeterministic trace equivalence.
+
+The runtime proofs also have individual scopes: archive extension is proved
+across all successful adaptive dispatcher operations; validity is proved for
+the named execution routes; stronger budget/reference/original-profile bounds
+are proved for the typed planner and actual continuation. Captured-prefix
+certificates check whole JSON and complete carried state for their concrete
+inputs. There is no single universal theorem covering every invariant and every
+serialized field for all possible JSON requests.
+
 ## General machines, portfolios, and cumulative control
 
 [SYSTEMS-REASONING.md](SYSTEMS-REASONING.md) documents the general semantic
@@ -56,7 +162,7 @@ interface and executable `systems` lane. [results/systems.json](results/systems.
 records **19 scenario groups, 173 complete native responses per run, and 35
 refusals with atomic state preservation**. Two fresh complete runs have identical
 bytes. The mandatory gate reruns these campaigns against the same cold-built
-seven-lane executable used by all previous checks.
+eight-lane executable used by all previous checks.
 
 | Obligation | Concrete result |
 | --- | --- |
@@ -113,11 +219,14 @@ The universal theorems are separate from these concrete receipts:
 
 Strong bisimulation is not complete for nondeterministic trace-language
 equivalence. The current controller treats all nonzero owners as one adversarial
-side and proves finite-horizon scalar minimax. It does not optimize migration
-choices, prove infinite-horizon or probabilistic guarantees, or infer faithful
-external models. Full portfolio enumeration can be exponential, and cache work
-counters exclude enumeration and other uncounted CPU work. Automatic refutation
-witness extraction and native dependency-cone machine updates remain absent.
+side. The adaptive extension additionally optimizes finite-horizon joint
+migration and execution choices under a single explicit migration allowance.
+It executes affected-region relation repair and constructs complete verified
+refutation witnesses. The program extension uses explicit terminal completion
+goals over unbounded natural state. None of these establishes infinite-horizon
+or probabilistic guarantees or infers faithful external models. Full policy and
+portfolio enumeration can be exponential. Named work counters measure specified
+logical operations, not all CPU work.
 The module-level proofs establish their stated mathematical contracts; the
 concrete receipts establish the checked runtime cases at this source pin.
 

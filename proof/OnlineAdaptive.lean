@@ -311,19 +311,19 @@ def step (old : Option Session) (request : Json) : Except String (Session × Jso
     if schema = 1 then
       let (legacy,wire) ← OnlineSystems.step none request
       return (⟨.legacy legacy.core,legacy.recipe⟩,wire)
-    if schema != 3 then throw "unknown adaptive snapshot schema"
+    if schema != 3 then throw "unknown systems snapshot schema"
     let recipe := (← (← raw.getObjVal? "recipe").getArr?).toList
     let body ← replay recipe
     let .adaptive state := body | throw "adaptive snapshot has no adaptive state"
     return (⟨body,recipe⟩,observe state (some state) [("restored",toJson true), ("replayed_requests",toJson recipe.length),("replay_work",workJson state.extra.work)])
   else if op = "snapshot" then
+    OnlineHma.keys request ["op","seq","epoch"]
     let some old := old | throw "systems session not started"
     match old.body with
     | .legacy core =>
         let (legacy,wire) ← OnlineSystems.step (some ⟨core,old.recipe⟩) request
         return (⟨.legacy legacy.core,legacy.recipe⟩,wire)
     | .adaptive state =>
-        OnlineHma.keys request ["op","seq","epoch"]
         checkClock state.core request
         return (old,observe state (some state) [("snapshot",Json.mkObj [
           ("schema",toJson (3 : Nat)),("recipe",toJson old.recipe)])])

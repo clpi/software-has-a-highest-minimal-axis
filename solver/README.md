@@ -77,6 +77,20 @@ control over accumulated additive and peak resources. Single-provider portfolios
 are included as actual witnessed baselines. The implementation computes complete
 cross-provider frontiers with explicit dispatch and switch costs.
 
+[ADAPTIVE-SYSTEMS.md](ADAPTIVE-SYSTEMS.md) connects that lane to actual
+affected-region relation repair, generated append-only rejection witnesses,
+and joint planning of funded migrations and execution. It enumerates complete
+contingent policies, prepares the full Pareto catalogue once for parameter
+queries, and carries the original resource commitment through observed branches.
+
+[PROGRAM-REASONING.md](PROGRAM-REASONING.md) adds the `program` lane: guarded
+programs over unbounded natural registers, state-dependent costs, explicit
+completion predicates, and mandatory observed state/charge checks. Every
+adversarial outcome must complete the goal for a policy to enter its feasible
+frontier. Generic local semantic adapters transport policy, goal and Pareto
+guarantees across arbitrary state types; a concrete finite-table compiler
+instantiates that transport. Both new checkers are mandatory in `proof/check.sh`.
+
 `incremental.py` accepts a strict JSON campaign with `schema: 1`, an `initial`
 instance (or checkpoint), and `events`. Each event supplies the next contiguous
 `seq`, current schema `epoch`, an `op`, and its operation's payload. For example,
