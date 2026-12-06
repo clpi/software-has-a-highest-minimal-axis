@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Compile one fixed proof-carrying reasoning process and feed runtime requests.
 
-The finite model, admissible actions, objective dimensions, parameters, and
+The model or guarded program, objective dimensions, parameters, and finite
 horizon are explicit runtime inputs. Compilation never consumes a campaign.
 """
 from __future__ import annotations
@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LANES = {"hma": "OnlineHma", "pareto": "OnlinePareto",
          "controller": "OnlineController", "policy": "OnlinePolicy",
          "qualification": "StreamingQualification", "circuit": "OnlineCircuit",
-         "systems": "OnlineSystems"}
+         "systems": "OnlineAdaptive", "program": "OnlineProgram"}
 
 
 def modules_for(entries: list[str]) -> list[str]:
