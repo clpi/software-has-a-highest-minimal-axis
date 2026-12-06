@@ -69,6 +69,14 @@ that compounds across revisions and branches. The `qualification` lane now
 accepts new corpus suffixes and reconstructs full continuation from compact
 batch witnesses. Both use the same mandatory cold gate and fixed executable.
 
+[SYSTEMS-REASONING.md](SYSTEMS-REASONING.md) adds the `systems` lane. It connects
+arbitrary-state machine/resource semantics to an exact finite comparison checker,
+canonical incremental hypergraph refutations, robust workload execution,
+compatible provider portfolios, funded live migrations, and owner-aware minimax
+control over accumulated additive and peak resources. Single-provider portfolios
+are included as actual witnessed baselines. The implementation computes complete
+cross-provider frontiers with explicit dispatch and switch costs.
+
 `incremental.py` accepts a strict JSON campaign with `schema: 1`, an `initial`
 instance (or checkpoint), and `events`. Each event supplies the next contiguous
 `seq`, current schema `epoch`, an `op`, and its operation's payload. For example,
@@ -307,6 +315,10 @@ byte before passing it to the same solver/checker used for X/D/E.
 
 ## Not landed / cannot say
 
+- The general machine proofs and finite native systems adapter have separate
+  scopes. There is no universal system extractor, physical performance campaign,
+  or proof of unrestricted all-systems optimality. The remaining systems-specific
+  obligations are listed in [SYSTEMS-REASONING.md](SYSTEMS-REASONING.md).
 - All section 7 computation and output obligations are implemented for the
   explicit finite table format described above. There is no deferred X, D,
   empty/singleton E, or arena check in the gate.

@@ -10,9 +10,9 @@ The original SPEC highest-minimal output keeps its original meaning. The resourc
 Pareto view adds a separate choice over every minimal sufficient vector. It does
 not rename a resource-preferred alternative as the original highest vector.
 
-## Six executable lanes
+## Seven executable lanes
 
-One fixed executable supports six persistent JSON-lines lanes. It is compiled
+One fixed executable supports seven persistent JSON-lines lanes. It is compiled
 before receiving the input model or any events. New inputs are read one request
 at a time, with no generated source for the future campaign.
 
@@ -24,10 +24,14 @@ at a time, with no generated source for the future campaign.
 | `policy` | Complete budget-feasible adaptive-policy Pareto frontier | Current finite model, complete state-by-horizon policy atlas and comparison cells, remaining component budgets |
 | `qualification` | Finite schedule for an extending ordered HMA corpus | One policy atlas, one materialized HMA prefix, unprocessed suffix, cumulative actual work and reconstructible batch witnesses |
 | `circuit` | Coupled finite additive decision graph | Exact intermediate frontiers, selected derivation, certified semantic archive and compatible evidence branches |
+| `systems` | Finite machine comparison, workloads, capability portfolios and owner-aware control | Baseline/current states, cumulative mixed resources, certified query/workload archives, portfolio evidence and reconstruction recipe |
 
 The circuit operations, compositional completeness proofs, cumulative reuse,
 scoped witness merge, and streaming qualification checkpoint protocol are
 documented in [COMPOSITIONAL-REASONING.md](COMPOSITIONAL-REASONING.md).
+Machine semantics, canonical hypergraph refutations, cross-provider portfolios,
+funded state-preserving migration, and final-resource minimax are documented in
+[SYSTEMS-REASONING.md](SYSTEMS-REASONING.md).
 
 Run a lane using the public driver:
 
