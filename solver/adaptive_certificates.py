@@ -152,6 +152,21 @@ def accepted (reply : Option OnlineAdaptive.Session × Except String Json) : Boo
   match reply.2 with
   | .error _ => false
   | .ok _ => true
+
+theorem rejection_from_receipt
+    (reply : Option OnlineAdaptive.Session × Except String Json)
+    (state : Option Carried) (message : String)
+    (receipt : project reply = .error state message) : accepted reply = false := by
+  rcases reply with ⟨old,result⟩
+  cases result with
+  | error failure => rfl
+  | ok observation =>
+      cases old with
+      | none => simp [project] at receipt
+      | some session =>
+          cases carriedState : carried session <;>
+            cases encoded : encode 256 observation <;>
+              simp [project,carriedState,encoded] at receipt
 '''
 
 
@@ -360,8 +375,10 @@ def corruptions(records):
 def check(records, build: Path, lean: str, temporary: Path, *, corruption_cases=None,
           rejection_controls=None):
     verify.need(type(records) is list and records, "missing adaptive native receipts")
-    build, temporary = Path(build).resolve(), Path(temporary).resolve()
+    build = Path(build).resolve()
+    temporary = Path(os.environ.get("HMA_ADAPTIVE_RECEIPT_DIR", str(temporary))).resolve()
     temporary.mkdir(parents=True, exist_ok=True)
+    (temporary / "captured-records.json").write_text(verify.canonical(records))
     env = dict(os.environ, LEAN_PATH=str(temporary) + os.pathsep + str(build))
     digest = hashlib.sha256()
     for record in records:
@@ -370,24 +387,25 @@ def check(records, build: Path, lean: str, temporary: Path, *, corruption_cases=
                     "captured adaptive bytes differ from parsed observation")
         digest.update(len(raw).to_bytes(8, "big"))
         digest.update(raw)
-    sources = {"AdaptiveCommon.lean": HEADER + "\nend SystemsReceipt\n"}
-    names, modules = {}, []
+    sources = {"AdaptiveCommon.lean": HEADER + "\nend SystemsReceipt\n" +
+               "#print axioms SystemsReceipt.rejection_from_receipt\n"}
+    names, modules = {"AdaptiveCommon.lean": {"rejection_from_receipt"}}, []
     for index, record in enumerate(records):
         ident = base.name(index, record)
         module = "AdaptiveAccepted_" + str(index).zfill(3)
         sources[module + ".lean"] = ("import AdaptiveCommon\n"
-            "set_option maxRecDepth 32768\nset_option maxHeartbeats 16000000\n"
+            "set_option Elab.async false\nset_option maxRecDepth 32768\nset_option maxHeartbeats 16000000\n"
             "namespace SystemsReceipt\nopen Lean\n"
             f"def prefix_{ident} : List Json := {base.prefix(record['prefix'])}\n"
             f"def reply_{ident} := trace none prefix_{ident}\n"
-            f"theorem receipt_{ident} : project reply_{ident} = {expected(record)} := by decide\n"
+            f"theorem receipt_{ident} : project reply_{ident} = {expected(record)} := by decide +kernel\n"
             "end SystemsReceipt\n" + f"#print axioms SystemsReceipt.receipt_{ident}\n")
         names[module + ".lean"] = {"receipt_" + ident}
         modules.append(module)
     sources["AdaptiveAccepted.lean"] = "import AdaptiveCommon\n" + "".join("import " + name + "\n" for name in modules)
 
     def compile_file(file, output=False):
-        command = [str(lean), "-DwarningAsError=true", "--root=" + str(temporary)]
+        command = [str(lean), "-DElab.async=false", "-DwarningAsError=true", "--root=" + str(temporary)]
         if output:
             command.extend(("-o", str(file.with_suffix(".olean"))))
         command.append(str(file))
@@ -395,19 +413,26 @@ def check(records, build: Path, lean: str, temporary: Path, *, corruption_cases=
 
     dependencies = {}
     for filename, source in sources.items():
+        (temporary / filename).write_text(source)
+    for filename, source in sources.items():
         file = temporary / filename
-        file.write_text(source)
         checked = compile_file(file, output=True)
         verify.need(checked.returncode == 0 and not checked.stderr,
-            "kernel rejected actual adaptive prefix in " + filename + ":\n" + (checked.stdout + checked.stderr).decode())
+            "kernel rejected actual adaptive prefix in " + filename +
+            " (returncode=" + str(checked.returncode) + ", source_sha256=" +
+            hashlib.sha256(source.encode()).hexdigest() + "):\n" +
+            (checked.stdout + checked.stderr).decode())
         if filename in names:
             dependencies.update(program.audit(checked.stdout, names[filename]))
-            index = int(filename.removeprefix("AdaptiveAccepted_").removesuffix(".lean"))
-            print("adaptive kernel PASS " + records[index]["case"], flush=True)
+            if filename.startswith("AdaptiveAccepted_"):
+                index = int(filename.removeprefix("AdaptiveAccepted_").removesuffix(".lean"))
+                print("adaptive kernel PASS " + records[index]["case"], flush=True)
+            else:
+                print("adaptive kernel PASS rejection_from_receipt", flush=True)
         else:
             verify.need(not checked.stdout, "unexpected adaptive receipt helper output")
     refused, negative_sources = [], []
-    header = ("import AdaptiveAccepted\nset_option maxRecDepth 32768\n"
+    header = ("import AdaptiveAccepted\nset_option Elab.async false\nset_option maxRecDepth 32768\n"
               "set_option maxHeartbeats 16000000\nopen Lean SystemsReceipt\n")
 
     def reject(label, proposition, receipt=None):
@@ -421,7 +446,9 @@ def check(records, build: Path, lean: str, temporary: Path, *, corruption_cases=
         errors = re.findall(r": error: ([^\n]*)", diagnostic)
         verify.need(checked.returncode != 0 and len(errors) == 1 and
             errors[0].startswith("tactic 'decide' proved that the proposition") and "is false" in diagnostic,
-            "false adaptive claim did not fail for the logical reason: " + label + "\n" + diagnostic)
+            "false adaptive claim did not fail for the logical reason: " + label +
+            " (returncode=" + str(checked.returncode) + ", source_sha256=" +
+            hashlib.sha256(source.encode()).hexdigest() + ")\n" + diagnostic)
         refused.append(label)
 
     for label, index, wrong in (corruption_cases or corruptions)(records):
@@ -431,9 +458,13 @@ def check(records, build: Path, lean: str, temporary: Path, *, corruption_cases=
         rejection_controls = (("no retained policy", "invalidated-policy-accepted"),
                               ("migration overhead", "unfunded-migration-accepted"))
     for text, label in rejection_controls:
-        found = next((r for r in records if not r["reply"]["ok"] and text in r["reply"]["error"]), None)
+        found = next(((index,r) for index,r in enumerate(records)
+                      if not r["reply"]["ok"] and text in r["reply"]["error"]), None)
         verify.need(found is not None, "missing adaptive refusal receipt " + label)
-        reject(label, "accepted (trace none " + base.prefix(found["prefix"]) + ") = true")
+        index, record = found
+        ident = base.name(index, record)
+        reject(label, "accepted reply_" + ident + " = true",
+               "rejection_from_receipt reply_" + ident + " _ _ receipt_" + ident)
     return {"captured_runtime_receipts": len(records), "kernel_actual_wrapper_prefixes": len(records),
         "ordinary_kernel_reduction": True, "complete_typed_carried_state": True,
         "complete_prepared_catalogue_and_retained_policy": True, "atomic_error_state_checked": True,

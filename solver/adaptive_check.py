@@ -284,7 +284,6 @@ class Oracle(sc.Oracle):
         self.invalidate()
         self.extra["saved"] = {**copy.deepcopy(choice), "source": copy.deepcopy(self.core),
             "remaining": self.extra["remaining"], "horizon": choice["horizon"]-1, "tree": copy.deepcopy(child)}
-        self.extra["prepared"] = None
         return outcome
 
     def _apply(self, request):

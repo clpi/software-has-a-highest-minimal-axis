@@ -176,31 +176,31 @@ theorem record_observation_congr {S A O : Type} [DecidableEq S] [DecidableEq A] 
   cases signature
   rfl
 
-theorem repairCore_stable {S A O : Type} [DecidableEq S] [DecidableEq A] [DecidableEq O]
-    (M : Model Nat S A O) (goal : S → Bool) (dimensions horizon : Nat) :
-    Stable (repairCore M goal dimensions horizon) := by
+theorem repairCoreBy_stable {K S A O : Type} [DecidableEq K] [DecidableEq A] [DecidableEq O]
+    (keyOf : S → K) (M : Model Nat S A O) (goal : S → Bool) (dimensions horizon : Nat) :
+    Stable (repairCoreBy keyOf M goal dimensions horizon) := by
   induction horizon with
   | zero =>
       intro state archive later extension
       exact record_stable _ _ _ _ later extension _
   | succ horizon ih =>
       intro state archive later extension
-      let oldChildren := visitBranches (repairCore M goal dimensions horizon) (requests M state) archive
+      let oldChildren := visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) archive
       have pathExtension : Extends oldChildren.archive later :=
-        extends_trans (record oldChildren.archive ⟨horizon+1,state⟩
+        extends_trans (record oldChildren.archive ⟨horizon+1,keyOf state⟩
           (stepSignature dimensions oldChildren.refs) (stepSignature_bounded _ _)).extension extension
       obtain ⟨same,indices,recomputed,produced⟩ :=
         visitBranches_stable _ ih (requests M state) archive later pathExtension
       have signature : stepSignature dimensions
-          (visitBranches (repairCore M goal dimensions horizon) (requests M state) later).refs =
+          (visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) later).refs =
           stepSignature dimensions oldChildren.refs := congrArg (Signature.step dimensions) indices
-      have hit := record_stable oldChildren.archive ⟨horizon+1,state⟩
+      have hit := record_stable oldChildren.archive ⟨horizon+1,keyOf state⟩
         (stepSignature dimensions oldChildren.refs) (stepSignature_bounded _ _) later extension
         (fun child member => Nat.lt_of_lt_of_le (stepSignature_bounded _ _ child member)
           (extends_length pathExtension))
       have observations := record_observation_congr
-        (visitBranches (repairCore M goal dimensions horizon) (requests M state) later).archive later
-        ⟨horizon+1,state⟩ _ _ (stepSignature_bounded _ _)
+        (visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) later).archive later
+        ⟨horizon+1,keyOf state⟩ _ _ (stepSignature_bounded _ _)
         (fun child member => Nat.lt_of_lt_of_le (stepSignature_bounded _ _ child member)
           (extends_length pathExtension)) same signature
       have archiveSame := congrArg Prod.fst observations
@@ -208,10 +208,16 @@ theorem repairCore_stable {S A O : Type} [DecidableEq S] [DecidableEq A] [Decida
       have workSame := congrArg (fun value => value.2.2) observations
       dsimp only at archiveSame indexSame workSame
       refine ⟨archiveSame.trans hit.1,indexSame.trans hit.2.1,?_,?_⟩
-      · change (visitBranches (repairCore M goal dimensions horizon) (requests M state) later).work.recomputed + _ = 0
+      · change (visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) later).work.recomputed + _ = 0
         rw [recomputed,workSame,hit.2.2.1]
-      · change (visitBranches (repairCore M goal dimensions horizon) (requests M state) later).work.producedPolicies + _ = 0
+      · change (visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) later).work.producedPolicies + _ = 0
         rw [produced,workSame,hit.2.2.2]
+
+
+theorem repairCore_stable {S A O : Type} [DecidableEq S] [DecidableEq A] [DecidableEq O]
+    (M : Model Nat S A O) (goal : S → Bool) (dimensions horizon : Nat) :
+    Stable (repairCore M goal dimensions horizon) :=
+  repairCoreBy_stable id M goal dimensions horizon
 
 theorem repair_warm {S A O : Type} [DecidableEq S] [DecidableEq A] [DecidableEq O]
     (M : Model Nat S A O) (goal : S → Bool) (dimensions horizon : Nat)

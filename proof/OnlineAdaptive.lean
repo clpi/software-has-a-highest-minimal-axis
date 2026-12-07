@@ -199,10 +199,15 @@ def installFrontier (old : Extended) (prepared : AdaptiveFrontier.Prepared)
     (policyWork : IncrementalPolicy.Work) (dominanceWork : IncrementalDominance.Work)
     (current : Bool) : Extended × Json :=
   let next : Extended := ⟨AdaptiveSequence.core 1 old.core,
-    {old.extra with prepared := some prepared,saved := none,scalar := none,
-      planning := cache,rootVersion := some root,
-      work := {old.extra.work with preparations := old.extra.work.preparations+1,
-        policies := old.extra.work.policies+prepared.trees.length,
+    {old.extra with
+      prepared := some prepared
+      saved := none
+      scalar := none
+      planning := cache
+      rootVersion := some root
+      work := {old.extra.work with
+        preparations := old.extra.work.preparations+1
+        policies := old.extra.work.policies+prepared.trees.length
         cells := old.extra.work.cells+prepared.table.comparisons.length}}⟩
   (next,observe next (some old) [("planning_repair",planningRepairJson cache root.index
     (decide (root.index < old.extra.planning.policies.size)) current policyWork dominanceWork)])
@@ -223,9 +228,14 @@ def installScalar (old : Extended) (prepared : IncrementalSystemPolicy.ScalarPre
     (cache : IncrementalSystemPolicy.Cache) (root : IncrementalPolicy.Ref cache.policies)
     (policyWork : IncrementalPolicy.Work) (current : Bool) : Extended × Json :=
   let next : Extended := ⟨AdaptiveSequence.core 1 old.core,
-    {old.extra with prepared := none,saved := none,scalar := some prepared,
-      planning := cache,rootVersion := some root,
-      work := {old.extra.work with preparations := old.extra.work.preparations+1,
+    {old.extra with
+      prepared := none
+      saved := none
+      scalar := some prepared
+      planning := cache
+      rootVersion := some root
+      work := {old.extra.work with
+        preparations := old.extra.work.preparations+1
         policies := old.extra.work.policies+prepared.samples.length}}⟩
   (next,observe next (some old) [("planning_repair",planningRepairJson cache root.index
     (decide (root.index < old.extra.planning.policies.size)) current policyWork)])
@@ -259,7 +269,8 @@ def continueSelected (state : Extended) (selected : AdaptiveFrontier.Selection) 
   if !selectionCurrent state selected then throw "stale retained policy source"
   let outcome ← selectedOutcome selected index
   let continued ← AdaptiveFrontier.continueChecked selected outcome
-  let next : Extended := ⟨continued.state.core,{invalidate state.extra with remaining := continued.state.remaining,
+  let next : Extended := ⟨continued.state.core,{invalidate state.extra with
+    remaining := continued.state.remaining
     saved := some continued}⟩
   return (next,observe next (some state) [("continued_outcome",moveJson outcome), ("original_point",OnlinePareto.pointJson selected.entry)])
 

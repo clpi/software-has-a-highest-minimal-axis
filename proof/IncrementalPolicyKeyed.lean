@@ -91,43 +91,6 @@ theorem repairBy_stored {K S A O : Type} [DecidableEq K] [DecidableEq A] [Decida
       valuesAt (repairBy keyOf M goal dimensions horizon state archive).archive.entries
         (repairBy keyOf M goal dimensions horizon state archive).version := rfl
 
-theorem repairCoreBy_stable {K S A O : Type} [DecidableEq K] [DecidableEq A] [DecidableEq O]
-    (keyOf : S → K) (M : Model Nat S A O) (goal : S → Bool) (dimensions horizon : Nat) :
-    Stable (repairCoreBy keyOf M goal dimensions horizon) := by
-  induction horizon with
-  | zero =>
-      intro state archive later extension
-      exact record_stable _ _ _ _ later extension _
-  | succ horizon ih =>
-      intro state archive later extension
-      let oldChildren := visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) archive
-      have pathExtension : Extends oldChildren.archive later :=
-        extends_trans (record oldChildren.archive ⟨horizon+1,keyOf state⟩
-          (stepSignature dimensions oldChildren.refs) (stepSignature_bounded _ _)).extension extension
-      obtain ⟨same,indices,recomputed,produced⟩ :=
-        visitBranches_stable _ ih (requests M state) archive later pathExtension
-      have signature : stepSignature dimensions
-          (visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) later).refs =
-          stepSignature dimensions oldChildren.refs := congrArg (Signature.step dimensions) indices
-      have hit := record_stable oldChildren.archive ⟨horizon+1,keyOf state⟩
-        (stepSignature dimensions oldChildren.refs) (stepSignature_bounded _ _) later extension
-        (fun child member => Nat.lt_of_lt_of_le (stepSignature_bounded _ _ child member)
-          (extends_length pathExtension))
-      have observations := record_observation_congr
-        (visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) later).archive later
-        ⟨horizon+1,keyOf state⟩ _ _ (stepSignature_bounded _ _)
-        (fun child member => Nat.lt_of_lt_of_le (stepSignature_bounded _ _ child member)
-          (extends_length pathExtension)) same signature
-      have archiveSame := congrArg Prod.fst observations
-      have indexSame := congrArg (fun value => value.2.1) observations
-      have workSame := congrArg (fun value => value.2.2) observations
-      dsimp only at archiveSame indexSame workSame
-      refine ⟨archiveSame.trans hit.1,indexSame.trans hit.2.1,?_,?_⟩
-      · change (visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) later).work.recomputed + _ = 0
-        rw [recomputed,workSame,hit.2.2.1]
-      · change (visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) later).work.producedPolicies + _ = 0
-        rw [produced,workSame,hit.2.2.2]
-
 theorem repairBy_warm {K S A O : Type} [DecidableEq K] [DecidableEq A] [DecidableEq O]
     (keyOf : S → K) (M : Model Nat S A O) (goal : S → Bool) (dimensions horizon : Nat)
     (state : S) (archive : Archive K A O) :

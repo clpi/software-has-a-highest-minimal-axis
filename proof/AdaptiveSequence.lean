@@ -62,23 +62,27 @@ theorem migrateOne_state (amount : Nat) (value : State) (candidate : Candidate) 
       (migrateOne value candidate).map (state amount) := by
   have same := migrate_core amount value.core candidate.model candidate.node candidate.overhead
   cases budget : value.remaining with
-  | zero => simp [migrateOne,state,budget]
+  | zero => simp only [migrateOne,state,budget,Except.map]
   | succ remaining =>
-    cases before : migrate value.core candidate.model candidate.node candidate.overhead with
-    | error message =>
-      cases after : migrate (core amount value.core) candidate.model candidate.node candidate.overhead with
-      | error other =>
-        simp only [before,after,Except.map,Except.error.injEq] at same
-        subst other
-        simp [migrateOne,state,budget,before,after]
-      | ok result => simp [before,after,Except.map] at same
-    | ok result =>
-      cases after : migrate (core amount value.core) candidate.model candidate.node candidate.overhead with
-      | error other => simp [before,after,Except.map] at same
-      | ok shifted =>
-        simp only [before,after,Except.map,Except.ok.injEq] at same
-        simp only [migrateOne,state,budget,before,after,Except.map]
-        congr 1
+    simp only [migrateOne,state,budget]
+    split
+    next message left =>
+      split
+      next other right =>
+        simp only [left,right,Except.map,Except.error.injEq] at same
+        simpa only [Except.map] using congrArg (Except.error (α := State)) same
+      next original receipt right =>
+        simp only [left,right,Except.map] at same
+        cases same
+    next shifted receipt left =>
+      split
+      next message right =>
+        simp only [left,right,Except.map] at same
+        cases same
+      next original other right =>
+        simp only [left,right,Except.map,Except.ok.injEq] at same
+        simp only [Except.map]
+        apply congrArg Except.ok
         exact state_ext _ _ same rfl
 
 theorem follow_state (amount : Nat) (providers : List Candidate) (value : State)
@@ -133,23 +137,27 @@ theorem executeMove_state (amount : Nat) (value : State) (move : Move) :
     · rfl
   | some edge =>
     have same := perform_core amount value.core edge
-    cases before : perform value.core edge with
-    | error message =>
-      cases after : perform (core amount value.core) edge with
-      | error other =>
-        simp only [before,after,Except.map,Except.error.injEq] at same
-        subst other
-        simp [executeMove,state,before,after]
-      | ok result => simp [before,after,Except.map] at same
-    | ok result =>
-      cases after : perform (core amount value.core) edge with
-      | error other => simp [before,after,Except.map] at same
-      | ok shifted =>
-        simp only [before,after,Except.map,Except.ok.injEq] at same
-        simp only [executeMove,state,before,after,Except.map]
-        congr 1
+    simp only [executeMove,state]
+    split
+    next message left =>
+      split
+      next other right =>
+        simp only [left,right,Except.map,Except.error.injEq] at same
+        simpa only [Except.map] using congrArg (Except.error (α := State)) same
+      next original receipt right =>
+        simp only [left,right,Except.map] at same
+        cases same
+    next shifted receipt left =>
+      split
+      next message right =>
+        simp only [left,right,Except.map] at same
+        cases same
+      next original other right =>
+        simp only [left,right,Except.map,Except.ok.injEq] at same
+        simp only [Except.map]
+        apply congrArg Except.ok
         apply state_ext
-        · change clocked shifted.1 = core amount (clocked result.1)
+        · change clocked shifted = core amount (clocked original)
           rw [same,clocked_core]
         · rfl
 
@@ -180,8 +188,16 @@ theorem enumerate_state (amount : Nat) (providers : List Candidate) (horizon : N
   induction horizon generalizing value with
   | zero => rfl
   | succ horizon ih =>
-    simp only [AdaptiveFrontier.enumerate,AdaptiveFrontier.resourceModel,
-      actions_state,outcomes_state,next_state,ih]
+    have acts (value : State) : (AdaptiveFrontier.resourceModel providers).actions (state amount value) =
+        (AdaptiveFrontier.resourceModel providers).actions value := actions_state amount providers value
+    have outs (value : State) (action : Action) :
+        (AdaptiveFrontier.resourceModel providers).outcomes (state amount value) action =
+        (AdaptiveFrontier.resourceModel providers).outcomes value action := outcomes_state amount providers value action
+    have steps (value : State) (action : Action) (outcome : Move) :
+        (AdaptiveFrontier.resourceModel providers).next (state amount value) action outcome =
+        state amount ((AdaptiveFrontier.resourceModel providers).next value action outcome) :=
+      next_state amount providers value action outcome
+    simp only [AdaptiveFrontier.enumerate,acts,outs,steps,ih]
 
 theorem policyLeaves_state (amount : Nat) (providers : List Candidate) (horizon : Nat)
     (value : State) (policy : OptimalController.Policy Action Move horizon) :
@@ -193,8 +209,14 @@ theorem policyLeaves_state (amount : Nat) (providers : List Candidate) (horizon 
   | succ horizon ih =>
     cases policy with
     | step action continuation =>
-      simp only [AdaptiveFrontier.policyLeaves,AdaptiveFrontier.resourceModel,
-        outcomes_state,next_state,ih,List.map_flatMap]
+      have outs (value : State) (action : Action) :
+          (AdaptiveFrontier.resourceModel providers).outcomes (state amount value) action =
+          (AdaptiveFrontier.resourceModel providers).outcomes value action := outcomes_state amount providers value action
+      have steps (value : State) (action : Action) (outcome : Move) :
+          (AdaptiveFrontier.resourceModel providers).next (state amount value) action outcome =
+          state amount ((AdaptiveFrontier.resourceModel providers).next value action outcome) :=
+        next_state amount providers value action outcome
+      simp only [AdaptiveFrontier.policyLeaves,outs,steps,ih,List.map_flatMap]
 
 theorem maximum_map {X Y : Type} (values : List X) (f : X → Y) (g : Y → Nat) :
     OptimalController.maximum (values.map f) g =
@@ -248,8 +270,16 @@ theorem scalar_fresh_state (amount : Nat) (providers : List Candidate) (weights 
   induction horizon generalizing value with
   | zero => rfl
   | succ horizon ih =>
-    simp only [IncrementalPolicy.fresh,IncrementalSystemPolicy.scalarModel,
-      actions_state,outcomes_state,next_state,ih]
+    have acts (value : State) : (IncrementalSystemPolicy.scalarModel providers weights).actions (state amount value) =
+        (IncrementalSystemPolicy.scalarModel providers weights).actions value := actions_state amount providers value
+    have outs (value : State) (action : Action) :
+        (IncrementalSystemPolicy.scalarModel providers weights).outcomes (state amount value) action =
+        (IncrementalSystemPolicy.scalarModel providers weights).outcomes value action := outcomes_state amount providers value action
+    have steps (value : State) (action : Action) (outcome : Move) :
+        (IncrementalSystemPolicy.scalarModel providers weights).next (state amount value) action outcome =
+        state amount ((IncrementalSystemPolicy.scalarModel providers weights).next value action outcome) :=
+      next_state amount providers value action outcome
+    simp only [IncrementalPolicy.fresh,acts,outs,steps,ih]
 
 def advanceScalar (amount : Nat) (prepared : IncrementalSystemPolicy.ScalarPrepared) :
     IncrementalSystemPolicy.ScalarPrepared := {

@@ -51,8 +51,12 @@ def prepare (providers : List AdaptiveSystem.Candidate) (horizon : Nat)
         dimensions horizon state cache.policies
       table := comparisons.table
       tableExact := by
-        rw [IncrementalDominance.prepare_exact _ cache.dominanceValid,
-          IncrementalPolicy.repairBy_encoded]
+        rw [IncrementalDominance.prepare_exact _ cache.dominanceValid]
+        change ParametricPareto.build (List.range dimensions)
+          (IncrementalPolicy.encodeSamples 0
+            (IncrementalPolicy.repairBy key (resourceModel providers) (fun _ => true)
+              dimensions horizon state cache.policies).values) = _
+        rw [IncrementalPolicy.repairBy_encoded]
         rfl }
     version := policies.version
     versionBounded := IncrementalPolicy.repairBy_version key (resourceModel providers) (fun _ => true)
@@ -338,7 +342,7 @@ theorem scalar_reify_worst (providers : List AdaptiveSystem.Candidate) (weights 
     cost (scalarModel providers weights) horizon state
         (reify (scalarModel providers weights) state policy) 0 =
       worst (AdaptiveSystem.controller providers) weights state policy := by
-  unfold cost leaves
+  unfold cost
   rw [reify_leaves]
   exact scalar_policy_worst providers weights horizon state policy
 

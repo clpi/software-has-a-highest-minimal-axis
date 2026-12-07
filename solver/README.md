@@ -99,6 +99,18 @@ records retain policy trees, goal feasibility and resource profiles. A second
 append-only archive reuses dominance comparisons across profile-equivalent
 identities. Both repaired outputs are proved equal to fresh source computation.
 
+[SYSTEMS-REPAIR.md](SYSTEMS-REPAIR.md) applies that same repair recursion to
+funded systems. `frontier_prepare` repairs the complete resource catalogue;
+`scalar_prepare` retains scalar policy scores with outcome correlation intact.
+Repeated current preparations use a proved sequence-only transport with zero
+policy traversal or dominance work. Historical reuse validates current
+dependencies, and execution always uses the live state. The mandatory native
+and kernel checks include the complete policy and comparison archives.
+
+[CERTIFICATE-CHECKING.md](CERTIFICATE-CHECKING.md) explains how linked prefix
+modules check every original incremental state and output obligation while
+releasing each prefix's temporary proof-checking state.
+
 `incremental.py` accepts a strict JSON campaign with `schema: 1`, an `initial`
 instance (or checkpoint), and `events`. Each event supplies the next contiguous
 `seq`, current schema `epoch`, an `op`, and its operation's payload. For example,

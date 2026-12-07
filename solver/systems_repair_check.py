@@ -215,6 +215,33 @@ def campaigns(binary):
         require(c.oracle.core["actualCost"] == [0, 10], "second environmental trace lost its correlated cost")
         report[c.name] = c.summary()
 
+    with ac.Campaign(binary, transcript, records, "isolated-horizon-rollback-and-cold-query") as c:
+        c.exchange(ac.start_request(correlated_model(), horizon=2, weights=[1, 1]))
+        ac.adapt(c)
+        initial = receipt(prepared(c, scalar=True))
+        original = c.exchange({"op": "joint_plan"})["joint_policy"]
+        require(original["worst_final_value"] == 10 and original["action"]["move"]["label"] == 0,
+                "two-round scalar preparation started with the wrong correlated optimum")
+        prepared(c)
+        c.exchange({"op": "parameters", "horizon": 1, "weights": [1, 1]})
+        c.reject({"op": "joint_frontier", "preference": linear(1, 1)})
+        cold_one = c.exchange({"op": "joint_plan"})["joint_policy"]
+        require(cold_one["worst_final_value"] == 0 and cold_one["action"]["move"]["label"] == 0,
+                "horizon edit kept stale scalar preparation or changed first-action exact-tie selection")
+        changed = receipt(prepared(c, scalar=True))
+        require(c.exchange({"op": "joint_plan"})["joint_policy"] == cold_one,
+                "prepared and Bellman scalar queries disagree on the one-round exact tie")
+        c.exchange({"op": "parameters", "horizon": 2, "weights": [1, 1]})
+        require(c.exchange({"op": "joint_plan"})["joint_policy"] == original,
+                "cold query after horizon rollback retained the obsolete one-round scalar objective")
+        restored = no_rebuild(prepared(c, scalar=True))
+        require(restored["root_version"] == initial["root_version"] and
+                c.exchange({"op": "joint_plan"})["joint_policy"] == original,
+                "horizon rollback did not reuse the exact historical root and optimal action")
+        report[c.name] = {**c.summary(), "two_round_plan": original, "one_round_cold_plan": cold_one,
+                          "initial_preparation": initial, "one_round_preparation": changed,
+                          "horizon_rollback": restored}
+
     candidates = [ac.candidate(sc.loop((4,))), ac.candidate(sc.loop((1,)), [2])]
     for budget, expected in ((2, 7), (1, 8)):
         with ac.Campaign(binary, transcript, records, "funded-lifetime-budget-" + str(budget)) as c:
@@ -356,6 +383,22 @@ def kernel_campaigns(binary):
         c.exchange(ac.start_request(correlated_model(), horizon=2, weights=[1, 1]))
         ac.adapt(c)
         prepared(c, scalar=True, capture=True)
+    with ac.Campaign(binary, transcript, records, "kernel-invalidated-retained-policy") as c:
+        c.exchange(ac.start_request(sc.loop((2,)), horizon=2))
+        ac.adapt(c)
+        prepared(c)
+        c.exchange({"op": "joint_frontier_tick", "preference": linear(1), "outcome": 0})
+        require(c.oracle.extra["saved"]["horizon"] == 1,
+                "invalidation fixture needs a genuinely unfinished retained policy")
+        c.exchange({"op": "parameters", "horizon": 1, "weights": [1]})
+        refuse_without_mutation(c, {"op": "joint_continue", "outcome": 0}, capture=True)
+    with ac.Campaign(binary, transcript, records, "kernel-unfunded-migration") as c:
+        c.exchange(ac.start_request(sc.loop((2,)), horizon=1))
+        candidate = ac.candidate(sc.loop((1,)), [1])
+        ac.adapt(c, [candidate], 1)
+        require(c.oracle.extra["remaining"] == 1,
+                "funding fixture must have positive remaining lifetime allowance")
+        refuse_without_mutation(c, {"op": "migrate", **candidate}, capture=True)
     return bytes(transcript), records
 
 
@@ -404,6 +447,9 @@ def main():
             false_claim_controls(records)
             circuit_check.trailing_output_control()
             kernel_raw, kernel_records = kernel_campaigns(binary)
+            print("systems native PASS: " + str(len(first) - 1) + " scenarios, " +
+                  str(len(raw.splitlines())) + " responses per run, " +
+                  str(len(kernel_records)) + " complete-state kernel fixtures", flush=True)
             kernel = systems_repair_certificates.check(kernel_records, build, args.lean, temporary / "receipts")
             result = {"schema": 1, "status": "PASS", "campaigns": first, "scenario_groups": len(first) - 1,
                       "native_responses_per_run": len(raw.splitlines()), "native_byte_exact": True,

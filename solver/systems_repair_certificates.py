@@ -72,7 +72,10 @@ def corruptions(records):
 
 def check(records, build, lean, temporary):
     result = adaptive.check(records, build, lean, temporary, corruption_cases=corruptions,
-                            rejection_controls=(("stale systems sequence", "stale-cache-operation-accepted"),))
+                            rejection_controls=(
+                                ("no retained policy", "invalidated-policy-accepted"),
+                                ("migration overhead", "unfunded-migration-accepted"),
+                                ("stale systems sequence", "stale-cache-operation-accepted")))
     result["complete_policy_cache_and_scalar_source"] = True
     result["projection_shared_with_adaptive_receipts"] = True
     return result

@@ -84,9 +84,9 @@ Scalar minimax applies weights to each final outcome before maximizing over
 outcomes. A Pareto resource profile instead takes a separate maximum for each
 coordinate. Those operations do not commute.
 
-With weights `[1,1]`, outcomes `[0,10]` and `[10,0]` have scalar worst value10
+With weights `[1,1]`, outcomes `[0,10]` and `[10,0]` have scalar worst value 10
 and coordinate envelope `[10,10]`. A deterministic `[6,6]` policy has scalar
-value12 and envelope `[6,6]`. Scalar minimax chooses the former; weighting the
+value 12 and envelope `[6,6]`. Scalar minimax chooses the former; weighting the
 envelopes would choose the latter.
 
 The scalar bridge uses a one-dimensional terminal objective within the same
@@ -94,6 +94,17 @@ repair engine: its terminal value is already the weighted resource sum.
 `queryScalar_value` proves equality to the original `AdaptiveSystem.value`, and
 `queryScalar_all_policies` establishes global finite-horizon minimax optimality.
 It never uses a weighted coordinate envelope as a substitute objective.
+
+`AdaptiveRuntimeProofs.scalar_query_root_minimax` also proves that extracting
+the root action from a selected positive-horizon sample gives an admitted
+action whose Bellman score is the minimum. The current-source guard identifies
+the live Core, providers, weights, budget and horizon, and derives successful
+packing of that state. `native_cached_joint_plan_correct` connects this result
+to the complete JSON policy returned by the actual dispatcher branch.
+`native_cached_joint_tick_correct` identifies the actual current-state commit,
+successor, cleared scalar cache and lifetime-budget conservation for an accepted
+cached tick. These are source-level runtime theorems; they do not verify the
+native compiler or physical IO.
 
 Explicit scalar preparation retains complete policy identities and can be
 expensive. It enables prepared queries and revision reuse, not a claimed cold
@@ -138,6 +149,29 @@ including keys, signatures, child versions, cached samples, dominance entries,
 bounded root indices, scalar source and reconstruction recipes. Nearby false
 claims must fail for a logical reason; compiler or import failure does not
 count as rejection evidence.
+
+[results/systems-repair.json](results/systems-repair.json) records 13 scenario
+groups and 157 responses in each of two byte-identical native runs. An additional
+31 fixture responses supply nine complete carried-state kernel receipts and
+18 logically false claims. The latter include admitting an invalidated retained
+policy, admitting an unfunded migration with positive remaining allowance, and
+admitting a stale sequence, alongside 15 cache, source, work and recipe mutations.
+Accepted equalities use direct ordinary-kernel reduction of the full proposition;
+refusal controls reuse those proved error receipts.
+
+| Recorded case | Recomputed subproblems | New profile comparisons | Remaining validation work |
+| --- | ---: | ---: | --- |
+| Simple cold preparation | 3 | 1 | 3 local signature checks |
+| Consecutive current preparation | 0 | 0 | No signature traversal or archive probes |
+| Change one provider's reached cost | 5 | 8 | 6 local checks; 1 payload and 1 comparison reused |
+| Restore that provider | 0 | 0 | 6 local checks; 9 current comparisons reused |
+| Edit an unreachable model region | 0 | 0 | 6 local checks; execution retains the edited model |
+| Restore horizon 2 after horizon 1 | 0 | 0 | 6 local checks; the original scalar root is restored |
+
+The horizon-only case also queries before preparation at both horizons, checking
+the Bellman fallback and exact tie behavior. The funded execution controls finish
+at cost 7 with two lifetime migrations and cost 8 with one; neither execution
+replenishes the allowance. These are results for the recorded finite instances.
 
 These are finite-horizon guarantees over the declared model, resource meanings
 and supplied providers. They do not infer missing alternatives, authenticate
