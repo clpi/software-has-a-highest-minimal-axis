@@ -128,6 +128,74 @@ evaluation or pretend that executing the compiled hash table is itself a
 kernel proof of a particular output. Invalid multiplicities and output claims
 must fail compilation of the corresponding claimed certificate.
 
+The generator retains a canonical complete source and a deterministic module
+manifest. A base module defines the input. Each state module imports its
+predecessor's certified state; each independent outcome module imports only
+its corresponding state module. Every module is compiled in a fresh Lean
+process, and the emitted declaration fragments must reconstruct the entire
+canonical declaration body exactly. Earlier outcome proofs are not imported
+into later outcomes, so their accumulated elaboration state is released
+between prefixes.
+
+The expensive renderer equality uses ordinary-kernel `decide +kernel`. The
+proposition still equates the entire `render` result with the supplied value,
+including every subset, canonical list order, chosen vector and disposition.
+The implementation does not replace that equality with the weaker
+`RenderCorrect` predicate or a subset of output fields.
+
+The theorem inventory is independently determined by the operation sequence:
+seven initial obligations and eleven for every append or removal. Every named
+generated theorem receives an explicit axiom audit, including freshness and
+sequence checks that are not dependencies of the main `validN` and `outcomeN`
+results. The seven standing campaigns contain 555 such declarations; the
+exponential case contains 106 across all ten prefixes. Missing, duplicate or
+extra declarations and malformed axiom reports reject the run.
+
+Process failure remains distinct from a logical refutation. Errors identify
+the checked module, command, exit status and terminating signal or timeout.
+The six corrupt-certificate controls must reach their intended false
+propositions. Signals, timeouts, parser/import errors and unrelated diagnostics
+cannot satisfy those controls. The mandatory
+[`certificate_runner_check.py`](certificate_runner_check.py) exercises this
+boundary with hostile process outcomes and malformed evidence.
+
+Each negative control first generates and validates the complete altered
+certificate. Its checked probe retains the exact declaration prefix through
+the designated false theorem, stopping there to avoid downstream errors from
+the already-failed obligation. The complete valid companion separately checks
+all forty declarations. The report records the target theorem, full altered
+source hash, checked probe hash and checked declaration inventory, so the
+negative evidence states precisely which proposition the kernel rejected.
+
+This execution structure releases expensive outcome-checking state between
+prefixes; it does not establish a universal constant-memory bound. The state
+proof dependency chain remains, and an individual complete output grows with
+the instance. The full cold gate continues to check every standing case.
+
+### Observed resource tradeoff
+
+On the local Lean 4.19.0 validation host, the complete ten-prefix
+`exponential-3` case passed in both of these ordinary-kernel configurations.
+Both retained all 106 theorem declarations and the exact full renderer
+equalities. The module execution additionally printed and checked the axiom
+sets of all 106 declarations; the monolithic prototype printed the 20 main
+validity/outcome records.
+
+| Execution | Elapsed seconds | Peak child RSS, KiB | Explicit axiom records |
+| --- | ---: | ---: | ---: |
+| Monolithic source with `decide +kernel` | 121.218 | 2,770,340 | 20 |
+| Independent state/outcome modules | 228.490 | 1,204,040 | 106 |
+
+These observations show a 56.5% lower peak child RSS with a runtime tradeoff
+for this case. They do not establish a general speedup or memory bound.
+The measured monolithic source SHA-256 was
+`22f5ba384390f261373952e7b82509262aa9a613d2e29fa24e7552eacb46cd94`;
+the module run's canonical source SHA-256 was
+`0bb713a52b538397792c77f6428c5193f450fe93ba1fbde048b32e3fe45523d1`
+and its module-manifest SHA-256 was
+`dc96747ab6018cc60b8ded4c02321c6aa1f0d9fa4beb2c36ff7eb6a8f7b318ab`.
+The standing certificate report records the same canonical/module identities.
+
 [`certified.py`](certified.py) is the separately executed Lean backend. Its
 generated program carries the proved states through an entire campaign in one
 process and uses `finish` at each prefix. It does not invoke the original full
@@ -186,8 +254,9 @@ checkpoint and checks every future suffix independently against HMA.
 The source/campaign execution digests and per-prefix results are recorded in
 [`results/certified.json`](results/certified.json); concrete certificate results
 are recorded in [`results/certificates.json`](results/certificates.json).
-The certificate gate covers 7 campaigns, 53 prefixes, and 106 named
-validity/outcome proofs. It generates no closed kernel theorem for the full
+The certificate gate covers 7 campaigns and 53 prefixes, retaining all 106
+main validity/outcome proofs and auditing all 555 generated named theorems.
+It generates no closed kernel theorem for the full
 arena result: arena evidence is execution of the proved backend plus the
 independent original-definition checker. The complete cold receipt is
 [`proof/CHECK.log`](../proof/CHECK.log). The final gate also rejects any change
