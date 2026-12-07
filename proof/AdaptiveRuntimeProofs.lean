@@ -453,7 +453,8 @@ theorem continue_selected_details (state next : Extended) (selected : AdaptiveFr
     selectionCurrent state selected = true ∧ ∃ outcome continued,
       selectedOutcome selected index = .ok outcome ∧
       AdaptiveFrontier.continueChecked selected outcome = .ok continued ∧
-      next = ⟨continued.state.core,{state.extra with remaining := continued.state.remaining, prepared := none,saved := some continued}⟩ := by
+      next = ⟨continued.state.core,{invalidate state.extra with remaining := continued.state.remaining,
+        saved := some continued}⟩ := by
   simp only [continueSelected,bind,Except.bind,pure,Except.pure] at accepted
   split at accepted
   · cases accepted
@@ -636,18 +637,59 @@ theorem extended_op (old next : Extended) (request receipt : Json)
     cases value <;> try { simp [extendedTransition,parsed,bind,Except.bind,Json.getStr?] at accepted }
     exact ⟨_,rfl⟩
 
+theorem install_frontier_archives (old : Extended) (prepared : AdaptiveFrontier.Prepared)
+    (cache : IncrementalSystemPolicy.Cache) (root : IncrementalPolicy.Ref cache.policies)
+    (policyWork : IncrementalPolicy.Work) (dominanceWork : IncrementalDominance.Work)
+    (current : Bool) :
+    ArchivesExtend old.extra
+      (installFrontier old prepared cache root policyWork dominanceWork current).1.extra :=
+  archives_refl old.extra
+
+theorem install_scalar_archives (old : Extended) (prepared : IncrementalSystemPolicy.ScalarPrepared)
+    (cache : IncrementalSystemPolicy.Cache) (root : IncrementalPolicy.Ref cache.policies)
+    (policyWork : IncrementalPolicy.Work) (current : Bool) :
+    ArchivesExtend old.extra
+      (installScalar old prepared cache root policyWork current).1.extra :=
+  archives_refl old.extra
+
+theorem prepare_frontier_archives (old next : Extended) (receipt : Json)
+    (accepted : prepareFrontier old = .ok (next,receipt)) :
+    ArchivesExtend old.extra next.extra := by
+  simp only [prepareFrontier,installFrontier,bind,Except.bind,pure,Except.pure] at accepted
+  repeat first | contradiction | split at accepted
+  all_goals first
+  | (have same := congrArg Prod.fst (Except.ok.inj accepted)
+     dsimp only at same
+     cases same
+     exact archives_refl old.extra)
+  | cases accepted
+
+theorem prepare_scalar_archives (old next : Extended) (receipt : Json)
+    (accepted : prepareScalar old = .ok (next,receipt)) :
+    ArchivesExtend old.extra next.extra := by
+  simp only [prepareScalar,installScalar,bind,Except.bind,pure,Except.pure] at accepted
+  repeat first | contradiction | split at accepted
+  all_goals first
+  | (have same := congrArg Prod.fst (Except.ok.inj accepted)
+     dsimp only at same
+     cases same
+     exact archives_refl old.extra)
+  | cases accepted
+
 theorem extended_archives (old next : Extended) (request receipt : Json)
     (accepted : extendedTransition old request = .ok (next,receipt)) :
     ArchivesExtend old.extra next.extra := by
   obtain ⟨op,parsed⟩ := extended_op old next request receipt accepted
   by_cases known : op ∈ ["adapt","catalogue","comparison_start","comparison_edit","explain",
-      "joint_plan","joint_tick","frontier_prepare","joint_frontier","joint_frontier_tick","joint_continue"]
+      "joint_plan","joint_tick","frontier_prepare","scalar_prepare","joint_frontier","joint_frontier_tick","joint_continue"]
   · simp only [List.mem_cons,List.mem_singleton,List.not_mem_nil,or_false] at known
-    rcases known with h | h | h | h | h | h | h | h | h | h | h <;> subst op
+    rcases known with h | h | h | h | h | h | h | h | h | h | h | h <;> subst op
     all_goals simp [extendedTransition,parsed,bind,Except.bind,pure,Except.pure,Json.getStr?] at accepted
     all_goals repeat (any_goals first | contradiction | split at accepted)
     all_goals first
     | exact continue_selected_archives _ _ _ _ _ accepted
+    | exact prepare_frontier_archives _ _ _ accepted
+    | exact prepare_scalar_archives _ _ _ accepted
     | (have same := congrArg Prod.fst (Except.ok.inj accepted)
        dsimp only at same
        cases same

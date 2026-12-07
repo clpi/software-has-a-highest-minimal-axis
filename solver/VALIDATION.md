@@ -156,10 +156,12 @@ resource coordinate, or an external sensor's accuracy. Resource-schema checks
 enforce coordinate count and additive/peak modes; the format has no unit
 metadata. Repair uses the terminal-resource semantics of the named frontiers;
 the guarded interpreter accumulates transition charges into that terminal state.
-The systems lane's separate joint migration preparation and scalar search have
-not been switched to this cache. Exact reuse does not eliminate dependency
-visits, archive probes, explicit policy output, or quadratic current-table
-storage.
+The systems lane now uses the same keyed repair engine for joint resource
+preparation and explicit scalar preparation. Consecutive current preparations
+use a proved sequence-only transport with no solver traversal. Historical
+reuse still performs dependency visits and archive probes; complete policy
+output and quadratic current-table storage remain. Ordinary unprepared scalar
+queries retain Bellman minimax. See [SYSTEMS-REPAIR.md](SYSTEMS-REPAIR.md).
 
 ## Ordered variations and induced transformations
 
@@ -273,10 +275,12 @@ continuation preserves the retained original commitment while it is active.
 Relation repair is incremental. The guarded program lane now offers opt-in
 policy repair after program, horizon and state changes; local semantic
 dependencies determine which scored subproblems can be reused. Its dominance
-archive reuses exact profile comparisons. The systems joint planner still
-rebuilds its policy preparation after invalidating changes, and caching of its
-scalar joint search is not implemented. Machine
-migration still requires strict refinement of the current implementation as
+archive reuses exact profile comparisons. The systems joint planner now
+repairs historical preparations through the same keyed engine and transports
+current preparations across sequence increments without solver traversal.
+Explicit scalar preparations preserve outcome correlation and serve current
+scalar queries; the unprepared scalar path retains its previous algorithm.
+Machine migration still requires strict refinement of the current implementation as
 well as correspondence with the original baseline. The finite checker decides
 its stated strong relation, not arbitrary nondeterministic trace equivalence.
 

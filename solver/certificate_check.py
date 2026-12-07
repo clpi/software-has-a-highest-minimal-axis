@@ -5,8 +5,11 @@ Each prefix supplies a literal active-row list and sparse histogram. Lean checks
 only the incident-pair update against the previous materialized histogram and
 transports its previously established invariant. It does not recompute the
 full row-pair definition at every prefix. The complete supplied outcome is then
-checked against the executable renderer whose correctness follows from that
-invariant. Ordinary kernel reduction checks the finite equalities.
+checked in finite stages against the executable renderer whose correctness
+follows from that invariant. A proved sparse-support equivalence avoids
+enumerating all possible histogram keys for each liveness query. Named stage
+equalities prevent the renderer from rebuilding the table inside its nested
+minimality checks. Ordinary kernel reduction checks every finite equality.
 
 These are concrete certificates for the decoded inputs, not a proof of the
 Python decoder, serializer, or every execution of the Python materializer.
@@ -32,6 +35,11 @@ import verify
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 ALLOWED = {"propext", "Classical.choice", "Quot.sound"}
+MODULE_OPTIONS = (
+    "open Hma HmaCheck HmaExecutable HmaCertified HmaIncremental HmaCertificate\n"
+    "set_option maxRecDepth 100000\nset_option maxHeartbeats 0\n"
+    "set_option Elab.async false\n"
+)
 
 
 def need(condition: bool, message: str) -> None:
@@ -199,6 +207,7 @@ def template(data: dict) -> str:
     return ("import CertificateMaterialization\nimport CertifiedTable\n" + source +
             "\nopen HmaExecutable HmaCertified HmaIncremental HmaCertificate\n" +
             "set_option maxRecDepth 100000\nset_option maxHeartbeats 0\n" +
+            "set_option Elab.async false\n" +
             "abbrev WitnessState := HmaExecutable.State Axis Nat Component\n" +
             "def preference := HmaCertified.finLexPrefer (n := " + str(len(data["axes"])) + ")\n")
 
@@ -255,9 +264,11 @@ def generate(instance: dict, operations: list[tuple[str, dict]], *, mutant: str 
             output["minimal"] = sorted(({"axes": value["axes"], "rho": value["rho"]}
                                         for value in output["subsets"] if value["minimal"]), key=lambda v: v["axes"])
         rows_literal = lst(f"row{i}" for i in retained)
+        parts.append(f"-- HMA CERTIFICATE PREFIX {prefix}\n")
         parts.append(f"def entries{prefix} : List (Key Axis Component × Nat) := " +
                      histogram_literal(histogram, len(data["axes"])) + "\n" +
                      f"theorem distinct{prefix} : entries{prefix}.Pairwise (fun p q => (p.1 == q.1) = false) := by decide\n" +
+                     f"theorem supported{prefix} : ∀ entry ∈ entries{prefix}, entry.1.1 ∈ sublists input.axes := by decide\n" +
                      f"def state{prefix} : WitnessState :=\n  ⟨{rows_literal}, Std.HashMap.ofList entries{prefix}⟩\n")
         seq = prefix
         if prefix == len(operations) and mutant == "stale-sequence":
@@ -311,9 +322,25 @@ def generate(instance: dict, operations: list[tuple[str, dict]], *, mutant: str 
                      f"def current{prefix} := withContract input state{prefix}.rows\n"
                      f"def supplied{prefix} : Rendered Axis Component :=\n  " +
                      rendered_literal(output, data, len(retained)) + "\n"
+                     f"def suppliedRows{prefix} : List (HmaCertified.Row Axis Component) :=\n"
+                     f"  supplied{prefix}.subsets.map (fun r => (r.axes, r.value))\n"
+                     f"def suppliedMinima{prefix} : List (HmaCertified.Row Axis Component) :=\n"
+                     f"  (supplied{prefix}.subsets.filter (fun r => r.minimal)).map (fun r => (r.axes, r.value))\n"
+                     f"theorem fullExact{prefix} : snapshotFromLive current{prefix} (liveSparse input entries{prefix} allaxes) = supplied{prefix}.full := by decide\n"
+                     f"theorem rowsExact{prefix} : tableFromLive current{prefix} (liveSparse input entries{prefix}) = suppliedRows{prefix} := by decide\n"
+                     f"theorem minimaExact{prefix} : minimalRows current{prefix} suppliedRows{prefix} supplied{prefix}.full.measure.1 = suppliedMinima{prefix} := by decide\n"
+                     f"theorem classifiedExact{prefix} : suppliedRows{prefix}.map (classify current{prefix} suppliedRows{prefix} supplied{prefix}.full.measure.1 suppliedMinima{prefix}) = supplied{prefix}.subsets := by decide\n"
+                     f"theorem minimalExact{prefix} : suppliedMinima{prefix}.map Prod.fst = supplied{prefix}.minimal := by decide\n"
+                     f"theorem highestExact{prefix} : (highestRows suppliedMinima{prefix}).map Prod.fst = supplied{prefix}.highest := by decide\n"
+                     f"theorem choiceExact{prefix} : chooseAxes preference supplied{prefix}.highest = supplied{prefix}.chosen := by decide\n"
+                     f"theorem dispositionsExact{prefix} : current{prefix}.axes.map (fun a =>\n"
+                     f"  {{axis := a, membership := membership supplied{prefix}.chosen supplied{prefix}.minimal a, emergentDead := deadFlag (liveSparse input entries{prefix}) a}}) = supplied{prefix}.dispositions := by decide\n"
                      f"theorem rendered{prefix} : render current{prefix} (liveList input state{prefix}) preference = supplied{prefix} := by\n"
                      f"  rw [liveEntries_eq input state{prefix} entries{prefix} rfl distinct{prefix}]\n"
-                     "  decide\n"
+                     f"  rw [liveEntries_sparse input entries{prefix} distinct{prefix} supported{prefix}]\n"
+                     f"  exact render_from_checked_parts current{prefix} (liveSparse input entries{prefix}) preference supplied{prefix}\n"
+                     f"    suppliedRows{prefix} suppliedMinima{prefix} fullExact{prefix} rowsExact{prefix} minimaExact{prefix}\n"
+                     f"    classifiedExact{prefix} minimalExact{prefix} highestExact{prefix} choiceExact{prefix} dispositionsExact{prefix}\n"
                      f"theorem outcome{prefix} : RenderCorrect current{prefix} supplied{prefix} := by\n"
                      f"  rw [← rendered{prefix}]\n"
                      f"  exact render_correct current{prefix} (liveList input state{prefix}) (liveList_exact input state{prefix} valid{prefix}) preference\n")
@@ -325,33 +352,83 @@ def generate(instance: dict, operations: list[tuple[str, dict]], *, mutant: str 
                           "output_sha256": digest(output), "proof": f"outcome{prefix}",
                           "histogram_sha256": digest([[mask, component, count]
                               for (mask, component), count in sorted(histogram.items())])})
+    parts.append("-- HMA CERTIFICATE AUDIT\n")
     parts.extend("#print axioms " + proof + "\n" for proof in proofs)
     source = "\n".join(parts)
     return source, {"prefixes": summaries, "proofs": proofs,
-                    "source_sha256": hashlib.sha256(source.encode()).hexdigest()}
+                    "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
+                    "modules": [{"module": name, "source_sha256": hashlib.sha256(body.encode()).hexdigest()}
+                                for name, body in certificate_modules(source, "Certificate")]}
+
+
+def certificate_modules(source: str, name: str) -> list[tuple[str, str]]:
+    """Keep each checked prefix in a fresh process, importing its proved predecessor."""
+    need(re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", name) is not None, "invalid certificate module name")
+    chunks = re.split(r"^-- HMA CERTIFICATE PREFIX ([0-9]+)\n", source, flags=re.MULTILINE)
+    need(len(chunks) >= 3 and len(chunks) % 2 == 1, "certificate prefix boundaries missing")
+    need(source.count("-- HMA CERTIFICATE AUDIT\n") == 1, "certificate audit boundary mismatch")
+    modules = [(name + "Base", chunks[0])]
+    final_audit = None
+    for index in range((len(chunks) - 1) // 2):
+        need(chunks[2 * index + 1] == str(index), "certificate prefix sequence mismatch")
+        body = chunks[2 * index + 2]
+        if "-- HMA CERTIFICATE AUDIT\n" in body:
+            need(index == (len(chunks) - 3) // 2, "certificate audit precedes the last prefix")
+            body, final_audit = body.split("-- HMA CERTIFICATE AUDIT\n")
+        module = name + f"Prefix{index:04d}"
+        modules.append((module, "import " + modules[-1][0] + "\n\n" + MODULE_OPTIONS + "\n" + body))
+    need(final_audit is not None, "certificate audit missing")
+    modules.append((name, "import " + modules[-1][0] + "\n\n" + final_audit))
+    return modules
+
+
+def emit_certificate(source: str, directory: Path, case: str) -> None:
+    """Retain both the combined source and the exact separately checked sources."""
+    directory.mkdir(parents=True, exist_ok=True)
+    (directory / (case + ".lean")).write_text(source, encoding="utf-8")
+    bundle = directory / case
+    bundle.mkdir(parents=True, exist_ok=True)
+    modules = certificate_modules(source, "Certificate")
+    for name, body in modules:
+        (bundle / (name + ".lean")).write_text(body, encoding="utf-8")
+    manifest = {"compile_order": [name for name, _ in modules],
+                "source_sha256": {name + ".lean": hashlib.sha256(body.encode()).hexdigest()
+                                  for name, body in modules}}
+    (bundle / "manifest.json").write_bytes(encoded(manifest))
 
 
 def run_lean(source: str, directory: Path, name: str, *, build: Path, lean: str,
              expect_success: bool = True, timeout: int = 600) -> tuple[dict, str]:
-    path = directory / (name + ".lean")
-    path.write_text(source, encoding="utf-8")
-    process = subprocess.run([lean, "-DwarningAsError=true", "--root=" + str(directory), "-o", str(directory / (name + ".olean")), str(path)],
-                             env=dict(os.environ, LEAN_PATH=str(build)), capture_output=True, text=True,
-                             timeout=timeout, check=False)
-    transcript = process.stdout + process.stderr
-    if not expect_success:
-        need(process.returncode != 0, name + ": malformed certificate was accepted")
-        need("error:" in transcript and ("decide" in transcript or "type mismatch" in transcript),
-             name + ": negative control did not reach a failed proof check:\n" + transcript)
-        return {}, transcript
-    need(process.returncode == 0 and not process.stderr,
-         name + ": certificate kernel check failed:\n" + transcript)
+    bundle = directory / name
+    bundle.mkdir(parents=True, exist_ok=True)
+    modules = certificate_modules(source, name)
+    transcript = ""
+    for module, body in modules:
+        path = bundle / (module + ".lean")
+        path.write_text(body, encoding="utf-8")
+        process = subprocess.run([lean, "-DwarningAsError=true", "--root=" + str(bundle),
+            "-o", str(path.with_suffix(".olean")), str(path)],
+            env=dict(os.environ, LEAN_PATH=os.pathsep.join([str(bundle), str(build)])),
+            capture_output=True, text=True, timeout=timeout, check=False)
+        output = process.stdout + process.stderr
+        transcript += output
+        status = f"{module}: Lean returncode={process.returncode}; source_sha256=" + hashlib.sha256(body.encode()).hexdigest()
+        if process.returncode != 0 and not expect_success:
+            need("error:" in output and ("decide" in output or "type mismatch" in output),
+                 status + ": negative control did not reach a failed proof check:\n" + output)
+            return {}, transcript
+        need(process.returncode == 0 and not process.stderr,
+             status + ": certificate kernel check failed:\n" + output)
+        if module != name:
+            need(not output, module + ": unexpected intermediate proof diagnostics: " + output)
+    need(expect_success, name + ": malformed certificate was accepted")
     audit = {}
-    for line in process.stdout.splitlines():
+    for line in transcript.splitlines():
         match = re.fullmatch(r"'([^']+)' depends on axioms: \[(.*)\]", line)
         need(match is not None, name + ": unexpected proof diagnostics: " + line)
         used = sorted(part.strip() for part in match[2].split(",") if part.strip())
         need(set(used) <= ALLOWED, name + ": nonstandard proof dependency")
+        need(match[1] not in audit, name + ": duplicate proof audit: " + match[1])
         audit[match[1]] = used
     return audit, transcript
 
@@ -437,13 +514,12 @@ def main() -> int:
                 need(source.encode() == executions[0] == executions[1],
                      "certificate source bytes differ across two processes")
                 record["two_process_source_bytes"] = "EXACT"
+                if args.emit_dir:
+                    emit_certificate(source, args.emit_dir, name)
                 audit, _ = run_lean(source, work, "Certificate", build=build, lean=lean)
                 need(set(audit) == set(record["proofs"]), "certificate proof inventory mismatch")
                 record["axioms"] = audit
                 report["cases"][name] = record
-                if args.emit_dir:
-                    args.emit_dir.mkdir(parents=True, exist_ok=True)
-                    (args.emit_dir / (name + ".lean")).write_text(source, encoding="utf-8")
                 print(f"KERNEL CERTIFICATE {name}: PASS; prefixes={len(record['prefixes'])}; "
                       f"named proofs={len(audit)}; materialized carry=CHECKED; delta-only pairs=CHECKED; "
                       "full outcome=PROVED; source bytes=EXACT", flush=True)

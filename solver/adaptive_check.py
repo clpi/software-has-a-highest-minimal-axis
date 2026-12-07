@@ -263,6 +263,8 @@ class Oracle(sc.Oracle):
 
     def invalidate(self):
         self.extra["prepared"] = self.extra["saved"] = None
+        self.extra["planning"]["scalar"] = None
+        self.extra["rootVersion"] = None
 
     def current_source(self, value):
         return (value["providers"] == self.extra["catalogue"] and value["source"] == self.core and
@@ -279,6 +281,7 @@ class Oracle(sc.Oracle):
         self.core, self.extra["remaining"] = commit(self.core, self.extra["remaining"],
                                                    self.extra["catalogue"], action, outcome)
         child = next(branch["tree"] for branch in choice["tree"]["branches"] if branch["outcome"] == outcome)
+        self.invalidate()
         self.extra["saved"] = {**copy.deepcopy(choice), "source": copy.deepcopy(self.core),
             "remaining": self.extra["remaining"], "horizon": choice["horizon"]-1, "tree": copy.deepcopy(child)}
         self.extra["prepared"] = None
@@ -314,8 +317,10 @@ class Oracle(sc.Oracle):
             self.clock(request)
             catalogue = providers(self.core["context"], request["catalogue"])
             budget = sc.nat(request["migration_budget"])
+            import systems_repair_oracle as planning
             self.extra = {"catalogue": catalogue, "remaining": budget, "granted": budget, "current": None,
-                          "comparisons": [], "explanations": [], "work": zeros(), "prepared": None, "saved": None}
+                          "comparisons": [], "explanations": [], "work": zeros(), "prepared": None, "saved": None,
+                          "planning": planning.empty(), "rootVersion": None}
             self.core["nextSeq"] += 1
             self.recipe.append(request)
             return self.observe_extra()
@@ -395,13 +400,67 @@ class Oracle(sc.Oracle):
                 self.invalidate()
                 fields["committed_outcome"] = options[index]
         elif op == "frontier_prepare":
+            import systems_repair_oracle as planning
             sc.keys(request, ("op", "seq", "epoch"))
+            cache = e["planning"]
+            current = e["prepared"] is not None and self.current_source(e["prepared"])
+            prior_size = len(cache["archive"])
             c["nextSeq"] += 1
-            value = prepare(c, e["remaining"], e["catalogue"])
+            if current:
+                value = copy.deepcopy(e["prepared"])
+                value["source"] = copy.deepcopy(c)
+                version = cache["coordinate_version"]
+                receipt = planning.report(cache, version, prior_size=prior_size, current=True)
+            else:
+                archive, version, policy_work = planning.repair(c, e["remaining"], e["catalogue"],
+                    c["horizon"], cache["archive"], menu, commit)
+                samples = archive[version]["values"]
+                fresh = policies(c, e["remaining"], e["catalogue"], c["horizon"])
+                planning.assert_fresh(samples, fresh, c)
+                value = prepare(c, e["remaining"], e["catalogue"])
+                dominance, table, dominance_work = planning.repair_dominance(cache["dominance"],
+                    len(c["context"]["metrics"]), value["table"]["catalogue"])
+                sc.agree(table, value["table"], "repaired system dominance versus exhaustive comparisons")
+                cache.update(archive=archive, dominance=dominance, coordinate_version=version)
+                receipt = planning.report(cache, version, prior_size=prior_size,
+                                          policy=policy_work, dominance=dominance_work)
             e["prepared"], e["saved"] = value, None
+            cache["scalar"] = None
+            e["rootVersion"] = version
             e["work"]["preparations"] += 1
             e["work"]["policy_roots"] += len(value["trees"])
             e["work"]["dominance_cells"] += len(value["table"]["comparisons"])
+            fields["planning_repair"] = receipt
+        elif op == "scalar_prepare":
+            import systems_repair_oracle as planning
+            sc.keys(request, ("op", "seq", "epoch"))
+            cache = e["planning"]
+            saved = cache["scalar"]
+            current = saved is not None and self.current_source(saved) and saved["weights"] == c["weights"]
+            prior_size = len(cache["archive"])
+            c["nextSeq"] += 1
+            if current:
+                value = copy.deepcopy(saved)
+                value["source"] = copy.deepcopy(c)
+                version = value["version"]
+                receipt = planning.report(cache, version, prior_size=prior_size, current=True)
+            else:
+                archive, version, policy_work = planning.repair(c, e["remaining"], e["catalogue"],
+                    c["horizon"], cache["archive"], menu, commit, scalar=True)
+                samples = archive[version]["values"]
+                fresh = policies(c, e["remaining"], e["catalogue"], c["horizon"])
+                planning.assert_fresh(samples, fresh, c, scalar=True)
+                cache["archive"] = archive
+                value = {"source": copy.deepcopy(c), "providers": copy.deepcopy(e["catalogue"]),
+                         "remaining": e["remaining"], "horizon": c["horizon"], "weights": list(c["weights"]),
+                         "version": version, "values": copy.deepcopy(samples)}
+                receipt = planning.report(cache, version, prior_size=prior_size, policy=policy_work)
+            e["prepared"] = e["saved"] = None
+            cache["scalar"] = value
+            e["rootVersion"] = version
+            e["work"]["preparations"] += 1
+            e["work"]["policy_roots"] += len(value["values"])
+            fields["planning_repair"] = receipt
         elif op in ("joint_frontier", "joint_frontier_tick"):
             sc.keys(request, ("op", "seq", "epoch", "preference") if op == "joint_frontier" else
                     ("op", "seq", "epoch", "preference", "outcome"))

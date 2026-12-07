@@ -81,8 +81,8 @@ theorem record_stable {S A O : Type} [DecidableEq S] [DecidableEq A] [DecidableE
     rw [missing] at hit
     cases hit
 
-def Stable {S A O : Type}
-    (callback : (state : S) → (archive : Archive S A O) → Response archive) : Prop :=
+def Stable {K S A O : Type}
+    (callback : (state : S) → (archive : Archive K A O) → Response archive) : Prop :=
   ∀ state archive later, Extends (callback state archive).archive later →
     (callback state later).archive = later ∧
     (callback state later).ref.index = (callback state archive).ref.index ∧
@@ -97,9 +97,9 @@ def branchIndices {S A O : Type} {archive : Archive S A O}
     (refs : List (A × List (O × Ref archive))) : List (A × List (O × Nat)) :=
   refs.map (fun item => (item.1,childIndices item.2))
 
-theorem visitChildren_stable {S A O : Type}
-    (callback : (state : S) → (archive : Archive S A O) → Response archive)
-    (stable : Stable callback) (children : List (O × S)) (archive later : Archive S A O)
+theorem visitChildren_stable {K S A O : Type}
+    (callback : (state : S) → (archive : Archive K A O) → Response archive)
+    (stable : Stable callback) (children : List (O × S)) (archive later : Archive K A O)
     (extension : Extends (visitChildren callback children archive).archive later) :
     (visitChildren callback children later).archive = later ∧
     childIndices (visitChildren callback children later).refs =
@@ -129,9 +129,9 @@ theorem visitChildren_stable {S A O : Type}
           (visitChildren callback rest (callback state later).archive).work.producedPolicies = 0
         rw [same,produced,tailProduced]
 
-theorem visitBranches_stable {S A O : Type}
-    (callback : (state : S) → (archive : Archive S A O) → Response archive)
-    (stable : Stable callback) (branches : List (A × List (O × S))) (archive later : Archive S A O)
+theorem visitBranches_stable {K S A O : Type}
+    (callback : (state : S) → (archive : Archive K A O) → Response archive)
+    (stable : Stable callback) (branches : List (A × List (O × S))) (archive later : Archive K A O)
     (extension : Extends (visitBranches callback branches archive).archive later) :
     (visitBranches callback branches later).archive = later ∧
     branchIndices (visitBranches callback branches later).refs =
@@ -255,9 +255,9 @@ def finishLayer {S A O : Type} [DecidableEq S] [DecidableEq A] [DecidableEq O]
     children.work.add result.work⟩
 
 
-theorem visitChildren_congr {S A O : Type}
-    (left right : (state : S) → (archive : Archive S A O) → Response archive)
-    (children : List (O × S)) (archive : Archive S A O)
+theorem visitChildren_congr {K S A O : Type}
+    (left right : (state : S) → (archive : Archive K A O) → Response archive)
+    (children : List (O × S)) (archive : Archive K A O)
     (agreement : ∀ child ∈ children, ∀ input, left child.2 input = right child.2 input) :
     visitChildren left children archive = visitChildren right children archive := by
   induction children generalizing archive with
@@ -272,9 +272,9 @@ theorem visitChildren_congr {S A O : Type}
         assembleChildren outcome (right state archive) (visitChildren right rest (right state archive).archive)
       rw [head,tail]
 
-theorem visitBranches_congr {S A O : Type}
-    (left right : (state : S) → (archive : Archive S A O) → Response archive)
-    (branches : List (A × List (O × S))) (archive : Archive S A O)
+theorem visitBranches_congr {K S A O : Type}
+    (left right : (state : S) → (archive : Archive K A O) → Response archive)
+    (branches : List (A × List (O × S))) (archive : Archive K A O)
     (agreement : ∀ branch ∈ branches, ∀ child ∈ branch.2, ∀ input,
       left child.2 input = right child.2 input) :
     visitBranches left branches archive = visitBranches right branches archive := by
@@ -302,7 +302,7 @@ theorem repairCore_footprint {S A O : Type} [DecidableEq S] [DecidableEq A] [Dec
   induction horizon generalizing state archive with
   | zero =>
       simp only [Footprint] at agreement
-      simp only [repairCore,agreement.1,agreement.2]
+      simp only [repairCore,repairCoreBy,agreement.1,agreement.2]
   | succ horizon ih =>
       have children : visitBranches (repairCore M goal dimensions horizon) (requests M state) archive =
           visitBranches (repairCore N otherGoal dimensions horizon) (requests N state) archive := by
@@ -382,11 +382,11 @@ theorem record_accounted {S A O : Type} [DecidableEq S] [DecidableEq A] [Decidab
   · simp [Accounted,Archive.push,Archive.size,payloadRows,valuesAt,
       List.getElem?_append_right,sum_append_nat,Work.Balanced]
 
-theorem visitChildren_accounted {S A O : Type}
-    (callback : (state : S) → (archive : Archive S A O) → Response archive)
+theorem visitChildren_accounted {K S A O : Type}
+    (callback : (state : S) → (archive : Archive K A O) → Response archive)
     (accounted : ∀ state archive, Accounted archive (callback state archive).archive
       (callback state archive).work)
-    (children : List (O × S)) (archive : Archive S A O) :
+    (children : List (O × S)) (archive : Archive K A O) :
     Accounted archive (visitChildren callback children archive).archive
       (visitChildren callback children archive).work := by
   induction children generalizing archive with
@@ -394,11 +394,11 @@ theorem visitChildren_accounted {S A O : Type}
   | cons child rest ih =>
       exact accounted_trans (accounted child.2 archive) (ih (callback child.2 archive).archive)
 
-theorem visitBranches_accounted {S A O : Type}
-    (callback : (state : S) → (archive : Archive S A O) → Response archive)
+theorem visitBranches_accounted {K S A O : Type}
+    (callback : (state : S) → (archive : Archive K A O) → Response archive)
     (accounted : ∀ state archive, Accounted archive (callback state archive).archive
       (callback state archive).work)
-    (branches : List (A × List (O × S))) (archive : Archive S A O) :
+    (branches : List (A × List (O × S))) (archive : Archive K A O) :
     Accounted archive (visitBranches callback branches archive).archive
       (visitBranches callback branches archive).work := by
   induction branches generalizing archive with

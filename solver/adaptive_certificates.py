@@ -42,6 +42,18 @@ structure SelectionData where
   dimensions : Nat
   deriving DecidableEq
 
+abbrev PolicySample := IncrementalPolicy.Sample AdaptiveSystem.Action AdaptiveSystem.Move
+abbrev PolicyEntry := IncrementalPolicy.Entry IncrementalSystemPolicy.Key AdaptiveSystem.Action AdaptiveSystem.Move
+
+structure ScalarData where
+  providers : List AdaptiveSystem.Candidate
+  weights : List Nat
+  horizon : Nat
+  source : LegacyData
+  remaining : Nat
+  samples : List PolicySample
+  deriving DecidableEq
+
 def preparedData (prepared : AdaptiveFrontier.Prepared) : Option PreparedData := do
   let source ← legacyData ⟨prepared.state.core,[]⟩
   let trees ← prepared.trees.mapM (fun tree => encode 256 (OnlineAdaptive.treeJson prepared.horizon tree))
@@ -53,6 +65,10 @@ def selectionData (selected : AdaptiveFrontier.Selection) : Option SelectionData
   let tree ← encode 256 (OnlineAdaptive.treeJson selected.horizon selected.tree)
   return ⟨selected.providers,selected.horizon,source,selected.state.remaining,tree,selected.entry,selected.dimensions⟩
 
+def scalarData (prepared : IncrementalSystemPolicy.ScalarPrepared) : Option ScalarData := do
+  let source ← legacyData ⟨prepared.state.core,[]⟩
+  return ⟨prepared.providers,prepared.weights,prepared.horizon,source,prepared.state.remaining,prepared.samples⟩
+
 structure ExtraData where
   catalogue : List AdaptiveSystem.Candidate
   remaining : Nat
@@ -63,6 +79,10 @@ structure ExtraData where
   work : OnlineAdaptive.Work
   prepared : Option PreparedData
   saved : Option SelectionData
+  policies : List PolicyEntry
+  dominance : IncrementalDominance.Archive
+  rootVersion : Option Nat
+  scalar : Option ScalarData
   deriving DecidableEq
 
 def extraData (extra : OnlineAdaptive.Extra) : Option ExtraData := do
@@ -72,11 +92,15 @@ def extraData (extra : OnlineAdaptive.Extra) : Option ExtraData := do
   let saved ← match extra.saved with
     | none => pure none
     | some value => (selectionData value).map some
+  let scalar ← match extra.scalar with
+    | none => pure none
+    | some value => (scalarData value).map some
   return ⟨extra.catalogue,extra.remaining,extra.granted,
     extra.current.map (fun state => (state.problem,state.relation)),
     extra.comparisons.map (fun state => (state.problem,state.relation)),
     extra.explanations.map (fun saved => (saved.problem,saved.result)),
-    extra.work,prepared,saved⟩
+    extra.work,prepared,saved,extra.planning.policies.entries,extra.planning.dominance,
+    extra.rootVersion.map (fun reference => reference.index),scalar⟩
 
 structure Carried where
   legacy : LegacyData
@@ -165,6 +189,64 @@ def selection(value):
         _wire(value["tree"]), program.point(value["entry"]), lean_int(value["dimensions"]))) + "⟩"
 
 
+def optional(value, encoder=lean_int):
+    return "none" if value is None else "(some " + encoder(value) + ")"
+
+
+def move(value):
+    return optional(value, base.edge)
+
+
+def action(value):
+    return "⟨" + lean_list(value["route"]) + "," + move(value["move"]) + "⟩"
+
+
+def policy_tree(value):
+    if "stop" in value:
+        verify.need(value == {"stop": True}, "malformed system policy stop tree")
+        return ".stop"
+    return "(.step " + action(value["action"]) + " " + lean_list(value["branches"], lambda child:
+        "(" + move(child["outcome"]) + "," + policy_tree(child["tree"]) + ")") + ")"
+
+
+def policy_key(value):
+    return "⟨" + ",".join((base.context(value["context"]),
+        lean_int(value["referenceNode"]), lean_int(value["node"]),
+        lean_list(value["referenceCost"]), lean_list(value["actualCost"]), lean_int(value["remaining"]))) + "⟩"
+
+
+def policy_signature(value):
+    if value["kind"] == "leaf":
+        return "(.leaf " + lean_list(value["profile"]) + " " + lean_bool(value["feasible"]) + ")"
+    branches = lean_list(value["branches"], lambda branch:
+        "(" + action(branch["action"]) + "," + lean_list(branch["outcomes"], lambda child:
+            "(" + move(child["outcome"]) + "," + lean_int(child["version"]) + ")") + ")")
+    return "(.step " + lean_int(value["dimensions"]) + " " + branches + ")"
+
+
+def policy_sample(value):
+    return "⟨" + ",".join((policy_tree(value["tree"]), lean_list(value["profile"]),
+                            lean_bool(value["feasible"]))) + "⟩"
+
+
+def policy_entry(value):
+    key = "⟨" + lean_int(value["key"]["horizon"]) + "," + policy_key(value["key"]["state"]) + "⟩"
+    return "⟨" + ",".join((key, policy_signature(value["signature"]),
+                            lean_list(value["values"], policy_sample))) + "⟩"
+
+
+def dominance_entry(value):
+    key = value["key"]
+    return "⟨⟨" + ",".join(lean_list(key[name]) for name in ("axes", "left", "right")) + "⟩," + \
+        lean_bool(value["value"]) + "⟩"
+
+
+def scalar(value):
+    return "⟨" + ",".join((lean_list(value["providers"], candidate), lean_list(value["weights"]),
+        lean_int(value["horizon"]), base.carried({"core": value["source"], "recipe": []}),
+        lean_int(value["remaining"]), lean_list(value["values"], policy_sample))) + "⟩"
+
+
 def extra(value):
     from adaptive_check import WORK
     return "⟨" + ",".join((lean_list(value["catalogue"], candidate), lean_int(value["remaining"]),
@@ -172,7 +254,10 @@ def extra(value):
         lean_list(value["comparisons"], comparison), lean_list(value["explanations"], explanation),
         "⟨" + ",".join(lean_int(value["work"][key]) for key in WORK) + "⟩",
         "none" if value["prepared"] is None else "some (" + prepared(value["prepared"]) + ")",
-        "none" if value["saved"] is None else "some (" + selection(value["saved"]) + ")")) + "⟩"
+        "none" if value["saved"] is None else "some (" + selection(value["saved"]) + ")",
+        lean_list(value["planning"]["archive"], policy_entry),
+        lean_list(value["planning"]["dominance"], dominance_entry), optional(value["rootVersion"]),
+        optional(value["planning"]["scalar"], scalar))) + "⟩"
 
 
 def carried(record):
@@ -257,9 +342,23 @@ def corruptions(records):
     i, r = choose(lambda r: True, "recipe")
     r["recipe"].pop()
     yield "truncated-reconstruction-recipe", i, r
+    i, r = choose(lambda r: r["extra"]["planning"]["archive"], "planning archive")
+    r["extra"]["planning"]["archive"].pop()
+    yield "omitted-planning-archive-entry", i, r
+    i, r = choose(lambda r: r["extra"]["planning"]["archive"], "planning key")
+    r["extra"]["planning"]["archive"][0]["key"]["state"]["remaining"] += 1
+    yield "planning-key-replenished-budget", i, r
+    i, r = choose(lambda r: r["extra"]["rootVersion"] is not None, "planning root")
+    r["extra"]["rootVersion"] = 999
+    yield "unbacked-planning-root-version", i, r
+    i, r = choose(lambda r: r["extra"]["planning"]["dominance"], "planning dominance")
+    cell = r["extra"]["planning"]["dominance"][0]
+    cell["value"] = not cell["value"]
+    yield "corrupt-historical-dominance-value", i, r
 
 
-def check(records, build: Path, lean: str, temporary: Path):
+def check(records, build: Path, lean: str, temporary: Path, *, corruption_cases=None,
+          rejection_controls=None):
     verify.need(type(records) is list and records, "missing adaptive native receipts")
     build, temporary = Path(build).resolve(), Path(temporary).resolve()
     temporary.mkdir(parents=True, exist_ok=True)
@@ -325,11 +424,13 @@ def check(records, build: Path, lean: str, temporary: Path):
             "false adaptive claim did not fail for the logical reason: " + label + "\n" + diagnostic)
         refused.append(label)
 
-    for label, index, wrong in corruptions(records):
+    for label, index, wrong in (corruption_cases or corruptions)(records):
         ident = base.name(index, records[index])
         reject(label, "project reply_" + ident + " = " + expected(wrong), "receipt_" + ident)
-    for text, label in (("no retained policy", "invalidated-policy-accepted"),
-                        ("migration overhead", "unfunded-migration-accepted")):
+    if rejection_controls is None:
+        rejection_controls = (("no retained policy", "invalidated-policy-accepted"),
+                              ("migration overhead", "unfunded-migration-accepted"))
+    for text, label in rejection_controls:
         found = next((r for r in records if not r["reply"]["ok"] and text in r["reply"]["error"]), None)
         verify.need(found is not None, "missing adaptive refusal receipt " + label)
         reject(label, "accepted (trace none " + base.prefix(found["prefix"]) + ") = true")
@@ -343,5 +444,5 @@ def check(records, build: Path, lean: str, temporary: Path):
             separators=(",", ":")).encode()).hexdigest(),
         "raw_receipts_sha256": digest.hexdigest(), "proof_dependencies": dependencies,
         "receipt_hash_scope": "actual native reply bytes in capture order, framed by unsigned 64-bit big-endian lengths",
-        "checked_state": "all baseline state and archives, lifetime grant, entire comparison and witness archives, complete prepared and retained source cores, trees, profiles, cells, counters and accepted recipe",
+        "checked_state": "all baseline state and archives, lifetime grant, comparison and witness archives, every planning cache key/signature/sample, entire dominance archive, shared root version, scalar prepared source/weights/samples, complete resource prepared and retained source cores, trees, profiles, cells, counters and accepted recipe",
         "limits": "ordinary-kernel source reduction of captured native outcomes; no native compiler or physical-model fidelity theorem"}
