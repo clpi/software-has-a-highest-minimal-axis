@@ -269,6 +269,11 @@ maximum was 1,761,852 KiB across input derivation, native runs and compiler
 children. These observations establish successful concrete checks; they do not
 establish the cause of the earlier failure or a universal speed or memory bound.
 
+The complete cold gate for this source subsequently passed in both hosted runs,
+including all 28 mandatory commands. The exact receipts and the separately
+recorded local infrastructure interruption are described in
+[VALIDATION.md](VALIDATION.md#recorded-qualification).
+
 ## Reconstruction, cumulative work, and exponential size
 
 `checkpoint_replay` proves future mixed-event equivalence after rebuilding a

@@ -33,11 +33,67 @@ commit-labelled artifact; failed invocations replace stale pass status.
 
 ## Recorded qualification
 
-The current invocation's status is in [proof/receipt.json](../proof/receipt.json)
-and its complete transcript is in [proof/CHECK.log](../proof/CHECK.log). The
-circuit receipt execution change requires a fresh complete gate. Earlier
-successful runs qualify their recorded manifests; they do not qualify changed
-executable inputs or expected reports.
+The circuit receipt execution change passed the complete ordinary cold gate in
+[source-push run 47804946943](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47804946943)
+and [PR run 47804998738](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47804998738).
+Both qualify source commit `69c79898d38b043d0c9bcb3ed5131680bc024fbf`.
+The PR synthetic checkout `8bf210e0e6af9006e2b00a4557e56a43186b378d`
+and the landed merge `bc096e43e7cd6291b6264c3b6a42713181ff23e1` have the
+identical source tree `a6652851bf0faad40b291913dd42a58538a2736c`.
+
+The committed [receipt](../proof/receipt.json) and [complete log](../proof/CHECK.log)
+are the exact files downloaded from the successful push run's
+[artifact 16054718332](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47804946943/artifacts/16054718332).
+Its ZIP SHA-256 is
+`89698c8b9b28a6d1b2a2793415f0c5fd3d3ae4d768c46e0662a9c40168b79962`;
+the receipt SHA-256 is
+`4ce9d1bfd626bc2decaf09836970e56175fe3e1a9e6241538cfe460c760793ad`
+and the log SHA-256 is
+`d9bd19b795841d6abea4e1f92185511e136d84c8d62468530b8fc4cfbcbf22d8`.
+
+| Complete current qualification | Verified result |
+| --- | --- |
+| Executable inputs | 169; digest `0c464cb35e441e4037f321d898f32c5b8b9667f723e540a9c908468e11499a99` |
+| Expected reports | All 29 byte-identical to the frozen source checkout |
+| Mandatory commands | All 28 passed in the required order in both hosted runs |
+| Cold compilation | All 84 Lean source modules, each exactly once in valid import order |
+| Named declarations | All 2,364 source/log/receipt mappings and axiom sets checked |
+| Actual theorem environment | 5,595 constants, including 3,231 generated helpers; zero custom logical axioms |
+| Original baseline | All 58 source identities and individual axiom sets preserved |
+| Incremental certificates | All 555 generated named proofs retained and audited |
+| Circuit certificates | All 25 captured cases, 30 named proofs and nine intended logical rejections |
+| Shared native executable | `b17feb99d48edf867ac019f8baa5a63a4c2fe707d1439361b12c06d4e0f1c6d7`, unchanged within each run |
+| Complete gate elapsed time | Push: 1,424.926 seconds; PR: 1,745.223 seconds |
+
+Both downloaded ZIPs were checked against GitHub's sizes and digests, extracted
+with an exact member allowlist, and independently verified against all frozen
+input/report hashes, source declarations, printed axioms, import order and
+run/job/artifact identities. The reports, theorem ledgers and native binary
+hashes match across both runs. Their logs differ only in two explicitly
+indicative synthetic timing measurements.
+
+This evidence update changes only documentation and recorded logs/receipts.
+It preserves all 169 executable-input hashes and all 29 expected-report hashes.
+Later main-push runs have separately identified complete artifacts; the stored
+receipt qualifies its exact manifest, not an unexamined later source change.
+
+### Separate local execution status
+
+The complete actual local circuit campaign passed in 204.247 seconds, including
+both native runs, all 25 captured receipts, all 30 proof audits, nine intended
+logical rejections, trailing-output refusal and typed-output corruption.
+[The retained comparison](measurements/circuit-kernel-comparison.log) preserves
+the actual commands and outputs and the earlier unattributed integration failure.
+
+A separate full local cold gate on the same frozen candidate was interrupted
+by loss of its execution host. Before interruption it completed all 84 cold
+compilations, the 2,364 named-declaration audit, the full 5,595-theorem environment
+audit, and the first six required commands. Its last checkpoint was at
+1,366.161 seconds; command seven had begun. No final process exit or complete
+local PASS was observed. The original RUNNING receipt, log, manifests and
+interruption observation are retained in
+[the local interruption record](measurements/circuit-local-interruption.log).
+That partial invocation is not counted as either of the complete passes above.
 
 ### Prior qualification of shared systems policy repair
 
