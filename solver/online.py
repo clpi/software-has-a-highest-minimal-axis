@@ -17,6 +17,7 @@ import selectors
 import subprocess
 import sys
 import tempfile
+import time
 from typing import Any
 
 import certified
@@ -27,8 +28,11 @@ EXTRA_MODULES = ("Exponential", "OnlineHma")
 
 
 def load_line(line: str | bytes) -> Any:
-    return json.loads(line, object_pairs_hook=verify.unique_object,
-                      parse_float=verify.no_float, parse_constant=verify.no_float)
+    try:
+        return json.loads(line, object_pairs_hook=verify.unique_object,
+                          parse_float=verify.no_float, parse_constant=verify.no_float)
+    except RecursionError as error:
+        raise verify.Rejected("JSON nesting exceeds decoder capacity") from error
 
 
 def cold_build(build: Path, lean: str) -> None:
@@ -75,23 +79,84 @@ def encode(source: dict) -> dict:
 class Native:
     def __init__(self, binary: Path, timeout: float = 180, args: list[str] | None = None):
         self.process = subprocess.Popen([str(binary), *(args or [])], stdin=subprocess.PIPE,
-                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+                                        stdout=subprocess.PIPE, stderr=subprocess.PIPE, bufsize=0)
+        for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
+            os.set_blocking(stream.fileno(), False)
         self.timeout = timeout
         self.last_line = b""
         self.output_digest = hashlib.sha256()
         self.response_count = 0
         self.broken = False
+        self._pending = bytearray()
+        self._errors = bytearray()
+        self._closed = False
+
+    def _abort(self) -> None:
+        self.broken = True
+        if self.process.poll() is None:
+            self.process.kill()
+        self.process.wait(timeout=5)
+
+    def _close_pipes(self) -> None:
+        for stream in (self.process.stdin, self.process.stdout, self.process.stderr):
+            stream.close()
+        self._closed = True
+
+    def _exchange_line(self, payload: bytes) -> bytes:
+        """Use one deadline for writing the request and receiving its full line.
+
+        Readiness of the first output byte does not guarantee a complete JSON
+        line. Raw nonblocking pipes also prevent a full input or diagnostic pipe
+        from moving blocking work outside this deadline.
+        """
+        deadline = time.monotonic() + self.timeout
+        output = bytearray()
+        offset, line_end = 0, None
+        with selectors.DefaultSelector() as selector:
+            selector.register(self.process.stdin, selectors.EVENT_WRITE, "input")
+            selector.register(self.process.stdout, selectors.EVENT_READ, "output")
+            selector.register(self.process.stderr, selectors.EVENT_READ, "errors")
+            while offset < len(payload) or line_end is None:
+                remaining = deadline - time.monotonic()
+                verify.need(remaining > 0, "online Lean response timed out")
+                ready = selector.select(remaining)
+                verify.need(bool(ready), "online Lean response timed out")
+                for key, _ in ready:
+                    try:
+                        if key.data == "input":
+                            offset += os.write(key.fd, payload[offset:offset + 65536])
+                            if offset == len(payload):
+                                selector.unregister(key.fileobj)
+                            continue
+                        chunk = os.read(key.fd, 65536)
+                    except BlockingIOError:
+                        continue
+                    if not chunk:
+                        selector.unregister(key.fileobj)
+                        verify.need(key.data != "output" or line_end is not None,
+                                    "online Lean process terminated before a complete response")
+                    elif key.data == "errors":
+                        self._errors.extend(chunk)
+                        raise verify.Rejected("online Lean process failed: " +
+                                              chunk.decode(errors="replace"))
+                    else:
+                        if line_end is None and b"\n" in chunk:
+                            line_end = len(output) + chunk.index(b"\n") + 1
+                        output.extend(chunk)
+        self._pending.extend(output[line_end:])
+        return bytes(output[:line_end])
 
     def exchange(self, request: dict) -> dict:
-        verify.need(not self.broken, "native session no longer usable")
+        verify.need(not self.broken and not self._closed, "native session no longer usable")
+        # Local decoding/serialization failures cannot mutate a native session.
+        # In particular an unpaired Unicode surrogate must not kill the process.
         try:
-            self.process.stdin.write(verify.canonical(request).encode())
-            self.process.stdin.flush()
-            with selectors.DefaultSelector() as selector:
-                selector.register(self.process.stdout, selectors.EVENT_READ)
-                verify.need(bool(selector.select(self.timeout)), "online Lean response timed out")
-            line = self.process.stdout.readline()
-            verify.need(bool(line), "online Lean process terminated")
+            payload = verify.canonical(request).encode("utf-8")
+        except RecursionError as error:
+            raise verify.Rejected("JSON nesting exceeds encoder capacity") from error
+        try:
+            verify.need(not self._pending, "unexpected native output before the next request")
+            line = self._exchange_line(payload)
             self.last_line = line
             self.output_digest.update(line)
             self.response_count += 1
@@ -105,32 +170,51 @@ class Native:
                 verify.need(type(message["error"]) is str, "malformed online error")
             return message
         except (OSError, ValueError) as error:
-            self.broken = True
-            self.process.kill()
+            self._abort()
             raise verify.Rejected(str(error)) from error
 
     def close(self) -> None:
-        if self.process.poll() is None:
+        if self._closed:
+            return
+        try:
             self.process.stdin.close()
-            try:
-                self.process.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                self.process.kill()
-                self.process.wait()
-        errors = self.process.stderr.read()
-        verify.need(not errors and self.process.returncode == 0,
-                    "online Lean process failed: " + errors.decode(errors="replace"))
-        trailing = self.process.stdout.read()
-        verify.need(not trailing, "unexpected native trailing output after final response")
+            deadline = time.monotonic() + min(5, self.timeout)
+            with selectors.DefaultSelector() as selector:
+                selector.register(self.process.stdout, selectors.EVENT_READ, "output")
+                selector.register(self.process.stderr, selectors.EVENT_READ, "errors")
+                while selector.get_map():
+                    remaining = deadline - time.monotonic()
+                    verify.need(remaining > 0, "online Lean process did not terminate cleanly")
+                    ready = selector.select(remaining)
+                    verify.need(bool(ready), "online Lean process did not terminate cleanly")
+                    for key, _ in ready:
+                        try:
+                            chunk = os.read(key.fd, 65536)
+                        except BlockingIOError:
+                            continue
+                        if not chunk:
+                            selector.unregister(key.fileobj)
+                        elif key.data == "errors":
+                            self._errors.extend(chunk)
+                        else:
+                            self._pending.extend(chunk)
+            self.process.wait(timeout=max(0, deadline - time.monotonic()))
+            verify.need(not self._errors and self.process.returncode == 0,
+                        "online Lean process failed: " + self._errors.decode(errors="replace"))
+            verify.need(not self._pending, "unexpected native trailing output after final response")
+        except (OSError, ValueError, subprocess.SubprocessError):
+            self._abort()
+            raise
+        finally:
+            self._close_pipes()
 
     def __enter__(self):
         return self
 
     def __exit__(self, typ, value, trace):
         if typ is not None:
-            if self.process.poll() is None:
-                self.process.kill()
-                self.process.wait()
+            self._abort()
+            self._close_pipes()
         else:
             self.close()
 

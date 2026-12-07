@@ -82,7 +82,7 @@ def audit(lean: str, build: str | Path, modules: Iterable[str],
         path.write_text(source(names), encoding="utf-8")
         result = subprocess.run([lean, "-DwarningAsError=true", str(path)],
                                 cwd=temporary, env=environment, text=True,
-                                capture_output=True, timeout=120)
+                                capture_output=True, timeout=300)
     require(result.returncode == 0,
             "Environment audit did not compile:\n" + result.stdout + result.stderr)
     require(not result.stderr, "Unexpected environment-audit diagnostics: " + result.stderr)

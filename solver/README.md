@@ -4,6 +4,8 @@
 It searches every axis subset, returns one highest minimal vector, reports the
 entire minimal list with its refinement vectors, and gives each axis both its
 minimal-set membership disposition and its independent emergent-dead status.
+`variations.py` implements section 5's ordered lawful variations, induced
+behavior transformation, and compatible composition; see [VARIATIONS.md](VARIATIONS.md).
 
 **Claim:** this is an implementation checked against the proved definitions.
 The Python solver, its decoder, and the complete toolchain are not newly proved
@@ -90,6 +92,12 @@ adversarial outcome must complete the goal for a policy to enter its feasible
 frontier. Generic local semantic adapters transport policy, goal and Pareto
 guarantees across arbitrary state types; a concrete finite-table compiler
 instantiates that transport. Both new checkers are mandatory in `proof/check.sh`.
+
+[INCREMENTAL-POLICY.md](INCREMENTAL-POLICY.md) adds opt-in repair across program
+revisions, horizon changes and executed states. Certified local dependency
+records retain policy trees, goal feasibility and resource profiles. A second
+append-only archive reuses dominance comparisons across profile-equivalent
+identities. Both repaired outputs are proved equal to fresh source computation.
 
 `incremental.py` accepts a strict JSON campaign with `schema: 1`, an `initial`
 instance (or checkpoint), and `events`. Each event supplies the next contiguous
@@ -353,9 +361,10 @@ byte before passing it to the same solver/checker used for X/D/E.
   physical-world fidelity, or the planner's universal optimality.
 - No extractor from arbitrary software to a faithful instance is supplied.
   The general solver consumes an explicit contract/behavior/hypergraph table.
-- Section 5's induced transformation remains the existing mathematical map
-  on lawful variations. The CLI does not provide a separate variation
-  enumeration/composition API. Section 7 does not require that additional API.
+- Section 5's induced transformation and ordered variation/composition API
+  are exposed by `variations.py` and checked against the original definitions.
+  The Python interface remains a checked implementation; the general Lean
+  correspondence theorems are in `LawfulVariation.lean`.
 - Highest means maximal specified `rho` among inclusion-minimal sufficient
   sets. It does not mean a globally best software architecture, minimum-size
   axis set, Pareto optimality over unmodeled measures, or preservation of

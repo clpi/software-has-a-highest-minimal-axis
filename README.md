@@ -14,6 +14,14 @@ engaged hyperedge.
 
 ## Contents
 
+- [solver/SESSION-GUARANTEES.md](solver/SESSION-GUARANTEES.md) — complete program
+  request-history proofs, exact incremental policy repair, retained evidence and
+  bounds, transport failure controls, and input-bound validation receipts.
+- [solver/INCREMENTAL-POLICY.md](solver/INCREMENTAL-POLICY.md) — scored-policy
+  repair across semantic revisions, historical reuse and exact Pareto tables.
+- [solver/VARIATIONS.md](solver/VARIATIONS.md) — SPEC section 5's ordered lawful
+  variations, induced behavior images and composition, with a checked
+  counterexample to stronger joint-behavior coverage.
 - [solver/SYSTEMS-REASONING.md](solver/SYSTEMS-REASONING.md) — arbitrary-state
   machine/resource semantics, exact finite behavior and improvement checking,
   canonical hypergraph refutations, complete workload measurements and capability

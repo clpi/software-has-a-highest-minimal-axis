@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 LANES = {"hma": "OnlineHma", "pareto": "OnlinePareto",
          "controller": "OnlineController", "policy": "OnlinePolicy",
          "qualification": "StreamingQualification", "circuit": "OnlineCircuit",
-         "systems": "OnlineAdaptive", "program": "OnlineProgram"}
+         "systems": "OnlineAdaptive", "program": "IncrementalProgramRuntime"}
 
 
 def modules_for(entries: list[str]) -> list[str]:

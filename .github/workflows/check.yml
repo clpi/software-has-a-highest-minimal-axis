@@ -13,6 +13,13 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Initialize this run's evidence
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          Path('proof/receipt.json').write_text('{"schema":1,"status":"NOT_RUN"}\n')
+          Path('proof/CHECK.log').write_text('Validation has not run in this checkout.\n')
+          PY
       - name: Install the pinned Lean release
         shell: bash
         run: |
@@ -23,3 +30,13 @@ jobs:
           printf '%s\n' "$RUNNER_TEMP/lean-4.19.0-linux/bin" >> "$GITHUB_PATH"
       - name: Check proof, online Pareto reasoning, empirical qualification, and determinism
         run: sh proof/check.sh
+      - name: Preserve exact validation evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: solver-validation-${{ github.sha }}
+          path: |
+            proof/CHECK.log
+            proof/receipt.json
+            solver/results/*.json
+          if-no-files-found: error
