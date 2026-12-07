@@ -160,9 +160,9 @@ section 5 API exposes the actual endpoint pairs so this distinction is visible.
   set A is the unique minimal sufficient vector, hence the highest minimal
   vector. The honest degenerate case.
 - Instance E (empty and singleton contracts). Any axes and behavior, with
-  C empty, or C a singleton. No variation exists, Live(S) is empty for all
-  S, mu is identically 0, and the empty axis set is the unique highest
-  minimal vector.
+  C empty, or C a singleton. No variation changes any behavior component,
+  Live(S) is empty for all S, mu is identically 0, and the empty axis set is
+  the unique highest minimal vector.
 
 ## 7. The solver contract
 

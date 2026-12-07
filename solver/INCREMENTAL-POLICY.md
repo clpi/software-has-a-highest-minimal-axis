@@ -23,8 +23,11 @@ using the current sequence and epoch:
 Activation preserves the program, control/register state, horizon, incurred
 resource ledger, and existing cumulative execution counters. It clears any
 old preparation or retained policy, creates empty repair archives, and advances
-both clocks. It can be performed once per session. Sessions that never activate
-it delegate to the previous implementation with unchanged output bytes.
+both clocks. It can be performed once per session. Before activation, legacy
+operations and schema-1 snapshots without a `kind` field delegate to the
+previous implementation with unchanged output bytes. The new snapshot-tag
+dispatcher can produce different refusal messages for requests containing an
+invalid `kind` field.
 
 The normal `prepare`, `frontier`, `tick`, `continue`, `replan`, `inspect`, and
 `snapshot` operations remain available. Revision adds this request form:

@@ -31,6 +31,32 @@ executable input and expected report, the theorem census/axioms, required check
 outcomes and the exact shared native binary. CI preserves these with its
 commit-labelled artifact; failed invocations replace stale pass status.
 
+## Recorded complete qualification
+
+The committed log and machine-readable receipt come from the successful
+[PR #11 Actions run](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47752163786).
+Its [complete evidence artifact](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47752163786/artifacts/16030604114)
+contains the same log, receipt and 28 expected reports. The source branch was
+`44d1bb59e1154b94f3a5265ef64e5988e8bec107`; Actions checked PR merge ref
+`4e6e541e8fe4df7907ef32103722a4ed917d5410`. The executable inputs are identical
+to the source merged as `c714eefd737325218257fdf476acd4ec575736c2`.
+
+All 26 required validation commands passed. The cold gate compiled all 81 Lean
+sources and checked 2,272 named declarations plus 3,152 generated theorem
+helpers, totaling 5,424 environment theorem constants. The original 58
+baseline declarations remain preserved, and there are zero custom logical
+axioms. The run completed in 1,383.881 seconds.
+
+Its 160 executable-input file hashes have the aggregate digest:
+
+```text
+a608d4c953a406390958d15b14c9b0091b7f49cc4cb120fcb601290191764531
+```
+
+The committed receipt records this completed run. Each subsequent CI run
+produces its own evidence artifact. Adding the generated log/receipt or
+correcting documentation does not change the bound executable inputs.
+
 ## Whole program-session guarantees and transport controls
 
 [SESSION-GUARANTEES.md](SESSION-GUARANTEES.md) states the general trace theorems
