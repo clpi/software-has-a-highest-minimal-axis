@@ -31,31 +31,29 @@ executable input and expected report, the theorem census/axioms, required check
 outcomes and the exact shared native binary. CI preserves these with its
 commit-labelled artifact; failed invocations replace stale pass status.
 
-## Recorded complete qualification
+## Recorded qualification
 
-The committed log and machine-readable receipt come from the successful
-[PR #11 Actions run](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47752163786).
-Its [complete evidence artifact](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47752163786/artifacts/16030604114)
-contains the same log, receipt and 28 expected reports. The source branch was
-`44d1bb59e1154b94f3a5265ef64e5988e8bec107`; Actions checked PR merge ref
-`4e6e541e8fe4df7907ef32103722a4ed917d5410`. The executable inputs are identical
-to the source merged as `c714eefd737325218257fdf476acd4ec575736c2`.
+The complete outcome, executable-input manifest, expected-report manifest,
+theorem ledger and native executable hash are recorded in
+[proof/receipt.json](../proof/receipt.json). Its log hash binds the complete
+[proof/CHECK.log](../proof/CHECK.log). Each CI run also publishes its own
+commit-labelled artifact. A passing receipt qualifies its recorded file
+hashes; changing executable inputs requires a fresh complete gate.
 
-All 26 required validation commands passed. The cold gate compiled all 81 Lean
-sources and checked 2,272 named declarations plus 3,152 generated theorem
-helpers, totaling 5,424 environment theorem constants. The original 58
-baseline declarations remain preserved, and there are zero custom logical
-axioms. The run completed in 1,383.881 seconds.
+The current gate has 27 mandatory validation commands, including the
+certificate runner's adversarial controls. All standing positive certificate
+campaigns use fresh processes for state and outcome modules, retain the exact
+full renderer equalities, and explicitly audit all 555 generated named
+theorems. Source and axiom-output parsing share the same strict implementation
+as the repository-wide proof audit.
 
-Its 160 executable-input file hashes have the aggregate digest:
-
-```text
-a608d4c953a406390958d15b14c9b0091b7f49cc4cb120fcb601290191764531
-```
-
-The committed receipt records this completed run. Each subsequent CI run
-produces its own evidence artifact. Adding the generated log/receipt or
-correcting documentation does not change the bound executable inputs.
+The earlier complete qualification remains available at
+[`0f216b3`](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/0f216b3fdb6b5a730c4e43dcb817a6add060598b/proof/receipt.json)
+and its [successful hosted run](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47755462328).
+The current checker changes preserve that baseline's concrete prefix results
+and main validity/outcome propositions while strengthening execution and
+audit coverage. Generated log/receipt files and documentation do not enter
+the executable-input digest, avoiding a self-referential receipt hash.
 
 ## Whole program-session guarantees and transport controls
 
@@ -426,8 +424,11 @@ The materialized backend's separate receipt is
 with full output, exact-mask multiplicity, occupied-subset support, live bits,
 retained input, clock and work comparisons. Its two native process runs are
 compared as raw bytes. [results/certificates.json](results/certificates.json)
-records 7 smaller campaigns, 53 concrete prefixes, 106 named validity/outcome
-proofs, and 6 corrupt proof candidates rejected by the kernel. Arena agreement
+records 7 smaller campaigns, 53 concrete prefixes, all 106 main validity/outcome
+proofs, the complete 555-theorem generated census and axiom ledger, and 6
+corrupt proof candidates rejected by the kernel for the intended logical
+reason. It also binds the canonical source and every independently compiled
+module. Arena agreement
 is executable evidence, not a new closed theorem for its complete result.
 
 - `HmaGraph.live_exact` and `interaction_exact` connect the pair/interaction
