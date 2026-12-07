@@ -269,9 +269,9 @@ structure Children {S A O : Type} (before : Archive S A O) where
   extension : Extends before archive
   work : Work
 
-def visitChildren {S A O : Type}
-    (callback : (state : S) → (archive : Archive S A O) → Response archive) :
-    List (O × S) → (archive : Archive S A O) → Children archive
+def visitChildren {K S A O : Type}
+    (callback : (state : S) → (archive : Archive K A O) → Response archive) :
+    List (O × S) → (archive : Archive K A O) → Children archive
   | [],archive => ⟨archive,[],extends_refl archive,{}⟩
   | (outcome,state) :: rest,archive =>
       let first := callback state archive
@@ -285,9 +285,9 @@ structure Branches {S A O : Type} (before : Archive S A O) where
   extension : Extends before archive
   work : Work
 
-def visitBranches {S A O : Type}
-    (callback : (state : S) → (archive : Archive S A O) → Response archive) :
-    List (A × List (O × S)) → (archive : Archive S A O) → Branches archive
+def visitBranches {K S A O : Type}
+    (callback : (state : S) → (archive : Archive K A O) → Response archive) :
+    List (A × List (O × S)) → (archive : Archive K A O) → Branches archive
   | [],archive => ⟨archive,[],extends_refl archive,{}⟩
   | (action,children) :: rest,archive =>
       let first := visitChildren callback children archive
@@ -317,18 +317,29 @@ def requests {S A O : Type} [DecidableEq O] (M : Model Nat S A O) (state : S) :
     (action,(EvidenceArchive.distinct (M.outcomes state action)).map
       (fun outcome => (outcome,M.next state action outcome))))
 
-def repairCore {S A O : Type} [DecidableEq S] [DecidableEq A] [DecidableEq O]
-    (M : Model Nat S A O) (goal : S → Bool) (dimensions : Nat) :
-    (horizon : Nat) → (state : S) → (archive : Archive S A O) → Response archive
+/- A lookup key is only a search hint.  The stored signature, including every
+   ordered action/outcome and child version, remains the authority for reuse.
+   Consequently key projections need not be injective and the explored state
+   space needs neither decidable equality nor a finite enumeration. -/
+def repairCoreBy {K S A O : Type} [DecidableEq K] [DecidableEq A] [DecidableEq O]
+    (keyOf : S → K) (M : Model Nat S A O) (goal : S → Bool) (dimensions : Nat) :
+    (horizon : Nat) → (state : S) → (archive : Archive K A O) → Response archive
   | 0,state,archive =>
-      record archive ⟨0,state⟩ (.leaf ((List.range dimensions).map (M.terminal · state)) (goal state))
+      record archive ⟨0,keyOf state⟩
+        (.leaf ((List.range dimensions).map (M.terminal · state)) (goal state))
         (by intro child member; cases member)
   | horizon+1,state,archive =>
-      let children := visitBranches (repairCore M goal dimensions horizon) (requests M state) archive
-      let result := record children.archive ⟨horizon+1,state⟩
+      let children := visitBranches (repairCoreBy keyOf M goal dimensions horizon) (requests M state) archive
+      let result := record children.archive ⟨horizon+1,keyOf state⟩
         (stepSignature dimensions children.refs) (stepSignature_bounded dimensions children.refs)
       ⟨result.archive,result.ref,extends_trans children.extension result.extension,
         children.work.add result.work⟩
+
+
+def repairCore {S A O : Type} [DecidableEq S] [DecidableEq A] [DecidableEq O]
+    (M : Model Nat S A O) (goal : S → Bool) (dimensions : Nat) :
+    (horizon : Nat) → (state : S) → (archive : Archive S A O) → Response archive :=
+  repairCoreBy id M goal dimensions
 
 structure Result (S A O : Type) where
   archive : Archive S A O
@@ -386,11 +397,11 @@ def fresh {S A O : Type} [DecidableEq O]
           (fun outcome => (outcome,fresh M goal dimensions horizon (M.next state action outcome))))).map
             (compose dimensions action))
 
-theorem visitChildren_values {S A O : Type}
-    (callback : (state : S) → (archive : Archive S A O) → Response archive)
+theorem visitChildren_values {K S A O : Type}
+    (callback : (state : S) → (archive : Archive K A O) → Response archive)
     (semantic : S → List (Sample A O))
     (correct : ∀ state archive, (callback state archive).ref.values = semantic state)
-    (children : List (O × S)) (archive : Archive S A O) :
+    (children : List (O × S)) (archive : Archive K A O) :
     (visitChildren callback children archive).refs.map (fun child => (child.1,child.2.values)) =
       children.map (fun child => (child.1,semantic child.2)) := by
   induction children generalizing archive with
@@ -399,11 +410,11 @@ theorem visitChildren_values {S A O : Type}
       rcases child with ⟨outcome,state⟩
       simp only [visitChildren,List.map_cons,Ref.weaken_values,correct,ih]
 
-theorem visitBranches_values {S A O : Type}
-    (callback : (state : S) → (archive : Archive S A O) → Response archive)
+theorem visitBranches_values {K S A O : Type}
+    (callback : (state : S) → (archive : Archive K A O) → Response archive)
     (semantic : S → List (Sample A O))
     (correct : ∀ state archive, (callback state archive).ref.values = semantic state)
-    (branches : List (A × List (O × S))) (archive : Archive S A O) :
+    (branches : List (A × List (O × S))) (archive : Archive K A O) :
     (visitBranches callback branches archive).refs.map
       (fun branch => (branch.1,branch.2.map (fun child => (child.1,child.2.values)))) =
       branches.map (fun branch => (branch.1,branch.2.map (fun child => (child.1,semantic child.2)))) := by
@@ -430,9 +441,9 @@ theorem repair_values {S A O : Type} [DecidableEq S] [DecidableEq A] [DecidableE
   induction horizon generalizing state archive with
   | zero => exact record_values _ _ _ _
   | succ horizon ih =>
-      simp only [repairCore]
+      simp only [repairCore,repairCoreBy]
       rw [record_values,evaluate_stepSignature,
-        visitBranches_values _ (fresh M goal dimensions horizon) ih]
+        visitBranches_values (repairCoreBy id M goal dimensions horizon) (fresh M goal dimensions horizon) ih]
       simp [requests,List.flatMap_map,List.map_map,Function.comp_def,fresh]
 
 theorem combinations_map {O V W : Type} (choices : List (O × List V)) (f : V → W) :

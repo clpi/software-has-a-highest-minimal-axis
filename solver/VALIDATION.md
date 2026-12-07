@@ -36,24 +36,24 @@ commit-labelled artifact; failed invocations replace stale pass status.
 The complete outcome, executable-input manifest, expected-report manifest,
 theorem ledger and native executable hash are recorded in
 [proof/receipt.json](../proof/receipt.json). Its log hash binds the complete
-[proof/CHECK.log](../proof/CHECK.log). Each CI run also publishes its own
+[proof/CHECK.log](../proof/CHECK.log). Each CI run publishes its own
 commit-labelled artifact. A passing receipt qualifies its recorded file
 hashes; changing executable inputs requires a fresh complete gate.
 
-The current gate has 27 mandatory validation commands, including the
-certificate runner's adversarial controls. All standing positive certificate
-campaigns use fresh processes for state and outcome modules, retain the exact
-full renderer equalities, and explicitly audit all 555 generated named
-theorems. Source and axiom-output parsing share the same strict implementation
-as the repository-wide proof audit.
+The combined gate has 28 mandatory validation commands, including both the
+certificate runner's adversarial controls and the systems policy-repair
+campaign. Standing incremental certificates use fresh processes for state
+and outcome modules, retain the full renderer equalities, and explicitly
+audit every generated named theorem. Source and axiom-output parsing share
+the strict repository-wide implementation.
 
-The earlier complete qualification remains available at
-[`0f216b3`](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/0f216b3fdb6b5a730c4e43dcb817a6add060598b/proof/receipt.json)
-and its [successful hosted run](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47755462328).
-The current checker changes preserve that baseline's concrete prefix results
-and main validity/outcome propositions while strengthening execution and
-audit coverage. Generated log/receipt files and documentation do not enter
-the executable-input digest, avoiding a self-referential receipt hash.
+Earlier qualification remains available for
+[the original solver baseline](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/0f216b3fdb6b5a730c4e43dcb817a6add060598b/proof/receipt.json)
+and [the subsequently landed certificate hardening](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/5371511e2ecfb86b470bf154896e38f57d8958b8/proof/receipt.json).
+Those receipts qualify their named inputs. The combined change requires its
+own complete receipt; earlier pass status does not qualify new source.
+Generated log/receipt files and documentation do not enter the executable-input
+digest, avoiding a self-referential receipt hash.
 
 ## Whole program-session guarantees and transport controls
 
@@ -105,8 +105,10 @@ The general repair proof is an equality with the original fresh definitions:
 ordered trees equal `AdaptiveFrontier.enumerate`; scored feasible catalogues
 equal `GoalFrontier.catalogue`; repaired dominance tables equal
 `ParametricPareto.build`. Consequently the existing complete frontier and
-parametric selection semantics are preserved. State, action and outcome types
-need decidable equality; the state carrier need not be finite. Local menus and
+parametric selection semantics are preserved. The original identity-key
+interface needs decidable equality on states, actions and outcomes. The shared
+projected-key interface needs it only on keys, actions and outcomes; explored
+runtime states need no equality decision or finite carrier. Local menus and
 the planning horizon remain finite. The catalogue/selection bridge retains the
 original default-action assumption, and this repair interface uses natural
 resource coordinates.
@@ -154,10 +156,30 @@ resource coordinate, or an external sensor's accuracy. Resource-schema checks
 enforce coordinate count and additive/peak modes; the format has no unit
 metadata. Repair uses the terminal-resource semantics of the named frontiers;
 the guarded interpreter accumulates transition charges into that terminal state.
-The systems lane's separate joint migration preparation and scalar search have
-not been switched to this cache. Exact reuse does not eliminate dependency
-visits, archive probes, explicit policy output, or quadratic current-table
-storage.
+The systems lane now uses the same keyed repair engine for joint resource
+preparation and explicit scalar preparation. Consecutive current preparations
+use a proved sequence-only transport with no solver traversal. Historical
+reuse still performs dependency visits and archive probes; complete policy
+output and quadratic current-table storage remain. Ordinary unprepared scalar
+queries retain Bellman minimax. See [SYSTEMS-REPAIR.md](SYSTEMS-REPAIR.md).
+
+The dedicated [systems-repair report](results/systems-repair.json) contains
+13 adversarial scenario groups, 157 responses per repeated native run, and
+31 additional small-fixture responses. Nine complete carried-state kernel
+receipts cover policy and dominance archives, bounded references, scalar
+sources, actual output, refusals and reconstruction. All 18 associated false
+claims are refused for the expected logical reason. The campaign includes
+isolated horizon rollback with a query before re-preparation, correlated scalar
+objectives, provider edits, off-path model revisions, lifetime migration funding,
+mixed additive/peak ledgers and unchanged snapshots after rejected operations.
+
+The linked incremental certificate campaign remains seven campaigns with
+53 prefixes, 106 original state/output proof roots and six corrupt-certificate
+controls. [CERTIFICATE-CHECKING.md](CERTIFICATE-CHECKING.md) records the preserved
+obligations and the measured reduction in peak child memory. The adaptive
+cache-state receipts also use direct ordinary-kernel reduction of their entire
+typed equality, and derive admission negatives from the checked complete error
+receipt. Neither change substitutes native execution for kernel checking.
 
 ## Ordered variations and induced transformations
 
@@ -186,20 +208,21 @@ projections and exact observed replies. They do not replace the earlier gates.
 
 | Campaign | Scenario groups | Native responses per run | Captured kernel prefixes | Logically false claims refused |
 | --- | ---: | ---: | ---: | ---: |
-| Adaptive machines | 19 | 150 | 13 | 23 |
+| Adaptive machines | 19 | 150 | 13 | 27 |
 | Guarded programs | 18 | 135 | 11 | 20 |
 | Preserved systems interface | 19 | 173 | 12 | 16 |
 
 Each campaign executes twice in fresh processes and requires byte-for-byte
 identical output. The adaptive campaign also contains 22 protocol refusals;
-the state, caches and recipe remain unchanged on each refusal. The systems
-campaign still matches its previously recorded report exactly.
+the state, caches and recipe remain unchanged on each refusal. All 23 historical
+adaptive false-claim controls remain, with four added cache-corruption controls.
+The systems campaign still matches its previously recorded report exactly.
 
 [results/adaptive.json](results/adaptive.json) records the full adaptive result.
 Its transcript SHA-256 is
-`edd0626ce0fdd1f44a8b86574148671dfdff734d71712000064dcf20eabcebdc`;
+`f4345c31ec3bcdefb8498ddd0248e1751e34d4f47f4e3da4ab47c4203ed80dde`;
 the framed captured-reply digest is
-`bdaafc95156a009f91eaec905ed4740c9a5e8307de62e2f7d9e663a234b54a78`.
+`724846d3400bfae97fe35ad40d5dd75d056c9fa16d1e3ac99fc6e1628d935ee0`.
 [results/program.json](results/program.json) records the full program result.
 Its transcript SHA-256 is
 `8e43ab80909e51899add60bb9fb5a15fc610c8ef51d810568a7c49c385be3ce4`;
@@ -224,7 +247,9 @@ the framed captured-reply digest is
 
 The adaptive receipt projection includes every base `Core` data field, the
 entire comparison and generated-witness archives, original grant and remaining
-allowance, all prepared trees and table cells, complete prepared/retained source
+allowance, every policy-cache key/signature/sample and dominance entry, the
+bounded current root and complete scalar preparation, all resource-prepared
+trees and table cells, complete prepared/retained source
 cores, original selected profile, counters and accepted recipe. The program
 projection includes the full decoded program and goal, state, preparation,
 feasible table, retained source/tree/profile, counters and recipe. Negative
@@ -271,10 +296,12 @@ continuation preserves the retained original commitment while it is active.
 Relation repair is incremental. The guarded program lane now offers opt-in
 policy repair after program, horizon and state changes; local semantic
 dependencies determine which scored subproblems can be reused. Its dominance
-archive reuses exact profile comparisons. The systems joint planner still
-rebuilds its policy preparation after invalidating changes, and caching of its
-scalar joint search is not implemented. Machine
-migration still requires strict refinement of the current implementation as
+archive reuses exact profile comparisons. The systems joint planner now
+repairs historical preparations through the same keyed engine and transports
+current preparations across sequence increments without solver traversal.
+Explicit scalar preparations preserve outcome correlation and serve current
+scalar queries; the unprepared scalar path retains its previous algorithm.
+Machine migration still requires strict refinement of the current implementation as
 well as correspondence with the original baseline. The finite checker decides
 its stated strong relation, not arbitrary nondeterministic trace equivalence.
 
@@ -715,5 +742,6 @@ The boundaries below remain explicit:
   variation/transformation/composition API is implemented by `variations.py`
   and checked against `LawfulVariation` and the original `Hma` definitions.
 
-The final change remains a pull request until merged. A recorded gate and a
-hosted CI run are distinct receipts tied to their exact tested inputs/commits.
+A recorded gate and a hosted CI run are distinct receipts tied to their exact
+tested inputs and commits. Each default-branch revision has its own workflow
+result and preserved evidence artifact.

@@ -453,7 +453,8 @@ theorem continue_selected_details (state next : Extended) (selected : AdaptiveFr
     selectionCurrent state selected = true ∧ ∃ outcome continued,
       selectedOutcome selected index = .ok outcome ∧
       AdaptiveFrontier.continueChecked selected outcome = .ok continued ∧
-      next = ⟨continued.state.core,{state.extra with remaining := continued.state.remaining, prepared := none,saved := some continued}⟩ := by
+      next = ⟨continued.state.core,{invalidate state.extra with
+        remaining := continued.state.remaining,saved := some continued}⟩ := by
   simp only [continueSelected,bind,Except.bind,pure,Except.pure] at accepted
   split at accepted
   · cases accepted
@@ -627,6 +628,174 @@ theorem native_joint_tick_valid (old next : Extended) (request receipt : Json)
      exact AdaptiveSystem.State.valid _)
   | cases accepted
 
+theorem scalar_source (old : Extended) (prepared : IncrementalSystemPolicy.ScalarPrepared) :
+    scalarCurrent old prepared = true ↔
+      prepared.providers = old.extra.catalogue ∧ prepared.weights = old.core.weights ∧
+      prepared.state.core = old.core ∧ prepared.state.remaining = old.extra.remaining ∧
+      prepared.horizon = old.core.horizon := by
+  simp [scalarCurrent]
+
+theorem scalar_current_pack (old : Extended) (prepared : IncrementalSystemPolicy.ScalarPrepared)
+    (current : scalarCurrent old prepared = true) :
+    AdaptiveSystem.pack old.core old.extra.remaining = .ok prepared.state := by
+  have source := (scalar_source old prepared).mp current
+  rw [← source.2.2.1,← source.2.2.2.1]
+  simp only [AdaptiveSystem.pack,
+    (AdaptiveSystem.validB_exact prepared.state.core).mpr prepared.state.valid,↓reduceDIte]
+
+theorem cached_scalar_witness (old : Extended)
+    (sample : IncrementalPolicy.Sample AdaptiveSystem.Action AdaptiveSystem.Move)
+    (cached : old.extra.scalar.bind (fun prepared =>
+      if scalarCurrent old prepared then IncrementalSystemPolicy.queryScalar prepared else none) = some sample) :
+    ∃ prepared, old.extra.scalar = some prepared ∧ scalarCurrent old prepared = true ∧
+      IncrementalSystemPolicy.queryScalar prepared = some sample := by
+  cases found : old.extra.scalar with
+  | none => simp [found] at cached
+  | some prepared =>
+      by_cases current : scalarCurrent old prepared = true
+      · exact ⟨prepared,rfl,current,by simpa [found,current] using cached⟩
+      · simp [found,current] at cached
+
+theorem scalar_query_root_minimax (prepared : IncrementalSystemPolicy.ScalarPrepared)
+    (sample : IncrementalPolicy.Sample AdaptiveSystem.Action AdaptiveSystem.Move)
+    (selected : IncrementalSystemPolicy.queryScalar prepared = some sample)
+    (future : Nat) (rounds : prepared.horizon = future+1) :
+    let action := (AdaptiveFrontier.rootAction sample.tree).getD default
+    action ∈ AdaptiveSystem.actions prepared.providers prepared.state ∧
+      OptimalController.score (AdaptiveSystem.controller prepared.providers) prepared.weights
+        (AdaptiveSystem.value prepared.providers prepared.weights future) prepared.state action =
+        AdaptiveSystem.value prepared.providers prepared.weights (future+1) prepared.state := by
+  obtain ⟨action,branches,shape,legal⟩ :=
+    IncrementalSystemPolicy.queryScalar_step prepared sample selected future rounds
+  have admitted := (IncrementalSystemPolicy.scalar_admissible_iff _ _ _ _ _).mp
+    (AdaptiveFrontier.enumerate_sound _ _ _ sample.tree
+      (IncrementalSystemPolicy.queryScalar_tree prepared sample selected))
+  rw [rounds,shape] at admitted
+  have attained := IncrementalSystemPolicy.queryScalar_value prepared sample selected
+  rw [IncrementalSystemPolicy.scalar_score_exact prepared sample
+    (IncrementalSystemPolicy.queryScalar_spec prepared sample selected).1,
+    IncrementalSystemPolicy.scalar_cost_worst,rounds,shape] at attained
+  have bounded : OptimalController.score (AdaptiveSystem.controller prepared.providers) prepared.weights
+      (AdaptiveSystem.value prepared.providers prepared.weights future) prepared.state action ≤
+      OptimalController.worst (AdaptiveSystem.controller prepared.providers) prepared.weights prepared.state
+        (AdaptiveFrontier.interpret (future+1) (.step action branches)) := by
+    apply OptimalController.maximum_mono
+    intro outcome possible
+    exact Nat.add_le_add_left
+      (AdaptiveSystem.value_all_policies prepared.providers prepared.weights future _ _
+        (admitted.2 outcome possible)) 0
+  have best := (OptimalController.selectAction_spec (AdaptiveSystem.controller prepared.providers)
+    prepared.weights (AdaptiveSystem.value prepared.providers prepared.weights future) prepared.state).2 action legal
+  have optimum := Nat.le_antisymm (Nat.le_trans bounded (Nat.le_of_eq attained)) best
+  simpa only [shape,AdaptiveFrontier.rootAction,Option.getD_some] using And.intro legal optimum
+
+theorem cached_scalar_current_minimax (old : Extended)
+    (sample : IncrementalPolicy.Sample AdaptiveSystem.Action AdaptiveSystem.Move)
+    (cached : old.extra.scalar.bind (fun prepared =>
+      if scalarCurrent old prepared then IncrementalSystemPolicy.queryScalar prepared else none) = some sample)
+    (positive : 0 < old.core.horizon) :
+    ∃ state, AdaptiveSystem.pack old.core old.extra.remaining = .ok state ∧
+      state.core = old.core ∧ state.remaining = old.extra.remaining ∧
+      (AdaptiveFrontier.rootAction sample.tree).getD default ∈ AdaptiveSystem.actions old.extra.catalogue state ∧
+      IncrementalSystemPolicy.scalarScore sample =
+        AdaptiveSystem.value old.extra.catalogue old.core.weights old.core.horizon state ∧
+      OptimalController.score (AdaptiveSystem.controller old.extra.catalogue) old.core.weights
+        (AdaptiveSystem.value old.extra.catalogue old.core.weights (old.core.horizon-1)) state
+          ((AdaptiveFrontier.rootAction sample.tree).getD default) =
+        AdaptiveSystem.value old.extra.catalogue old.core.weights old.core.horizon state := by
+  obtain ⟨prepared,_,current,selected⟩ := cached_scalar_witness old sample cached
+  have source := (scalar_source old prepared).mp current
+  have rounds : old.core.horizon = (old.core.horizon-1)+1 := by omega
+  have root := scalar_query_root_minimax prepared sample selected (old.core.horizon-1)
+    (source.2.2.2.2.trans rounds)
+  have value := IncrementalSystemPolicy.queryScalar_value prepared sample selected
+  refine ⟨prepared.state,scalar_current_pack old prepared current,source.2.2.1,source.2.2.2.1,?_,?_,?_⟩
+  · simpa only [source.1] using root.1
+  · simpa only [source.1,source.2.1,source.2.2.2.2] using value
+  · simpa only [source.1,source.2.1,← rounds] using root.2
+
+theorem native_joint_positive (old next : Extended) (request receipt : Json) (op : String)
+    (joint : op = "joint_plan" ∨ op = "joint_tick")
+    (parsed : request.getObjVal? "op" = .ok (.str op))
+    (accepted : extendedTransition old request = .ok (next,receipt)) : 0 < old.core.horizon := by
+  rcases joint with rfl | rfl
+  all_goals
+    by_cases positive : 0 < old.core.horizon
+    · exact positive
+    · have zero : old.core.horizon = 0 := by omega
+      simp [extendedTransition,parsed,zero,bind,Except.bind,pure,Except.pure,Json.getStr?] at accepted
+      repeat (any_goals first | contradiction | split at accepted)
+      all_goals cases accepted
+
+/- This identifies the full receipt produced by the actual cached protocol
+   branch.  A wrong action extraction or returned score breaks this theorem,
+   even when the standalone policy-archive theorems remain valid. -/
+theorem native_cached_joint_plan_correct (old next : Extended) (request receipt : Json)
+    (sample : IncrementalPolicy.Sample AdaptiveSystem.Action AdaptiveSystem.Move)
+    (parsed : request.getObjVal? "op" = .ok (.str "joint_plan"))
+    (accepted : extendedTransition old request = .ok (next,receipt))
+    (cached : old.extra.scalar.bind (fun prepared =>
+      if scalarCurrent old prepared then IncrementalSystemPolicy.queryScalar prepared else none) = some sample) :
+    ∃ state, AdaptiveSystem.pack old.core old.extra.remaining = .ok state ∧
+      state.core = old.core ∧ state.remaining = old.extra.remaining ∧ next = old ∧
+      (AdaptiveFrontier.rootAction sample.tree).getD default ∈ AdaptiveSystem.actions old.extra.catalogue state ∧
+      OptimalController.score (AdaptiveSystem.controller old.extra.catalogue) old.core.weights
+        (AdaptiveSystem.value old.extra.catalogue old.core.weights (old.core.horizon-1)) state
+          ((AdaptiveFrontier.rootAction sample.tree).getD default) =
+        AdaptiveSystem.value old.extra.catalogue old.core.weights old.core.horizon state ∧
+      receipt = observe old (some old) [("joint_policy",Json.mkObj [
+        ("action",actionJson ((AdaptiveFrontier.rootAction sample.tree).getD default)),
+        ("outcomes",toJson ((AdaptiveSystem.outcomes old.extra.catalogue state
+          ((AdaptiveFrontier.rootAction sample.tree).getD default)).map moveJson)),
+        ("worst_final_value",toJson (AdaptiveSystem.value old.extra.catalogue old.core.weights old.core.horizon state))])] := by
+  have positive := native_joint_positive old next request receipt "joint_plan" (Or.inl rfl) parsed accepted
+  obtain ⟨state,packed,core,budget,legal,value,optimum⟩ := cached_scalar_current_minimax old sample cached positive
+  have nonzero : old.core.horizon ≠ 0 := by omega
+  have response : (old,observe old (some old) [("joint_policy",Json.mkObj [
+      ("action",actionJson ((AdaptiveFrontier.rootAction sample.tree).getD default)),
+      ("outcomes",toJson ((AdaptiveSystem.outcomes old.extra.catalogue state
+        ((AdaptiveFrontier.rootAction sample.tree).getD default)).map moveJson)),
+      ("worst_final_value",toJson (IncrementalSystemPolicy.scalarScore sample))])]) = (next,receipt) := by
+    simp [extendedTransition,parsed,nonzero,packed,cached,bind,Except.bind,pure,Except.pure,Json.getStr?] at accepted
+    repeat (any_goals first | contradiction | split at accepted)
+    all_goals first
+    | exact Except.ok.inj accepted
+    | cases accepted
+  refine ⟨state,packed,core,budget,(congrArg Prod.fst response).symm,legal,optimum,?_⟩
+  have wire := (congrArg Prod.snd response).symm
+  simpa only [value] using wire
+
+theorem native_cached_joint_tick_correct (old next : Extended) (request receipt : Json)
+    (sample : IncrementalPolicy.Sample AdaptiveSystem.Action AdaptiveSystem.Move)
+    (parsed : request.getObjVal? "op" = .ok (.str "joint_tick"))
+    (accepted : extendedTransition old request = .ok (next,receipt))
+    (cached : old.extra.scalar.bind (fun prepared =>
+      if scalarCurrent old prepared then IncrementalSystemPolicy.queryScalar prepared else none) = some sample) :
+    ∃ state outcome successor, AdaptiveSystem.pack old.core old.extra.remaining = .ok state ∧
+      state.core = old.core ∧ state.remaining = old.extra.remaining ∧
+      (AdaptiveFrontier.rootAction sample.tree).getD default ∈ AdaptiveSystem.actions old.extra.catalogue state ∧
+      OptimalController.score (AdaptiveSystem.controller old.extra.catalogue) old.core.weights
+        (AdaptiveSystem.value old.extra.catalogue old.core.weights (old.core.horizon-1)) state
+          ((AdaptiveFrontier.rootAction sample.tree).getD default) =
+        AdaptiveSystem.value old.extra.catalogue old.core.weights old.core.horizon state ∧
+      AdaptiveSystem.commit old.extra.catalogue state
+        ((AdaptiveFrontier.rootAction sample.tree).getD default) outcome = .ok successor ∧
+      next.core = successor.core ∧ next.extra.remaining = successor.remaining ∧ next.extra.scalar = none ∧
+      next.extra.remaining + ((AdaptiveFrontier.rootAction sample.tree).getD default).route.length = old.extra.remaining := by
+  have positive := native_joint_positive old next request receipt "joint_tick" (Or.inr rfl) parsed accepted
+  obtain ⟨state,packed,core,budget,legal,_,optimum⟩ := cached_scalar_current_minimax old sample cached positive
+  have nonzero : old.core.horizon ≠ 0 := by omega
+  simp [extendedTransition,parsed,nonzero,packed,cached,bind,Except.bind,pure,Except.pure,Json.getStr?] at accepted
+  repeat (any_goals first | contradiction | split at accepted)
+  all_goals first
+  | (rename_i outcome found result successor committed
+     have same := congrArg Prod.fst (Except.ok.inj accepted)
+     dsimp only at same
+     cases same
+     refine ⟨state,outcome,successor,packed,core,budget,legal,optimum,committed,rfl,rfl,rfl,?_⟩
+     exact (AdaptiveSystem.commit_budget _ _ _ _ _ committed).trans budget)
+  | cases accepted
+
 theorem extended_op (old next : Extended) (request receipt : Json)
     (accepted : extendedTransition old request = .ok (next,receipt)) :
     ∃ op, request.getObjVal? "op" = .ok (.str op) := by
@@ -636,18 +805,59 @@ theorem extended_op (old next : Extended) (request receipt : Json)
     cases value <;> try { simp [extendedTransition,parsed,bind,Except.bind,Json.getStr?] at accepted }
     exact ⟨_,rfl⟩
 
+theorem install_frontier_archives (old : Extended) (prepared : AdaptiveFrontier.Prepared)
+    (cache : IncrementalSystemPolicy.Cache) (root : IncrementalPolicy.Ref cache.policies)
+    (policyWork : IncrementalPolicy.Work) (dominanceWork : IncrementalDominance.Work)
+    (current : Bool) :
+    ArchivesExtend old.extra
+      (installFrontier old prepared cache root policyWork dominanceWork current).1.extra :=
+  archives_refl old.extra
+
+theorem install_scalar_archives (old : Extended) (prepared : IncrementalSystemPolicy.ScalarPrepared)
+    (cache : IncrementalSystemPolicy.Cache) (root : IncrementalPolicy.Ref cache.policies)
+    (policyWork : IncrementalPolicy.Work) (current : Bool) :
+    ArchivesExtend old.extra
+      (installScalar old prepared cache root policyWork current).1.extra :=
+  archives_refl old.extra
+
+theorem prepare_frontier_archives (old next : Extended) (receipt : Json)
+    (accepted : prepareFrontier old = .ok (next,receipt)) :
+    ArchivesExtend old.extra next.extra := by
+  simp only [prepareFrontier,installFrontier,bind,Except.bind,pure,Except.pure] at accepted
+  repeat (any_goals first | contradiction | split at accepted)
+  all_goals first
+  | (have same := congrArg Prod.fst (Except.ok.inj accepted)
+     dsimp only at same
+     cases same
+     exact archives_refl old.extra)
+  | cases accepted
+
+theorem prepare_scalar_archives (old next : Extended) (receipt : Json)
+    (accepted : prepareScalar old = .ok (next,receipt)) :
+    ArchivesExtend old.extra next.extra := by
+  simp only [prepareScalar,installScalar,bind,Except.bind,pure,Except.pure] at accepted
+  repeat (any_goals first | contradiction | split at accepted)
+  all_goals first
+  | (have same := congrArg Prod.fst (Except.ok.inj accepted)
+     dsimp only at same
+     cases same
+     exact archives_refl old.extra)
+  | cases accepted
+
 theorem extended_archives (old next : Extended) (request receipt : Json)
     (accepted : extendedTransition old request = .ok (next,receipt)) :
     ArchivesExtend old.extra next.extra := by
   obtain ⟨op,parsed⟩ := extended_op old next request receipt accepted
   by_cases known : op ∈ ["adapt","catalogue","comparison_start","comparison_edit","explain",
-      "joint_plan","joint_tick","frontier_prepare","joint_frontier","joint_frontier_tick","joint_continue"]
+      "joint_plan","joint_tick","frontier_prepare","scalar_prepare","joint_frontier","joint_frontier_tick","joint_continue"]
   · simp only [List.mem_cons,List.mem_singleton,List.not_mem_nil,or_false] at known
-    rcases known with h | h | h | h | h | h | h | h | h | h | h <;> subst op
+    rcases known with h | h | h | h | h | h | h | h | h | h | h | h <;> subst op
     all_goals simp [extendedTransition,parsed,bind,Except.bind,pure,Except.pure,Json.getStr?] at accepted
     all_goals repeat (any_goals first | contradiction | split at accepted)
     all_goals first
     | exact continue_selected_archives _ _ _ _ _ accepted
+    | exact prepare_frontier_archives _ _ _ accepted
+    | exact prepare_scalar_archives _ _ _ accepted
     | (have same := congrArg Prod.fst (Except.ok.inj accepted)
        dsimp only at same
        cases same

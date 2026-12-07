@@ -19,6 +19,12 @@ engaged hyperedge.
   bounds, transport failure controls, and input-bound validation receipts.
 - [solver/INCREMENTAL-POLICY.md](solver/INCREMENTAL-POLICY.md) — scored-policy
   repair across semantic revisions, historical reuse and exact Pareto tables.
+- [solver/SYSTEMS-REPAIR.md](solver/SYSTEMS-REPAIR.md) — the shared repair engine
+  for funded systems, sequence-preserving preparation reuse, correlated scalar
+  minimax, and complete cache-state receipts.
+- [solver/CERTIFICATE-CHECKING.md](solver/CERTIFICATE-CHECKING.md) — linked
+  kernel certificate prefixes, preserved proof obligations, and measured memory
+  use for the complete exponential campaign.
 - [solver/VARIATIONS.md](solver/VARIATIONS.md) — SPEC section 5's ordered lawful
   variations, induced behavior images and composition, with a checked
   counterexample to stronger joint-behavior coverage.

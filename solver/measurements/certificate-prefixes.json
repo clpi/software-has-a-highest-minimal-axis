@@ -1,0 +1,755 @@
+{
+  "baseline_exponential_single_worker": {
+    "elapsed_seconds_before_termination": 211.245,
+    "peak_child_rss_kib": 3137004,
+    "returncode": -9
+  },
+  "campaigns": 7,
+  "linked_exponential": {
+    "all_module_returncodes_zero": true,
+    "lean_elapsed_seconds": 201.338,
+    "modules": 12,
+    "peak_child_rss_kib": 854632
+  },
+  "linked_suite": {
+    "child_address_space_limit_bytes": 2147483648,
+    "elapsed_seconds": 365.735,
+    "lean_elapsed_seconds": 363.957,
+    "modules": [
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 329560,
+        "module": "CertificateBase",
+        "returncode": 0,
+        "seconds": 0.741
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 330748,
+        "module": "CertificatePrefix0000",
+        "returncode": 0,
+        "seconds": 1.216
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 341696,
+        "module": "CertificatePrefix0001",
+        "returncode": 0,
+        "seconds": 1.477
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 346292,
+        "module": "CertificatePrefix0002",
+        "returncode": 0,
+        "seconds": 1.84
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 346292,
+        "module": "CertificatePrefix0003",
+        "returncode": 0,
+        "seconds": 1.747
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 346292,
+        "module": "CertificatePrefix0004",
+        "returncode": 0,
+        "seconds": 2.029
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 357888,
+        "module": "CertificatePrefix0005",
+        "returncode": 0,
+        "seconds": 3.535
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 382488,
+        "module": "CertificatePrefix0006",
+        "returncode": 0,
+        "seconds": 3.719
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 397484,
+        "module": "CertificatePrefix0007",
+        "returncode": 0,
+        "seconds": 4.359
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0008",
+        "returncode": 0,
+        "seconds": 4.168
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0009",
+        "returncode": 0,
+        "seconds": 4.463
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0010",
+        "returncode": 0,
+        "seconds": 5.151
+      },
+      {
+        "campaign": "X",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "Certificate",
+        "returncode": 0,
+        "seconds": 4.175
+      },
+      {
+        "campaign": "D",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificateBase",
+        "returncode": 0,
+        "seconds": 0.525
+      },
+      {
+        "campaign": "D",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0000",
+        "returncode": 0,
+        "seconds": 1.355
+      },
+      {
+        "campaign": "D",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0001",
+        "returncode": 0,
+        "seconds": 1.103
+      },
+      {
+        "campaign": "D",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0002",
+        "returncode": 0,
+        "seconds": 1.585
+      },
+      {
+        "campaign": "D",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0003",
+        "returncode": 0,
+        "seconds": 1.529
+      },
+      {
+        "campaign": "D",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0004",
+        "returncode": 0,
+        "seconds": 1.41
+      },
+      {
+        "campaign": "D",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "Certificate",
+        "returncode": 0,
+        "seconds": 1.597
+      },
+      {
+        "campaign": "E-empty",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificateBase",
+        "returncode": 0,
+        "seconds": 0.332
+      },
+      {
+        "campaign": "E-empty",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0000",
+        "returncode": 0,
+        "seconds": 1.41
+      },
+      {
+        "campaign": "E-empty",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "Certificate",
+        "returncode": 0,
+        "seconds": 0.427
+      },
+      {
+        "campaign": "E-singleton",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificateBase",
+        "returncode": 0,
+        "seconds": 0.335
+      },
+      {
+        "campaign": "E-singleton",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0000",
+        "returncode": 0,
+        "seconds": 1.424
+      },
+      {
+        "campaign": "E-singleton",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0001",
+        "returncode": 0,
+        "seconds": 1.224
+      },
+      {
+        "campaign": "E-singleton",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0002",
+        "returncode": 0,
+        "seconds": 1.393
+      },
+      {
+        "campaign": "E-singleton",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0003",
+        "returncode": 0,
+        "seconds": 1.168
+      },
+      {
+        "campaign": "E-singleton",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "Certificate",
+        "returncode": 0,
+        "seconds": 1.448
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificateBase",
+        "returncode": 0,
+        "seconds": 0.518
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0000",
+        "returncode": 0,
+        "seconds": 1.435
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0001",
+        "returncode": 0,
+        "seconds": 1.407
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0002",
+        "returncode": 0,
+        "seconds": 1.666
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0003",
+        "returncode": 0,
+        "seconds": 1.807
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0004",
+        "returncode": 0,
+        "seconds": 2.041
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0005",
+        "returncode": 0,
+        "seconds": 2.153
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0006",
+        "returncode": 0,
+        "seconds": 2.443
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0007",
+        "returncode": 0,
+        "seconds": 2.299
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0008",
+        "returncode": 0,
+        "seconds": 2.827
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0009",
+        "returncode": 0,
+        "seconds": 2.668
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0010",
+        "returncode": 0,
+        "seconds": 2.614
+      },
+      {
+        "campaign": "tie",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "Certificate",
+        "returncode": 0,
+        "seconds": 3.135
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificateBase",
+        "returncode": 0,
+        "seconds": 0.63
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0000",
+        "returncode": 0,
+        "seconds": 1.126
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0001",
+        "returncode": 0,
+        "seconds": 1.592
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0002",
+        "returncode": 0,
+        "seconds": 1.58
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0003",
+        "returncode": 0,
+        "seconds": 1.785
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0004",
+        "returncode": 0,
+        "seconds": 2.088
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0005",
+        "returncode": 0,
+        "seconds": 2.061
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0006",
+        "returncode": 0,
+        "seconds": 2.564
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0007",
+        "returncode": 0,
+        "seconds": 2.183
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0008",
+        "returncode": 0,
+        "seconds": 2.457
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0009",
+        "returncode": 0,
+        "seconds": 2.607
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0010",
+        "returncode": 0,
+        "seconds": 2.206
+      },
+      {
+        "campaign": "typed-weighted",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "Certificate",
+        "returncode": 0,
+        "seconds": 2.885
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificateBase",
+        "returncode": 0,
+        "seconds": 0.56
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0000",
+        "returncode": 0,
+        "seconds": 4.057
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 406364,
+        "module": "CertificatePrefix0001",
+        "returncode": 0,
+        "seconds": 4.438
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 449740,
+        "module": "CertificatePrefix0002",
+        "returncode": 0,
+        "seconds": 6.623
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 466572,
+        "module": "CertificatePrefix0003",
+        "returncode": 0,
+        "seconds": 8.98
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 558096,
+        "module": "CertificatePrefix0004",
+        "returncode": 0,
+        "seconds": 13.317
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 624844,
+        "module": "CertificatePrefix0005",
+        "returncode": 0,
+        "seconds": 18.573
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 736000,
+        "module": "CertificatePrefix0006",
+        "returncode": 0,
+        "seconds": 28.84
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 826760,
+        "module": "CertificatePrefix0007",
+        "returncode": 0,
+        "seconds": 36.096
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 834076,
+        "module": "CertificatePrefix0008",
+        "returncode": 0,
+        "seconds": 41.324
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "CertificatePrefix0009",
+        "returncode": 0,
+        "seconds": 35.681
+      },
+      {
+        "campaign": "exponential-3",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "Certificate",
+        "returncode": 0,
+        "seconds": 2.849
+      },
+      {
+        "campaign": "Control",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "ControlBase",
+        "returncode": 0,
+        "seconds": 0.445
+      },
+      {
+        "campaign": "Control",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "ControlPrefix0000",
+        "returncode": 0,
+        "seconds": 1.23
+      },
+      {
+        "campaign": "Control",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "ControlPrefix0001",
+        "returncode": 0,
+        "seconds": 1.091
+      },
+      {
+        "campaign": "Control",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "ControlPrefix0002",
+        "returncode": 0,
+        "seconds": 1.433
+      },
+      {
+        "campaign": "Control",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "ControlPrefix0003",
+        "returncode": 0,
+        "seconds": 2.085
+      },
+      {
+        "campaign": "Control",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "Control",
+        "returncode": 0,
+        "seconds": 1.111
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedBase",
+        "returncode": 0,
+        "seconds": 0.437
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0000",
+        "returncode": 0,
+        "seconds": 1.14
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0001",
+        "returncode": 0,
+        "seconds": 1.405
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0002",
+        "returncode": 0,
+        "seconds": 2.187
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0003",
+        "returncode": 1,
+        "seconds": 2.545
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedBase",
+        "returncode": 0,
+        "seconds": 0.581
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0000",
+        "returncode": 0,
+        "seconds": 1.356
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0001",
+        "returncode": 0,
+        "seconds": 1.319
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0002",
+        "returncode": 0,
+        "seconds": 1.799
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0003",
+        "returncode": 1,
+        "seconds": 1.857
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedBase",
+        "returncode": 0,
+        "seconds": 0.51
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0000",
+        "returncode": 0,
+        "seconds": 1.031
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0001",
+        "returncode": 0,
+        "seconds": 1.229
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0002",
+        "returncode": 0,
+        "seconds": 1.743
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0003",
+        "returncode": 1,
+        "seconds": 2.2
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedBase",
+        "returncode": 0,
+        "seconds": 0.537
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0000",
+        "returncode": 0,
+        "seconds": 1.6
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0001",
+        "returncode": 0,
+        "seconds": 1.888
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0002",
+        "returncode": 0,
+        "seconds": 1.983
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0003",
+        "returncode": 1,
+        "seconds": 2.128
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedBase",
+        "returncode": 0,
+        "seconds": 0.523
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0000",
+        "returncode": 0,
+        "seconds": 1.352
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0001",
+        "returncode": 0,
+        "seconds": 1.621
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0002",
+        "returncode": 0,
+        "seconds": 1.912
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0003",
+        "returncode": 1,
+        "seconds": 2.437
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedBase",
+        "returncode": 0,
+        "seconds": 0.557
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0000",
+        "returncode": 0,
+        "seconds": 1.583
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0001",
+        "returncode": 0,
+        "seconds": 1.494
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0002",
+        "returncode": 0,
+        "seconds": 2.102
+      },
+      {
+        "campaign": "Rejected",
+        "cumulative_peak_child_rss_kib": 854632,
+        "module": "RejectedPrefix0003",
+        "returncode": 1,
+        "seconds": 2.506
+      }
+    ],
+    "peak_child_rss_kib": 854632,
+    "returncode": 0
+  },
+  "negative_controls": 6,
+  "original_state_and_output_roots": 106,
+  "prefixes": 53,
+  "schema": 1,
+  "scope": "Observed local certificate-suite measurement, not a universal memory bound or standing gate limit",
+  "source_sha256": {
+    "proof/CertificateMaterialization.lean": "f35d1dea1ee017b471b7c40a710f5bdcebe599f7ca898650097d9430b837c5cb",
+    "solver/certificate_check.py": "3dc9ddaeb6c9a88749103008d34046ec67a47ead145b029eb5d85ec79fcf9039"
+  },
+  "status": "PASS",
+  "toolchain": "Lean 4.19.0 (6caaee842e94)"
+}

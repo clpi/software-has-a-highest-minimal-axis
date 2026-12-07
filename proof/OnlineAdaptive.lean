@@ -1,6 +1,8 @@
 import AdaptiveFrontier
 import IncrementalSystem
 import OnlinePareto
+import IncrementalSystemPolicy
+import AdaptiveSequence
 
 deriving instance DecidableEq for EvidenceArchive.State
 instance {K V : Type} [DecidableEq K] [DecidableEq V] (evaluate : K → V) :
@@ -44,6 +46,9 @@ structure Extra where
   work : Work := {}
   prepared : Option AdaptiveFrontier.Prepared := none
   saved : Option AdaptiveFrontier.Selection := none
+  planning : IncrementalSystemPolicy.Cache := {}
+  rootVersion : Option (IncrementalPolicy.Ref planning.policies) := none
+  scalar : Option IncrementalSystemPolicy.ScalarPrepared := none
 
 structure Extended where
   core : OnlineSystems.Core
@@ -111,7 +116,8 @@ def observe (state : Extended) (old : Option Extended := none) (fields : List (S
   OnlineSystems.observe state.core (old.map Extended.core)
     (("adaptive",extraJson state.extra ((old.map (fun old => old.extra.work)).getD {})) :: fields)
 
-def invalidate (extra : Extra) : Extra := {extra with prepared := none,saved := none}
+def invalidate (extra : Extra) : Extra :=
+  {extra with prepared := none,saved := none,scalar := none,rootVersion := none}
 
 def decodeCatalogue (context : Context) (raw : Json) : Except String (List AdaptiveSystem.Candidate) :=
   (do (← raw.getArr?).toList.mapM fun value => do
@@ -171,6 +177,81 @@ def selectionCurrent (state : Extended) (selected : AdaptiveFrontier.Selection) 
   decide (selected.providers = state.extra.catalogue ∧ selected.state.core = state.core ∧
     selected.state.remaining = state.extra.remaining ∧ selected.horizon = state.core.horizon)
 
+def scalarCurrent (state : Extended) (prepared : IncrementalSystemPolicy.ScalarPrepared) : Bool :=
+  decide (prepared.providers = state.extra.catalogue ∧ prepared.weights = state.core.weights ∧
+    prepared.state.core = state.core ∧ prepared.state.remaining = state.extra.remaining ∧
+    prepared.horizon = state.core.horizon)
+
+def planningRepairJson (cache : IncrementalSystemPolicy.Cache) (version : Nat)
+    (reused current : Bool) (policy : IncrementalPolicy.Work)
+    (dominance : IncrementalDominance.Work := {}) : Json := Json.mkObj [
+  ("root_reused",toJson reused),("current_prepared_reused",toJson current),
+  ("policy_archive_entries",toJson cache.policies.size),
+  ("dominance_archive_entries",toJson cache.dominance.length),("root_version",toJson version),
+  ("policy_work",Json.mkObj [("probes",toJson policy.probes),("local_checks",toJson policy.localChecks),
+    ("reused",toJson policy.reused),("recomputed",toJson policy.recomputed),
+    ("produced_policies",toJson policy.producedPolicies)]),
+  ("dominance_work",Json.mkObj [("probes",toJson dominance.probes),
+    ("reused",toJson dominance.reused),("computed",toJson dominance.computed)])]
+
+def installFrontier (old : Extended) (prepared : AdaptiveFrontier.Prepared)
+    (cache : IncrementalSystemPolicy.Cache) (root : IncrementalPolicy.Ref cache.policies)
+    (policyWork : IncrementalPolicy.Work) (dominanceWork : IncrementalDominance.Work)
+    (current : Bool) : Extended × Json :=
+  let next : Extended := ⟨AdaptiveSequence.core 1 old.core,
+    {old.extra with
+      prepared := some prepared
+      saved := none
+      scalar := none
+      planning := cache
+      rootVersion := some root
+      work := {old.extra.work with
+        preparations := old.extra.work.preparations+1
+        policies := old.extra.work.policies+prepared.trees.length
+        cells := old.extra.work.cells+prepared.table.comparisons.length}}⟩
+  (next,observe next (some old) [("planning_repair",planningRepairJson cache root.index
+    (decide (root.index < old.extra.planning.policies.size)) current policyWork dominanceWork)])
+
+def prepareFrontier (old : Extended) : Except String (Extended × Json) := do
+  if let some prepared := old.extra.prepared then
+    if let some root := old.extra.rootVersion then
+      if preparedCurrent old prepared then
+        return installFrontier old (AdaptiveSequence.advancePrepared 1 prepared)
+          old.extra.planning root {} {} true
+  let core := AdaptiveSequence.core 1 old.core
+  let state ← AdaptiveSystem.pack core old.extra.remaining
+  let repaired := IncrementalSystemPolicy.prepare old.extra.catalogue core.horizon state old.extra.planning
+  return installFrontier old repaired.prepared repaired.cache
+    ⟨repaired.version,repaired.versionBounded⟩ repaired.policyWork repaired.dominanceWork false
+
+def installScalar (old : Extended) (prepared : IncrementalSystemPolicy.ScalarPrepared)
+    (cache : IncrementalSystemPolicy.Cache) (root : IncrementalPolicy.Ref cache.policies)
+    (policyWork : IncrementalPolicy.Work) (current : Bool) : Extended × Json :=
+  let next : Extended := ⟨AdaptiveSequence.core 1 old.core,
+    {old.extra with
+      prepared := none
+      saved := none
+      scalar := some prepared
+      planning := cache
+      rootVersion := some root
+      work := {old.extra.work with
+        preparations := old.extra.work.preparations+1
+        policies := old.extra.work.policies+prepared.samples.length}}⟩
+  (next,observe next (some old) [("planning_repair",planningRepairJson cache root.index
+    (decide (root.index < old.extra.planning.policies.size)) current policyWork)])
+
+def prepareScalar (old : Extended) : Except String (Extended × Json) := do
+  if let some prepared := old.extra.scalar then
+    if let some root := old.extra.rootVersion then
+      if scalarCurrent old prepared then
+        return installScalar old (AdaptiveSequence.advanceScalar 1 prepared)
+          old.extra.planning root {} true
+  let core := AdaptiveSequence.core 1 old.core
+  let state ← AdaptiveSystem.pack core old.extra.remaining
+  let repaired := IncrementalSystemPolicy.prepareScalar old.extra.catalogue core.weights core.horizon state old.extra.planning
+  return installScalar old repaired.prepared repaired.cache
+    ⟨repaired.version,repaired.versionBounded⟩ repaired.policyWork false
+
 def frontierJson (prepared : AdaptiveFrontier.Prepared) (preference : ParetoAspiration.Preference) : Json :=
   let selected := AdaptiveFrontier.selectPrepared prepared preference
   Json.mkObj [("points",toJson ((AdaptiveFrontier.preparedFrontier prepared).map OnlinePareto.pointJson)), ("selected",match selected with | none => Json.null | some choice => OnlinePareto.pointJson choice.entry), ("tree",match selected with | none => Json.null | some choice => treeJson choice.horizon choice.tree), ("preference",OnlinePareto.preferenceJson preference), ("profile_scope",toJson "coordinatewise worst final declared resources over every admitted outcome")]
@@ -188,7 +269,9 @@ def continueSelected (state : Extended) (selected : AdaptiveFrontier.Selection) 
   if !selectionCurrent state selected then throw "stale retained policy source"
   let outcome ← selectedOutcome selected index
   let continued ← AdaptiveFrontier.continueChecked selected outcome
-  let next : Extended := ⟨continued.state.core,{state.extra with remaining := continued.state.remaining, prepared := none,saved := some continued}⟩
+  let next : Extended := ⟨continued.state.core,{invalidate state.extra with
+    remaining := continued.state.remaining
+    saved := some continued}⟩
   return (next,observe next (some state) [("continued_outcome",moveJson outcome), ("original_point",OnlinePareto.pointJson selected.entry)])
 
 def extendedTransition (old : Extended) (request : Json) : Except String (Extended × Json) := do
@@ -226,9 +309,16 @@ def extendedTransition (old : Extended) (request : Json) : Except String (Extend
     OnlineHma.keys request (if op = "joint_plan" then ["op","seq","epoch"] else ["op","seq","epoch","outcome"])
     if old.core.horizon = 0 then throw "zero remaining planning horizon"
     let state ← AdaptiveSystem.pack old.core old.extra.remaining
-    let action := AdaptiveSystem.choose old.extra.catalogue old.core.weights (old.core.horizon-1) state
+    let cached := old.extra.scalar.bind (fun prepared =>
+      if scalarCurrent old prepared then IncrementalSystemPolicy.queryScalar prepared else none)
+    let action := match cached with
+      | some sample => (AdaptiveFrontier.rootAction sample.tree).getD default
+      | none => AdaptiveSystem.choose old.extra.catalogue old.core.weights (old.core.horizon-1) state
+    let value := match cached with
+      | some sample => IncrementalSystemPolicy.scalarScore sample
+      | none => AdaptiveSystem.value old.extra.catalogue old.core.weights old.core.horizon state
     let outcomes := AdaptiveSystem.outcomes old.extra.catalogue state action
-    let policy := Json.mkObj [("action",actionJson action),("outcomes",toJson (outcomes.map moveJson)), ("worst_final_value",toJson (AdaptiveSystem.value old.extra.catalogue old.core.weights old.core.horizon state))]
+    let policy := Json.mkObj [("action",actionJson action),("outcomes",toJson (outcomes.map moveJson)), ("worst_final_value",toJson value)]
     if op = "joint_plan" then return (old,observe old (some old) [("joint_policy",policy)])
     let index ← (← request.getObjVal? "outcome").getNat?
     let some outcome := outcomes[index]? | throw "outcome outside selected action"
@@ -237,11 +327,10 @@ def extendedTransition (old : Extended) (request : Json) : Except String (Extend
     return (next,observe next (some old) [("joint_policy",policy),("committed_outcome",moveJson outcome)])
   else if op = "frontier_prepare" then
     OnlineHma.keys request ["op","seq","epoch"]
-    let core := {old.core with nextSeq := old.core.nextSeq+1}
-    let state ← AdaptiveSystem.pack core old.extra.remaining
-    let prepared := AdaptiveFrontier.prepare old.extra.catalogue core.horizon state
-    let next : Extended := ⟨core,{old.extra with prepared := some prepared,saved := none, work := {old.extra.work with preparations := old.extra.work.preparations+1, policies := old.extra.work.policies+prepared.trees.length,cells := old.extra.work.cells+prepared.table.comparisons.length}}⟩
-    return (next,observe next (some old))
+    prepareFrontier old
+  else if op = "scalar_prepare" then
+    OnlineHma.keys request ["op","seq","epoch"]
+    prepareScalar old
   else if op = "joint_frontier" || op = "joint_frontier_tick" then
     OnlineHma.keys request (if op = "joint_frontier" then ["op","seq","epoch","preference"]
       else ["op","seq","epoch","preference","outcome"])

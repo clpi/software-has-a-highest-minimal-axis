@@ -213,8 +213,10 @@ claims must fail logically; unrelated compiler/import failures fail the gate.
 Two complete native runs must agree byte for byte.
 
 The generic proofs apply across model revisions under the declared interfaces.
-The shipped JSON revision frontend is the guarded-program lane. The systems
-lane's joint migration planner has not been switched to this cache, and its
-separate scalar minimax search still rebuilds. The repair does not discover
+The guarded-program and funded-system frontends share the recursive repair
+engine. The systems path repairs complete resource preparations and offers
+explicit scalar preparation; ordinary unprepared scalar queries retain their
+Bellman calculation. See [SYSTEMS-REPAIR.md](SYSTEMS-REPAIR.md) for the keyed
+bridge, sequence-preserving warm reuse and exact accounting. The repair does not discover
 missing alternatives, prove arbitrary edits preserve the old task, authenticate
 measurements, or establish infinite-horizon or all-systems performance dominance.
