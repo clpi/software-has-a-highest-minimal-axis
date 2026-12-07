@@ -58,6 +58,36 @@ outcomes. They do not prove every execution of the Python decoder, serializer or
 materializer. Larger prefixes can still require more resources. Module isolation
 and the observations below do not prove a universal memory bound.
 
+## Final checker: observed bounded measurement
+
+The complete final checker passed locally with the exact generator, runner,
+source auditor, generic proof dependency and standing certificate report from
+`5371511e2ecfb86b470bf154896e38f57d8958b8`. All 113 positive modules returned 0;
+all six corruption probes returned 1 with their intended logical-false diagnostic.
+All 53 semantic prefixes, 106 original roots and 555 generated theorem audits
+were retained.
+
+| Scope | Completed work | Observed time | Peak child RSS |
+| --- | --- | --- | --- |
+| Complete final suite | 7 campaigns, 113 positive modules, 6 corruption probes | 388.433 s wall; 380.848 s summed Lean child time | 1,088,708 KiB (about 1.04 GiB) |
+| Final `exponential-3` | Base, 10 state and 10 outcome modules | 207.322 s summed Lean child time | Included in the suite peak above |
+
+The measurement harness imposed `RLIMIT_AS = 2 GiB` per Lean child, one worker
+(`-j1`), and disabled asynchronous elaboration (`-DElab.async=false`). These
+settings did not alter repository source or the standing gate. Two initial
+capped attempts without the complete worker configuration failed early at low
+resident-memory readings; they are preserved as failures, not successful checks.
+The [complete hosted gate](VALIDATION.md#recorded-qualification) also passed
+under its ordinary settings, without the diagnostic address-space cap or worker
+overrides.
+
+[The complete measurement log](measurements/certificate-final-kernel.log) includes
+tool paths, settings, return codes and timings; attempted-source hashes;
+every canonical/module identity and proof audit; and both failed attempts.
+Its RSS samples are cumulative `RUSAGE_CHILDREN` maxima after each child, not
+independent per-child peak measurements. The final aggregate maximum is valid.
+These observations do not prove a universal memory bound or wall-time speedup.
+
 ## Historical development measurements
 
 The following measurements describe an earlier development variant using a

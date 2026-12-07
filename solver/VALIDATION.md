@@ -33,6 +33,46 @@ commit-labelled artifact; failed invocations replace stale pass status.
 
 ## Recorded qualification
 
+The combined program/system repair source passed the complete ordinary gate in
+[push run 47788632642](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47788632642)
+and
+[pull-request run 47788636161](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47788636161).
+Both jobs completed successfully for PR #12's head
+`e354371bf5c6970bfd7298fef024940b113de2ca`; the pull-request job checked GitHub's
+synthetic merge `6551a6630544e4790339d9a791526950b59c4ab4`. Both checkouts and
+the merged main commit
+`9f508ae0461af2a06e0c5fab3d437d764ae3580a` have the identical Git tree,
+`322a5a0f65307a986eac3bd4392f041096d64ff2`.
+
+The committed receipt and log are the exact files downloaded from the push
+run's [artifact 16047577292](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47788632642/artifacts/16047577292).
+The artifact ZIP SHA-256 is
+`3c9c076c211e1c823829f918f367f32d27bb489177b44a024e66394a2a7ae99b`.
+Its source and report manifests, all 28 ordered check results, theorem ledger,
+axiom printouts and complete log hash were independently cross-checked against
+the landed source. Every archived report is byte-identical to its expected
+repository report.
+
+| Complete hosted qualification | Result |
+| --- | --- |
+| Executable-input manifest | 169 files; SHA-256 `3d3048961004cc969f1ae9e41900fe1cb7f5d63cfc4699214c059cf48f096895` |
+| Expected reports | 29, unchanged |
+| Cold Lean compilation | 84 modules, each compiled once; warnings treated as errors |
+| Named theorem/lemma declarations | 2,364, with complete source and axiom ledger |
+| Actual theorem constants | 5,595, including 3,231 generated helpers |
+| Original proof baseline | All 58 declarations, source bytes and individual axiom sets preserved |
+| Custom logical axioms | 0; generated-axiom attack control rejected as required |
+| Mandatory validation commands | All 28 passed |
+| Shared native executable | `b17feb99d48edf867ac019f8baa5a63a4c2fe707d1439361b12c06d4e0f1c6d7`, unchanged during the run |
+| Complete gate elapsed time | 1,926.372 seconds in this hosted run |
+
+The workflow artifact records the executable's digest and the gate's
+unchanged-binary assertion; it does not include the executable itself. The
+final evidence update changes documentation, measurement logs and the generated
+gate receipt/log only. It preserves all 169 executable-input hashes and all 29
+expected-report hashes. Subsequent main-push workflows perform their own cold
+qualification and publish separately identified artifacts.
+
 The complete outcome, executable-input manifest, expected-report manifest,
 theorem ledger and native executable hash are recorded in
 [proof/receipt.json](../proof/receipt.json). Its log hash binds the complete
@@ -50,8 +90,8 @@ the strict repository-wide implementation.
 Earlier qualification remains available for
 [the original solver baseline](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/0f216b3fdb6b5a730c4e43dcb817a6add060598b/proof/receipt.json)
 and [the subsequently landed certificate hardening](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/5371511e2ecfb86b470bf154896e38f57d8958b8/proof/receipt.json).
-Those receipts qualify their named inputs. The combined change requires its
-own complete receipt; earlier pass status does not qualify new source.
+Those receipts qualify their named inputs. The combined change has its own
+complete receipt above; earlier pass status does not qualify new source.
 Generated log/receipt files and documentation do not enter the executable-input
 digest, avoiding a self-referential receipt hash.
 

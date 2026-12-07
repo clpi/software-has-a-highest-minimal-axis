@@ -381,9 +381,11 @@ byte before passing it to the same solver/checker used for X/D/E.
   sets. It does not mean a globally best software architecture, minimum-size
   axis set, Pareto optimality over unmodeled measures, or preservation of
   isolated component liveness beyond the existing theorem's scope.
-- These are proposed repository changes until the pull request is merged.
-  A green recorded local gate and a green hosted CI run are separate receipts;
-  neither substitutes for the other.
+- The shared program/system policy repair change is merged in
+  [PR #12](https://github.com/clpi/software-has-a-highest-minimal-axis/pull/12).
+  [VALIDATION.md](VALIDATION.md) identifies the combined qualification evidence.
+  Local and hosted runs have separate receipts; each passing result qualifies
+  its recorded input and expected-report hashes.
 
 - Incremental checkpoints preserve current inputs and replay boundaries. They
   do not authenticate fabricated historical observations or work counters and
