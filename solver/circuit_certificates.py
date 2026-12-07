@@ -1,7 +1,7 @@
 """Kernel-check captured native circuit replies against the real JSON transition.
 
 The generated claims reduce ``OnlineCircuit.step`` through each supplied prefix.
-They compare both the carried Lean state and every field of the emitted JSON.
+They compare the defined Carried projection and every field of the emitted JSON.
 Ordinary kernel reduction checks the claims; no compiled evaluator is used as a
 proof rule. These finite receipts supplement the general circuit theorems.
 """
@@ -10,11 +10,10 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
-import os
 from pathlib import Path
 import re
-import subprocess
 
+import certificate_check as kernel
 from policy_certificate_check import lean_bool, lean_int, lean_json, lean_list
 import verify
 
@@ -268,7 +267,7 @@ def _declarations(index, record):
     names = {"receipt_" + name}
     n = _binary_index(record)
     if n is None:
-        parts.append(f"theorem receipt_{name} : project reply_{name} = {_expected(record['reply'])} := by decide\n")
+        parts.append(f"theorem receipt_{name} : project reply_{name} = {_expected(record['reply'])} := by decide +kernel\n")
         return "".join(parts), names
     request = record["prefix"][0]
     preference = _preference(request["preference"])
@@ -288,7 +287,7 @@ def _declarations(index, record):
         f"theorem realized_{name} : realize ((BinaryCircuit.program {n}).nodes.length + 1)\n"
         f"    (BinaryCircuit.program {n}) (BinaryCircuit.sequence BinaryCircuit.reducedTable {n})\n"
         f"    (BinaryCircuit.program {n}).root 0 = some ⟨{_entry(realized['entry'])},"
-        f"{lean_list(leaves, _pair)}⟩ := by decide\n",
+        f"{lean_list(leaves, _pair)}⟩ := by decide +kernel\n",
         f"theorem receipt_{name} : project reply_{name} = {_expected(record['reply'])} := by\n"
         f"  rw [start_{name}]\n"
         "  simp only [typedStart, OnlineCircuit.start, OnlineCircuit.evaluated, OnlineCircuit.viewOf,\n"
@@ -305,10 +304,18 @@ def _declarations(index, record):
         "    List.find?_cons, beq_self_eq_true, if_true, points, BinaryCircuit.reducedTable,\n"
         "    List.map_cons, List.map_nil, ParametricPareto.choose, BinaryCircuit.cold_archive_size]\n"
         f"  simp only [Option.bind, Option.map, realized_{name}]\n"
-        "  decide\n",
+        "  decide +kernel\n",
     ])
     names.update(prefix + name for prefix in ("decode_program_", "decode_preference_", "start_", "realized_"))
     return "".join(parts), names
+
+
+def _expected_names(index, record):
+    """The required obligations depend on the input family, not emitted text."""
+    name = _name(index, record)
+    stems = ("receipt_",) if _binary_index(record) is None else (
+        "receipt_", "decode_program_", "decode_preference_", "start_", "realized_")
+    return {stem + name for stem in stems}
 
 
 def _source(records):
@@ -319,29 +326,12 @@ def _source(records):
     parts, names = [header, START_BRIDGE], {"start_step"}
     for index, record in enumerate(records):
         declarations, added = _declarations(index, record)
+        verify.need(added == _expected_names(index, record), "circuit receipt obligation inventory changed")
         parts.append(declarations)
         names.update(added)
     parts.append("\nend CircuitReceipt\n")
     parts.extend(f"#print axioms CircuitReceipt.{name}\n" for name in sorted(names))
     return "".join(parts)
-
-
-def _audit(output, names):
-    result = {}
-    for line in output.decode().splitlines():
-        match = re.fullmatch(r"'CircuitReceipt\.(\w+)' depends on axioms: \[(.*)\]", line)
-        if match:
-            dependencies = sorted(filter(None, (part.strip() for part in match[2].split(","))))
-        else:
-            match = re.fullmatch(r"'CircuitReceipt\.(\w+)' does not depend on any axioms", line)
-            verify.need(match is not None, "unexpected circuit kernel output: " + line)
-            dependencies = []
-        verify.need(set(dependencies) <= {"propext", "Classical.choice", "Quot.sound"},
-                    "unexpected circuit receipt dependency")
-        verify.need(match[1] not in result, "duplicate circuit receipt dependency audit")
-        result[match[1]] = dependencies
-    verify.need(set(result) == names, "incomplete circuit receipt dependency audit")
-    return result
 
 
 def _wrong_receipts(records):
@@ -463,7 +453,6 @@ def check(records, build: Path, lean: str, temporary: Path) -> dict:
     build, temporary = Path(build), Path(temporary)
     temporary.mkdir(parents=True, exist_ok=True)
     receipt_hash = _receipt_digest(records)
-    env = dict(os.environ, LEAN_PATH=str(temporary.resolve()) + os.pathsep + str(build.resolve()))
 
     # Each theorem still states the complete receipt equality. Separate modules
     # bound one kernel job instead of imposing one timeout on every independent
@@ -476,11 +465,13 @@ def check(records, build: Path, lean: str, temporary: Path) -> dict:
     for index, record in enumerate(records):
         module = f"CircuitAccepted_{index:03d}"
         declarations, names = _declarations(index, record)
+        required = _expected_names(index, record)
+        verify.need(names == required, "circuit receipt obligation inventory changed: " + record["case"])
         extra = "import BinaryCircuit\n" if _binary_index(record) is not None else ""
         sources[module + ".lean"] = ("import CircuitCommon\n" + extra + options +
             "namespace CircuitReceipt\nopen Lean ParetoCircuit ParetoComposition\n" + declarations +
             "end CircuitReceipt\n" + "".join(f"#print axioms CircuitReceipt.{name}\n" for name in sorted(names)))
-        expected[module + ".lean"] = names
+        expected[module + ".lean"] = required
         modules.append(module)
     sources["CircuitAccepted.lean"] = "import CircuitCommon\n" + "".join(
         f"import {module}\n" for module in modules)
@@ -489,27 +480,17 @@ def check(records, build: Path, lean: str, temporary: Path) -> dict:
     for name, source in sources.items():
         (temporary / name).write_text(source)
 
-    def compile_file(file, output=False):
-        command = [str(lean), "-DwarningAsError=true", "--root=" + str(temporary.resolve())]
-        if output:
-            command.extend(["-o", str(file.with_suffix(".olean"))])
-        command.append(str(file))
-        return subprocess.run(command, env=env, capture_output=True, timeout=240)
-
     dependencies = {}
-    for name in sources:
-        checked = compile_file(temporary / name, output=True)
-        verify.need(checked.returncode == 0 and not checked.stderr,
-                    "kernel rejected captured circuit receipts in " + name + ":\n" +
-                    (checked.stdout + checked.stderr).decode())
-        if name in expected:
-            audited = _audit(checked.stdout, expected[name])
-            verify.need(not set(audited).intersection(dependencies), "duplicate sharded receipt proof")
-            dependencies.update(audited)
-        else:
-            verify.need(not checked.stdout, "unexpected circuit import-module output")
+    for name, source in sources.items():
+        index = int(name.removeprefix("CircuitAccepted_").removesuffix(".lean")) if name.startswith("CircuitAccepted_") else None
+        case = records[index]["case"] if index is not None else Path(name).stem
+        audited, _ = kernel.run_lean(source, temporary, Path(name).stem, build=build, lean=str(lean),
+            expected_proofs=["CircuitReceipt." + proof for proof in sorted(expected.get(name, set()))],
+            case="circuit/" + case, timeout=240)
+        audited = {proof.removeprefix("CircuitReceipt."): axioms for proof, axioms in audited.items()}
+        verify.need(not set(audited).intersection(dependencies), "duplicate sharded receipt proof")
+        dependencies.update(audited)
         if name.startswith("CircuitAccepted_"):
-            index = int(name.removeprefix("CircuitAccepted_").removesuffix(".lean"))
             print("circuit kernel PASS " + records[index]["case"], flush=True)
     refused = []
     rejection_header = ("import CircuitAccepted\nset_option maxRecDepth 32768\n"
@@ -518,14 +499,9 @@ def check(records, build: Path, lean: str, temporary: Path) -> dict:
     def reject(label, proposition, receipt=None):
         file = temporary / ("CircuitRejected_" + label.replace("-", "_") + ".lean")
         proof = "by\n  rw [" + receipt + "]\n  decide\n" if receipt is not None else "by decide\n"
-        file.write_text(rejection_header + "theorem refused : " + proposition + " := " + proof)
-        result = compile_file(file)
-        diagnostic = (result.stdout + result.stderr).decode()
-        errors = re.findall(r": error: ([^\n]*)", diagnostic)
-        verify.need(result.returncode != 0 and len(errors) == 1
-                    and errors[0].startswith("tactic 'decide' proved that the proposition")
-                    and "is false" in diagnostic,
-                    "corrupt circuit claim did not fail for the expected logical reason: " + label + "\n" + diagnostic)
+        source = rejection_header + "theorem refused : " + proposition + " := " + proof
+        kernel.run_lean(source, temporary, file.stem, build=build, lean=str(lean), expected_proofs=["refused"],
+                        negative_proof="refused", case="circuit/corruption/" + label, expect_success=False, timeout=240)
         refused.append(label)
 
     for label, index, record, wrong in _wrong_receipts(records):

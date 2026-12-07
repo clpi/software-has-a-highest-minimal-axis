@@ -33,6 +33,14 @@ commit-labelled artifact; failed invocations replace stale pass status.
 
 ## Recorded qualification
 
+The current invocation's status is in [proof/receipt.json](../proof/receipt.json)
+and its complete transcript is in [proof/CHECK.log](../proof/CHECK.log). The
+circuit receipt execution change requires a fresh complete gate. Earlier
+successful runs qualify their recorded manifests; they do not qualify changed
+executable inputs or expected reports.
+
+### Prior qualification of shared systems policy repair
+
 The combined program/system repair source passed the complete ordinary gate in
 [push run 47788632642](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47788632642)
 and
@@ -44,7 +52,9 @@ the merged main commit
 `9f508ae0461af2a06e0c5fab3d437d764ae3580a` have the identical Git tree,
 `322a5a0f65307a986eac3bd4392f041096d64ff2`.
 
-The committed receipt and log are the exact files downloaded from the push
+The [prior receipt](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/c6e264f78d9d1ee3e92d0c135cbfd444b7c98259/proof/receipt.json)
+and [prior log](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/c6e264f78d9d1ee3e92d0c135cbfd444b7c98259/proof/CHECK.log)
+are the exact files downloaded from the push
 run's [artifact 16047577292](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47788632642/artifacts/16047577292).
 The artifact ZIP SHA-256 is
 `3c9c076c211e1c823829f918f367f32d27bb489177b44a024e66394a2a7ae99b`.
@@ -68,13 +78,13 @@ repository report.
 
 The workflow artifact records the executable's digest and the gate's
 unchanged-binary assertion; it does not include the executable itself. The
-final evidence update changes documentation, measurement logs and the generated
-gate receipt/log only. It preserves all 169 executable-input hashes and all 29
+corresponding evidence update changed documentation, measurement logs and the generated
+gate receipt/log only. It preserved all 169 executable-input hashes and all 29
 expected-report hashes. Subsequent main-push workflows perform their own cold
 qualification and publish separately identified artifacts.
 
-The complete outcome, executable-input manifest, expected-report manifest,
-theorem ledger and native executable hash are recorded in
+Each completed invocation records its outcome, executable-input manifest,
+expected-report manifest, theorem ledger and native executable hash in
 [proof/receipt.json](../proof/receipt.json). Its log hash binds the complete
 [proof/CHECK.log](../proof/CHECK.log). Each CI run publishes its own
 commit-labelled artifact. A passing receipt qualifies its recorded file
@@ -90,8 +100,8 @@ the strict repository-wide implementation.
 Earlier qualification remains available for
 [the original solver baseline](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/0f216b3fdb6b5a730c4e43dcb817a6add060598b/proof/receipt.json)
 and [the subsequently landed certificate hardening](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/5371511e2ecfb86b470bf154896e38f57d8958b8/proof/receipt.json).
-Those receipts qualify their named inputs. The combined change has its own
-complete receipt above; earlier pass status does not qualify new source.
+Those receipts qualify their named inputs. The shared systems repair has its
+own prior receipt above; earlier pass status does not qualify new source.
 Generated log/receipt files and documentation do not enter the executable-input
 digest, avoiding a self-referential receipt hash.
 
@@ -689,11 +699,21 @@ observations, 30 audited kernel obligations and nine false claims refused. It
 compares all node tables with an unpruned Cartesian oracle on small graphs and
 verifies every native observation field, including work and realization. It checks X/D/E/arena candidates freshly against the
 original definitions. Actual JSON transition prefixes are then independently
-kernel-reduced; both the typed carried-state projection and complete emitted
+kernel-reduced; both the defined `Carried` projection and complete emitted
 observation must equal the captured native values. Snapshots additionally expose
 the archived evidence and branch definitions to that complete observation
-comparison. False outputs must produce exactly the logical false-proposition
-diagnostic; unrelated compilation failure cannot pass a corruption control.
+comparison. The projection does not claim equality of every internal
+`OnlineCircuit.Session` field on every request.
+
+The expensive closed receipt equalities use ordinary-kernel `decide +kernel`
+inside the existing independent receipt modules. Their propositions, all 25
+captured prefixes, all 30 named obligations and all nine corruption controls are
+preserved. The common module, receipt modules, import aggregator and negative
+probes use the same strict source, axiom and process auditor as the incremental
+certificates. The expected proof inventory is derived independently from each
+input family. False outputs must exit normally with code 1 and produce exactly
+one logical false-proposition diagnostic at the intended theorem; a signal,
+timeout, stderr output or unrelated compilation failure rejects the gate.
 The full native transcript runs twice byte-for-byte, and unexpected trailing
 stdout is explicitly refused. See [results/circuit.json](results/circuit.json).
 

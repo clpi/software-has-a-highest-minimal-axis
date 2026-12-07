@@ -208,6 +208,67 @@ every Python subset-support count and live bit is checked against that output.
 The independently replayed current input is compared with both Python copies
 of retained row data, so a hidden row-map error is rejected at the same prefix.
 
+## Circuit receipt execution
+
+[`circuit_certificates.py`](circuit_certificates.py) checks 25 captured native
+`OnlineCircuit.step` prefixes in independent receipt modules. It retains all
+30 named proofs and nine false-claim controls. Each receipt equates the defined
+`Carried` projection and the entire structurally encoded JSON observation with
+the captured values. The projection includes the current branch and clocks,
+node tables, frontier, selected entry and realization, preference, archive
+count, cumulative work and verification work, and branch names. Snapshots expose
+additional archived evidence and branch definitions through the complete
+observation. These claims do not equate every internal `Session` field on every
+request.
+
+The expensive complete receipt reductions use ordinary-kernel `decide +kernel`.
+The special binary-family derivation retains its decoder and startup bridges,
+general reduction theorems, concrete realization and complete final observation
+equality. Only the reduction tactic changes; no field, prefix, proposition or
+negative control is removed.
+
+The common module, each receipt module and the final import aggregator pass
+through the same strict runner used for incremental certificates. Expected
+proof names are independently derived from the receipt family, then compared
+with both the generated source census and the complete axiom printouts. The
+aggregator must contain no new declarations or audit output. All nine negative
+controls must produce ordinary exit code 1, empty stderr and exactly one
+logical-false diagnostic within their intended theorem. A signal, timeout or
+unrelated diagnostic is a failed check, with the case, module, command and
+process outcome retained in the diagnostic.
+
+### Retained circuit validation observations
+
+A full local gate at `5371511e2ecfb86b470bf154896e38f57d8958b8` stopped at
+`CircuitAccepted_011.lean` (`witness-11`) after 22 completed checks. Its old
+circuit diagnostic omitted the compiler return code and contained no compiler
+output, so the underlying process failure remains unattributed. An isolated
+reproduction of the exact original source subsequently passed with exit code 0
+and the original axiom set. It did not reproduce a signal or timeout.
+
+| Retained run | Outcome | Observed elapsed seconds |
+| --- | --- | ---: |
+| Original isolated `witness-11` compiler | PASS; exact original source | 190.944 |
+| Revised isolated `witness-11` shared runner | PASS; same proposition and axiom set | 11.530 |
+| Revised complete production circuit campaign | PASS; both native runs, 25 receipts, 30 audited proofs, nine logical rejections and both output controls | 204.247 |
+
+The original and revised source bundles are byte-identical after normalizing
+only `decide +kernel` to `decide`. The report changes only the accepted source
+hash, from `ed2c5bb6dafb774c81758239a5a01af8221c19d96fcd1f3dde918f719087e199`
+to `4ff6b40e6ed41b4580ea8397cd91a6c5afab986366ba3aec57c9ce104afb8362`.
+All 30 axiom maps, case identities, native bytes and negative claims remain
+unchanged. Every compiler invocation retained its existing 240-second timeout
+and warnings-as-errors setting.
+
+The [retained comparison log](measurements/circuit-kernel-comparison.log)
+contains the rejected-run identity, exact commands, sources' hashes, complete
+compiler outputs, import-source manifest and measurements. The isolated timing
+boundaries differ: the original times subprocess execution, while the revised
+runner also includes source and output auditing. The complete run's child RSS
+maximum was 1,761,852 KiB across input derivation, native runs and compiler
+children. These observations establish successful concrete checks; they do not
+establish the cause of the earlier failure or a universal speed or memory bound.
+
 ## Reconstruction, cumulative work, and exponential size
 
 `checkpoint_replay` proves future mixed-event equivalence after rebuilding a
