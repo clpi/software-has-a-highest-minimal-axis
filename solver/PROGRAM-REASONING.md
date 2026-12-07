@@ -234,8 +234,13 @@ after execution, call `prepare` at the remaining horizon, or `replan` followed
 by `prepare` for a different horizon. Both paths abandon the old retained
 policy. The new planning problem includes the current registers and all incurred
 resources, but it is not constrained by the abandoned point's original bound.
-`replan` cannot erase accumulated charges or undo setup. Program replacement
-and arbitrary state injection are not operations in this session protocol.
+`replan` cannot erase accumulated charges or undo setup. The opt-in
+`incremental` mode adds `revise`, which replaces the program while preserving
+current state and incurred resources, invalidates the old commitment, and
+retains the repair archives. Resource dimensions and accumulation modes must
+stay unchanged. [INCREMENTAL-POLICY.md](INCREMENTAL-POLICY.md) specifies the
+revision protocol and its proof boundary. Arbitrary state injection remains
+unsupported.
 
 ## Reuse, work accounting, and reconstruction
 
@@ -245,7 +250,9 @@ The preparation's program, full state, and horizon must exactly match the live
 source. Execution invalidates preparation; subsequent `continue` uses only
 the retained child and the actual interpreter transition.
 
-The named counters are deliberately narrow:
+The following counters describe the legacy protocol, before incremental
+activation. The incremental mode adds exact subproblem and comparator reuse
+counters and counts only newly computed root policies and dominance values.
 
 | Counter | Counted work |
 |---|---|
@@ -274,7 +281,7 @@ they are not interchangeable with another lane's schema-1 snapshots.
 Replay performs computation again. Its returned counters describe the
 reconstructed logical session, not the additional CPU spent restoring it.
 `first_mutation_replays`, `mutation_step_replays`,
-`readOnly_preserves_recording`, and `restore_reconstructs` and `restore_reconstructs` establish source-level
+`readOnly_preserves_recording`, and `restore_reconstructs` establish source-level
 reconstruction; the native campaigns compare subsequent replies byte for byte
 between the original producer and a fresh restored consumer.
 
@@ -342,8 +349,9 @@ decision procedure for program equivalence, Turing universality, stochastic
 expectation optimization, continuous dynamics, authenticated measurements, or
 physical cost calibration. Unbounded mathematical naturals do not promise
 unlimited memory on a host machine. Exhaustive preparation is finite but can
-be impractical; arbitrary model edits have no incremental frontier-repair
-algorithm here. The new lane does not supersede the original HMA specification
+be impractical. Opt-in incremental repair reuses exact subproblem and dominance
+evidence across edits; it still materializes the complete current catalogue
+and ordered comparison table. The new lane does not supersede the original HMA specification
 or turn its Python implementation into a universally verified theorem. Its
 original contract, instances, and implementation-check boundary remain described
 in [VALIDATION.md](VALIDATION.md); this layer adds the guarded interpreter,

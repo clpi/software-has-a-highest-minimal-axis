@@ -129,8 +129,17 @@ Functoriality claims (proved, T4):
 - composition: T of a composite variation is the composite of the T images.
 - structure preservation: engaged(S*) = engaged(A), and every vertex of
   every engaged hyperedge is live under S*. So the transformation loses no
-  emergent interdependence: every interaction the full axis set can produce
-  is produced by varying the minimal vector alone.
+  engaged hyperedge under section 3's liveness-based definition.
+
+This is not equality of the full sets of behavior endpoint pairs. Even inside
+an engaged edge, each component's liveness is an existential statement and
+does not preserve every joint change. The checked control
+`VariationControls.highest_not_joint_behavior_coverage` uses Boolean axes
+`a,c`, components `p = a xor c`, `q = a`, and the edge `{p,q}`. The highest
+minimal set `{a}` preserves that edge. Varying `c` from `00` to `01` changes
+only `p`; no `{a}`-variation produces the same behavior endpoints. A consumer
+requiring full joint-behavior coverage needs that additional contract. The
+section 5 API exposes the actual endpoint pairs so this distinction is visible.
 
 ## 6. Named instances
 

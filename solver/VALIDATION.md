@@ -26,6 +26,26 @@ support are required. The same cold gate runs in GitHub Actions.
 [proof/CHECK.log](../proof/CHECK.log) is the complete recorded receipt.
 It records the input digest, theorem dependencies, proof preservation,
 source regeneration, each finite-instance outcome, and every gate result.
+The machine-readable [proof/receipt.json](../proof/receipt.json) binds each
+executable input and expected report, the theorem census/axioms, required check
+outcomes and the exact shared native binary. CI preserves these with its
+commit-labelled artifact; failed invocations replace stale pass status.
+
+## Whole program-session guarantees and transport controls
+
+[SESSION-GUARANTEES.md](SESSION-GUARANTEES.md) states the general trace theorems
+and their precise premises. The actual program dispatcher now proves full
+accepted-recipe reconstruction over arbitrary finite mixed JSON request
+traces, current marked-root/fresh-table linkage, and preservation of historical
+policy evidence across arbitrary later requests. Retained continuation traces
+preserve the original selected profile and universal completion guarantee.
+Explicit replan/revision establishes a new commitment.
+
+The mandatory transport gate rejects malformed Unicode and excessive nesting
+without killing a valid session, exercises full request/response deadlines
+under blocked and partial pipes, and checks shutdown/backpressure handling.
+Fragmented multi-megabyte UTF-8 traffic preserves exact bytes and counters.
+The pure trace theorems do not claim a verified native compiler or physical IO.
 
 ## Standing instances
 
@@ -48,6 +68,90 @@ The existing `hma-table-v1` entry point from merged PR #2 is preserved through
 `compat.py`; it uses the shared solver, retains the X/D/E concrete Lean
 certificates, and checks the single authoritative arena table. No separate
 copy of the arena fixture is required for that interface.
+
+## Scored policy repair across semantic revisions
+
+The `program` lane now has an opt-in `incremental` protocol and a `revise`
+operation. It preserves the actual state and incurred resource ledger while
+repairing complete goal-feasible policy catalogues across semantic changes.
+The protocol, exact counter meanings, proof endpoints and remaining costs are
+documented in [INCREMENTAL-POLICY.md](INCREMENTAL-POLICY.md).
+
+The general repair proof is an equality with the original fresh definitions:
+ordered trees equal `AdaptiveFrontier.enumerate`; scored feasible catalogues
+equal `GoalFrontier.catalogue`; repaired dominance tables equal
+`ParametricPareto.build`. Consequently the existing complete frontier and
+parametric selection semantics are preserved. State, action and outcome types
+need decidable equality; the state carrier need not be finite. Local menus and
+the planning horizon remain finite. The catalogue/selection bridge retains the
+original default-action assumption, and this repair interface uses natural
+resource coordinates.
+
+The archive invariant is constructive. Every row has strictly older child
+references and its payload equals local composition of those referenced
+payloads. Current applicability follows from visiting the actual current
+successors and checking local signatures. Historical hypergraph support is
+proved using the pinned `HypergraphIncremental` definitions, with an explicit
+bridge from each actual archive dependency. Historical support by itself does
+not license a stale value under revised semantics.
+
+| Checked obligation | Concrete result |
+| --- | --- |
+| Deep semantic change | A late successor charge changes the root's complete score even when the root action names remain unchanged |
+| Bounded footprint | Unreachable instruction edits and equivalent evaluated expressions reuse the prior root |
+| Cumulative reuse | Returning to the earlier program restores the prior root version with no new policy payload or dominance evaluation |
+| Shared dependency | Two distinct parents reuse one newly repaired child version; all four contingent policies remain present |
+| Equal-profile identities | All four identities in `[0,5]`, `[3,3]`, `[5,0]`, `[3,3]` remain parametrically selectable |
+| Comparison work | Cold four-identity preparation computes 9 distinct profile comparisons and reuses 7; one new profile computes 7 and reuses 9; identity-only changes compute 0 |
+| Horizon reuse | A shorter stationary problem reuses an existing subproblem; extending the horizon by one appends only one new subproblem |
+| Goal change | One unfinished adversarial outcome makes the policy infeasible; restoring the earlier goal recovers its prior feasible version |
+| Actual execution | Wrong observed state or charge refuses; revision retains incurred additive/peak costs and invalidates the old continuation |
+| Reconstruction | Tagged schema-2 replay reconstructs inactive historical versions, current preparation, retained bounds, counters and recipe; the producer's suffix matches byte for byte |
+| Compatibility | Unactivated sessions preserve the legacy program gate's report and response bytes; schema-1 reconstruction remains legacy |
+
+Complete captured native prefixes have ordinary-kernel proofs of the entire
+typed `Result`, including hidden historical entries and emitted JSON. Structural
+decidable equality compares the complete nested policy trees. The accepted
+receipts use `decide +kernel` to reduce that same full proposition with the
+ordinary kernel. False claims must produce exactly one logical-false diagnostic;
+resource failures, parser failures and unrelated compiler diagnostics fail the
+gate. Admission negatives are connected to the identical actual captured reply
+through its proved complete error receipt.
+
+Every current policy is also compared with an independent fresh exhaustive
+oracle, and every archive/work update with an independent archive interpreter.
+Both complete native runs must have identical raw bytes. The report is
+[results/policy-repair.json](results/policy-repair.json); it is regenerated for
+comparison by the mandatory cold gate and is never silently overwritten there.
+
+Revision establishes guarantees for the revised planning contract. It does not
+prove that an arbitrary edit preserves the old task, the physical meaning of a
+resource coordinate, or an external sensor's accuracy. Resource-schema checks
+enforce coordinate count and additive/peak modes; the format has no unit
+metadata. Repair uses the terminal-resource semantics of the named frontiers;
+the guarded interpreter accumulates transition charges into that terminal state.
+The systems lane's separate joint migration preparation and scalar search have
+not been switched to this cache. Exact reuse does not eliminate dependency
+visits, archive probes, explicit policy output, or quadratic current-table
+storage.
+
+## Ordered variations and induced transformations
+
+[VARIATIONS.md](VARIATIONS.md) documents the public SPEC section 5 interface.
+`variations.py` returns complete ordered lawful pairs, original full behavior
+images, and composition with matching configuration endpoints. Its general Lean
+bridges are proved against `Hma.variation` and `Hma.trans`; the Python API remains
+an implementation checked against those definitions.
+
+[results/variations.json](results/variations.json) records 47 subset cases,
+4,035 ordered variations, 90 ordinary-kernel receipts, 21,557 composition
+acceptance/refusal checks, and eight malformed-request controls. All subsets of
+X, D, both E instances, tie, typed-weighted and empty-universe are covered. Arena
+checks the empty and selected `count` subsets. Full typed responses, canonical
+input hashes, standalone API bytes and declaration permutations are checked;
+two fresh process runs must be byte-identical. The standalone expected images
+come from the independently Lean-validated endpoint map, not the Python
+dispatcher under test.
 
 ## Incremental repair, complete contingent policies, and guarded programs
 
@@ -140,9 +244,12 @@ its local proof obligations; only the concrete frontends described here are
 implemented. A new `prepare` or explicit replan selects a new commitment;
 continuation preserves the retained original commitment while it is active.
 
-Relation repair is incremental. Policy preparation currently rebuilds after an
-invalidating model/catalogue/horizon change; arbitrary-edit repair of a prepared
-policy frontier and caching of scalar joint search are not implemented. Machine
+Relation repair is incremental. The guarded program lane now offers opt-in
+policy repair after program, horizon and state changes; local semantic
+dependencies determine which scored subproblems can be reused. Its dominance
+archive reuses exact profile comparisons. The systems joint planner still
+rebuilds its policy preparation after invalidating changes, and caching of its
+scalar joint search is not implemented. Machine
 migration still requires strict refinement of the current implementation as
 well as correspondence with the original baseline. The finite checker decides
 its stated strong relation, not arbitrary nondeterministic trace equivalence.
@@ -152,8 +259,9 @@ across all successful adaptive dispatcher operations; validity is proved for
 the named execution routes; stronger budget/reference/original-profile bounds
 are proved for the typed planner and actual continuation. Captured-prefix
 certificates check whole JSON and complete carried state for their concrete
-inputs. There is no single universal theorem covering every invariant and every
-serialized field for all possible JSON requests.
+inputs. `IncrementalProgramSession` additionally proves the named whole-trace
+properties for the actual guarded-program dispatcher. It does not turn every
+serialized field or the other native lanes into a universal parser/IO theorem.
 
 ## General machines, portfolios, and cumulative control
 
@@ -322,9 +430,10 @@ is executable evidence, not a new closed theorem for its complete result.
 
 The fixed native executable receives each request after compilation and carries
 current certified state across requests. It exposes the HMA, Pareto, scalar
-controller, budget-constrained policy, streaming qualification, circuit and systems lanes described in
+controller, budget-constrained policy, streaming qualification, circuit, systems
+and guarded-program lanes described in
 [PARAMETRIC-REASONING.md](PARAMETRIC-REASONING.md). The mandatory gate runs all
-seven against one freshly built executable and compares their reports with new
+eight against one freshly built executable and compares their reports with new
 execution; a stale report fails rather than being overwritten.
 
 | Check | Recorded coverage | Required agreement |
@@ -575,9 +684,9 @@ The boundaries below remain explicit:
   or periods, or universal planner optimality. The coordinator artifact named
   in the original ticket was unavailable; identity with that unseen artifact
   is not claimed.
-- There is no arbitrary-software-to-instance extractor, nor a separate
-  SPEC section 5 variation/composition API. The existing section 5 mathematical
-  result remains unchanged; that API is outside section 7's solver contract.
+- There is no arbitrary-software-to-instance extractor. The section 5 ordered
+  variation/transformation/composition API is implemented by `variations.py`
+  and checked against `LawfulVariation` and the original `Hma` definitions.
 
 The final change remains a pull request until merged. A recorded gate and a
 hosted CI run are distinct receipts tied to their exact tested inputs/commits.
