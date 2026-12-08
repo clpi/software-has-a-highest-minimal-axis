@@ -41,9 +41,61 @@ The two JSONL source examples are included in the executable-input manifest.
 The original 29 reports remain standing obligations; the symbolic report adds
 the new source-adapter, rank, correlation, large-family, and refusal evidence.
 
-This source requires its own complete qualification. Prior PASS records below
-qualify their recorded manifests. The candidate receipt remains `NOT_RUN`
-until the complete gate finishes; focused tests do not stand in for that gate.
+The complete cold gate passed for source commit
+`17fb21ee8fb9eedb7921c3047cd47c653cbc057f` in
+[source-push run 48009512321](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/48009512321) and
+[PR run 48009519079](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/48009519079). Both downloaded artifacts were
+independently verified against the frozen source and reports. The PR synthetic
+checkout `1131b000cf8a0c3fd6b2e5ac71ed7dbd263a055e` has the identical
+source tree `09ff0992e3dd529f3b3e5ec51cfa85179e9abf74`.
+
+The committed [receipt](../proof/receipt.json) and [complete log](../proof/CHECK.log)
+are the exact bytes from the verified source-push
+[artifact 16145014573](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/48009512321/artifacts/16145014573). The PR's separate
+[artifact 16146273310](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/48009519079/artifacts/16146273310) independently qualifies the same
+executable inputs, reports, and theorem ledger. Each run binds its own shared
+native binary to the complete log and unchanged-binary checks.
+
+| Complete symbolic qualification | Verified result |
+| --- | --- |
+| Executable inputs | 180; digest `de4943a2bafc2c63e83a6b2cfa7e8c0803fa7f91f188e87dc14335f1107b7c55` |
+| Expected reports | All 30 exact; all 29 prior report bytes preserved |
+| Mandatory commands | All 30 passed in the required order in both hosted runs |
+| Cold compilation | All 89 Lean modules, once each in valid import order; warnings are errors |
+| Named declarations | All 2,495 source/log/receipt bindings and axiom sets checked |
+| Actual theorem environment | 6,115 constants including 3,620 generated helpers; zero custom logical axioms |
+| Original baseline | All 58 source identities and individual axiom sets preserved |
+| New symbolic receipts | 10 complete captured replies, 10 ordinary-kernel proofs, five intended logical-false controls |
+| Standing incremental/circuit receipts | 555 generated incremental proofs and all 25 circuit cases, 30 circuit proofs, nine circuit false-claim controls retained |
+| Source-push native executable | `181e2c2ff0f41e22b00a91bf421c430e007470adb5a3853ca398033975e97f69`, unchanged throughout that run |
+| PR native executable | `181e2c2ff0f41e22b00a91bf421c430e007470adb5a3853ca398033975e97f69`, unchanged throughout that run |
+| Complete gate elapsed time | Source push: 1621.803 seconds; PR: 1426.976 seconds |
+
+Source-push ZIP SHA-256: `af32e36413a9c6b6bfef848527ecd02df05522659b4f0fea6c91e5541c754cd9`.
+Committed receipt SHA-256: `342d9188f25d4ac1c0a2039a094e32e8b86109164633d88cd7cfcd2a09ff6dd3`.
+Committed complete-log SHA-256: `d052daca1f5bb5b250e83eb2b3a5a66c1e135439cbfeaf1398462e5a243467bf`.
+PR ZIP SHA-256: `611118ff1036939b9912c03195126298ad777d9a23c531664c8e6be34e5b5811`.
+
+The artifact audit checks GitHub ZIP sizes and digests, exact member inventories,
+source and execution commit/tree identities, run/job/attempt provenance, all
+input/report hashes, complete source declarations and printed axioms, import
+order, required commands, and the terminal full-gate result. The workflow
+artifact binds the native executable's digest and unchanged assertion; it does
+not contain the executable itself.
+
+The separate local build has native SHA-256
+`7c37b38c02cad78380689568d1823b70a4c64d3a8016a6569a2353873137c813`. Its bytes differ from the hosted build;
+the local executable embeds its absolute Lean header installation path.
+Cross-installation binary reproducibility is not claimed. Every hosted run
+independently rebuilds the frozen source, uses one unchanged executable for all
+native campaigns, and reproduces the exact standing report bytes.
+
+The evidence update changes only documentation and the generated gate
+receipt/log. It preserves every qualified executable-input and report hash.
+Final-main workflows produce separately identified complete artifacts; the
+[PR #16 closure record](https://github.com/clpi/software-has-a-highest-minimal-axis/pull/16) tracks the final landing check.
+A receipt qualifies its exact manifest; later executable changes need a fresh
+complete gate.
 
 The new general proofs relate accepted projections and cached counts to the
 existing ordered policy catalogue and terminal goals. A native scalar proposal
