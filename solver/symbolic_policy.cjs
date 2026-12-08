@@ -7,7 +7,8 @@ function invariant(ok, message) {
 function nat(x) {
   invariant((typeof x === "number" && Number.isSafeInteger(x) && x >= 0) ||
     (typeof x === "string" && /^(0|[1-9][0-9]*)$/.test(x)), "expected exact natural");
-  return BigInt(x);
+  invariant(String(x).length<=78914,"natural exceeds digit limit");
+  return checked(BigInt(x));
 }
 
 function idx(x, limit) {
@@ -42,7 +43,7 @@ function single(p) {
 function multiply(left,right,radix,work) {
   const m=new Map();
   for(const a of left.values()) for(const b of right.values()) {
-    work.products++;
+    spend(work,"products");
     put(m,join(a.p,b.p),a.count*b.count,a.first*radix+b.first);
   }
   return m;
@@ -55,17 +56,17 @@ function mass(hist,weights) {
 }
 
 function model(raw) {
-  invariant(raw && Number.isSafeInteger(raw.dimensions) && raw.dimensions>0, "invalid dimensions");
-  invariant(Array.isArray(raw.states)&&raw.states.length>0,"empty state set");
+  invariant(raw && Number.isSafeInteger(raw.dimensions) && raw.dimensions>0 && raw.dimensions<=64, "invalid dimensions");
+  invariant(Array.isArray(raw.states)&&raw.states.length>0&&raw.states.length<=10000,"invalid state count");
   const d=raw.dimensions;
   const states=raw.states.map(s=>{
-    invariant(s&&Array.isArray(s.actions)&&s.actions.length>0,"empty action menu");
+    invariant(s&&Array.isArray(s.actions)&&s.actions.length>0&&s.actions.length<=256,"invalid action menu size");
     invariant(s.terminal===null || (Array.isArray(s.terminal)&&s.terminal.length===d),"terminal width");
     const seen=new Set();
     const actions=s.actions.map(a=>{
       const id=identity(a.id), k=JSON.stringify(id);
       invariant(!seen.has(k),"duplicate action");seen.add(k);
-      invariant(Array.isArray(a.outcomes)&&a.outcomes.length>0,"empty outcome menu");
+      invariant(Array.isArray(a.outcomes)&&a.outcomes.length>0&&a.outcomes.length<=256,"invalid outcome menu size");
       const out=new Set();
       return {id,outcomes:a.outcomes.map(o=>{
         const oid=identity(o.id),k=JSON.stringify(oid);
@@ -78,72 +79,206 @@ function model(raw) {
   return {d,states};
 }
 
+// Deterministic work guards, not physical memory/time guarantees.
+const LIMIT = 262144;
+const WORK = 1000000;
+function spend(work,field,amount=1) {
+  work[field]=(work[field]??0)+amount;
+  invariant(work[field]<=WORK,"work limit: "+field);
+}
+function checked(x) {
+  invariant(x.toString(2).length<=LIMIT,"exact integer exceeds bit limit");
+  return x;
+}
+function times(a,b) {
+  if(a===0n||b===0n)return 0n;
+  invariant(a.toString(2).length+b.toString(2).length<=LIMIT+1,"exact product exceeds bit limit");
+  return checked(a*b);
+}
+function meet(a,b) {return a.map((x,i)=>x<b[i]?x:b[i]);}
 function zeroWork() {return {validated:0,reused:0,built:0,products:0,comparisons:0};}
 
 class Atlas {
   #versions=[];
   #index=new Map();
   #get(v) {return this.#versions[idx(v,this.#versions.length)];}
-  prepare(raw,state,horizon) {
-    const m=model(raw), work=zeroWork(), live=new Map();
+  prepare(raw,state,horizon,mode="histogram") {
+    invariant(mode==="histogram"||mode==="count","unknown preparation mode");
+    const m=model(raw), work=zeroWork(), live=new Map(),pending=[];
     idx(state,m.states.length);
     invariant(Number.isSafeInteger(horizon)&&horizon>=0&&horizon<=512,"horizon outside supported range 0..512");
     const build=(s,h)=>{
       const local=s+":"+h;
       if(live.has(local))return live.get(local);
-      work.validated++;
+      spend(work,"validated");
       const input=m.states[s], p=input.terminal;
-      const actions=h===0?[]:input.actions.map(a=>({id:a.id,children:a.outcomes.map(o=>({id:o.id,node:build(o.next,h-1)}))}));
+      const actions=h===0?[]:input.actions.map(a=>({id:a.id,children:a.outcomes.map(o=>{
+        spend(work,"edges");return {id:o.id,node:build(o.next,h-1)};
+      })}));
       // Exact serialized structural signature, not a hash or a proof of foreign semantic identity.
       const signature=JSON.stringify([m.d,s,h,h===0?(p===null?null:key(p)):actions.map(a=>[a.id,a.children.map(c=>[c.id,c.node.version])])]);
       if(this.#index.has(signature)){
         work.reused++;
         const n=this.#get(this.#index.get(signature));live.set(local,n);return n;
       }
-      let total=1n,hist=single(p),valid=p===null?0n:1n;
+      invariant(this.#versions.length+pending.length<WORK,"archive limit");
+      let total=1n,valid=p===null?0n:1n,min=p,max=p;
       if(h>0){
-        total=0n;hist=new Map();valid=0n;
+        total=0n;valid=0n;min=null;max=null;
         for(const a of actions){
-          const children=a.children, suffix=new Array(children.length+1);
-          const radices=new Array(children.length+1).fill(1n);
-          suffix[children.length]=single(Array(m.d).fill(0n));
+          const children=a.children,radices=new Array(children.length+1).fill(1n);
+          let av=1n,lo=Array(m.d).fill(0n),hi=Array(m.d).fill(0n);
           for(let i=children.length-1;i>=0;i--){
             const child=children[i].node;
-            radices[i]=child.total*radices[i+1];
-            suffix[i]=multiply(child.hist,suffix[i+1],radices[i+1],work);
+            radices[i]=times(child.total,radices[i+1]);
+            av=times(av,child.valid);
+            if(child.valid!==0n){lo=join(lo,child.min);hi=join(hi,child.max);}
           }
-          a.suffix=suffix;a.radices=radices;a.offset=total;a.total=radices[0];
-          for(const v of suffix[0].values()){
-            put(hist,v.p,v.count,total+v.first);valid+=v.count;
+          a.radices=radices;a.offset=total;a.total=radices[0];
+          if(av!==0n){
+            min=min===null?lo:meet(min,lo);max=max===null?hi:join(max,hi);
           }
-          total+=a.total;
+          valid=checked(valid+av);total=checked(total+a.total);
         }
       }
-      const frontier=[];
-      for(const v of hist.values()){
-        let dominated=false;
-        for(const u of hist.values()){
-          if(u===v)continue;
-          work.comparisons++;
-          if(le(u.p,v.p)){dominated=true;break;}
-        }
-        if(!dominated)frontier.push(v);
-      }
-      frontier.sort((a,b)=>a.first<b.first?-1:a.first>b.first?1:0);
-      const n={version:this.#versions.length,state:s,h,d:m.d,actions,total,valid,hist,frontier,p:h===0?p:null};
-      this.#versions.push(n);this.#index.set(signature,n.version);live.set(local,n);work.built++;
+      const n={version:this.#versions.length+pending.length,state:s,h,d:m.d,actions,total,valid,min,max,hist:null,frontier:null,p:h===0?p:null};
+      pending.push([signature,n]);live.set(local,n);work.built++;
       return n;
     };
-    const root=build(state,horizon);
-    return {...this.summary(root.version),work,archive:this.#versions.length};
+    const root=build(state,horizon),result=this.#summary(root,mode,work);
+    for(const [signature,n] of pending){this.#versions.push(n);this.#index.set(signature,n.version);}
+    return {...result,work,archive:this.#versions.length};
   }
-  summary(version) {
-    const n=this.#get(version);
+  #hist(n,work) {
+    if(n.hist!==null)return;
+    let hist=single(n.p);
+    if(n.h>0){
+      hist=new Map();
+      for(const a of n.actions){
+        const suffix=new Array(a.children.length+1);
+        suffix[a.children.length]=single(Array(n.d).fill(0n));
+        for(let i=a.children.length-1;i>=0;i--){
+          const child=a.children[i].node;
+          this.#hist(child,work);
+          suffix[i]=multiply(child.hist,suffix[i+1],a.radices[i+1],work);
+        }
+        a.suffix=suffix;
+        for(const v of suffix[0].values())put(hist,v.p,v.count,a.offset+v.first);
+      }
+    }
+    const frontier=[];
+    for(const v of hist.values()){
+      let dominated=false;
+      for(const u of hist.values()){
+        if(u===v)continue;
+        spend(work,"comparisons");
+        if(le(u.p,v.p)){dominated=true;break;}
+      }
+      if(!dominated)frontier.push(v);
+    }
+    frontier.sort((a,b)=>a.first<b.first?-1:a.first>b.first?1:0);
+    invariant([...hist.values()].reduce((s,v)=>s+v.count,0n)===n.valid,"histogram mass");
+    n.hist=hist;n.frontier=frontier;
+  }
+  #summary(n,mode,work) {
+    const base={version:n.version,state:n.state,horizon:n.h,policies:String(n.total),feasible:String(n.valid),
+      min:n.min?.map(String)??null,max:n.max?.map(String)??null};
+    if(mode==="count")return base;
+    invariant(mode==="histogram","unknown summary mode");
+    this.#hist(n,work);
     const row=v=>({profile:v.p.map(String),count:String(v.count),first:String(v.first)});
-    return {version,state:n.state,horizon:n.h,policies:String(n.total),feasible:String(n.valid),
-      frontier_identities:String(n.frontier.reduce((sum,v)=>sum+v.count,0n)),
+    return {...base,frontier_identities:String(n.frontier.reduce((sum,v)=>sum+v.count,0n)),
       profiles:[...n.hist.values()].sort((a,b)=>a.first<b.first?-1:a.first>b.first?1:0).map(row),
       frontier:n.frontier.map(row)};
+  }
+  summary(version,mode="histogram") {return this.#summary(this.#get(version),mode,zeroWork());}
+  #bound(n,b,cache,work) {
+    spend(work,"queries");
+    if(n.valid===0n||!le(n.min,b))return 0n;
+    if(le(n.max,b))return n.valid;
+    const k=n.version+":"+key(b);
+    if(cache.has(k))return cache.get(k);
+    let count=0n;
+    for(const a of n.actions){
+      let av=1n;
+      for(const c of a.children){av*=this.#bound(c.node,b,cache,work);if(av===0n)break;}
+      count+=av;
+    }
+    cache.set(k,count);return count;
+  }
+  #vector(n,b) {
+    invariant(Array.isArray(b)&&b.length===n.d,"bound width");return b.map(nat);
+  }
+  countUnder(version,bound) {
+    const n=this.#get(version),b=this.#vector(n,bound),work={};
+    return {count:String(this.#bound(n,b,new Map(),work)),work};
+  }
+  #boundedRank(n,b,r,cache,work) {
+    spend(work,"selection");
+    const count=this.#bound(n,b,cache,work);
+    invariant(r>=0n&&r<count,"bounded ordinal out of range");
+    if(count===n.total)return r;
+    for(const a of n.actions){
+      const counts=a.children.map(c=>this.#bound(c.node,b,cache,work));
+      const suffix=new Array(counts.length+1).fill(1n);
+      for(let i=counts.length-1;i>=0;i--)suffix[i]=counts[i]*suffix[i+1];
+      if(r>=suffix[0]){r-=suffix[0];continue;}
+      let rank=a.offset;
+      for(let i=0;i<counts.length;i++){
+        const digit=r/suffix[i+1];r%=suffix[i+1];
+        rank+=this.#boundedRank(a.children[i].node,b,digit,cache,work)*a.radices[i+1];
+      }
+      return rank;
+    }
+    throw Error("bounded selection invariant");
+  }
+  selectUnder(version,bound,ordinal) {
+    const n=this.#get(version),b=this.#vector(n,bound),work={};
+    const rank=this.#boundedRank(n,b,nat(ordinal),new Map(),work);
+    return this.inspect(version,String(rank));
+  }
+  #nondominated(n,p,cache,work) {
+    if(p===null)return false;
+    for(let i=0;i<n.d;i++)if(p[i]>0n){
+      const b=p.slice();b[i]--;
+      if(this.#bound(n,b,cache,work)>0n)return false;
+    }
+    return true;
+  }
+  // The remaining union of origin-anchored upper boxes is exactly the
+  // feasible space not weakly dominated by any already returned point.
+  frontierPoints(version,limit=100) {
+    invariant(Number.isSafeInteger(limit)&&limit>=1&&limit<=10000,"invalid frontier limit");
+    const n=this.#get(version),cache=new Map(),work={},points=[];
+    let boxes=n.valid===0n?[]:[n.max.slice()];
+    while(boxes.length&&points.length<limit){
+      const p=boxes[0].slice();
+      for(let i=0;i<n.d;i++){
+        let lo=0n,hi=p[i];
+        while(lo<hi){
+          spend(work,"bisections");
+          const mid=(lo+hi)/2n;p[i]=mid;
+          if(this.#bound(n,p,cache,work)>0n)hi=mid;else lo=mid+1n;
+        }
+        p[i]=lo;
+      }
+      const count=this.#bound(n,p,cache,work);
+      invariant(count>0n&&this.#nondominated(n,p,cache,work),"frontier point invariant");
+      points.push({profile:p.map(String),count:String(count),first:String(this.#boundedRank(n,p,0n,cache,work))});
+      const next=new Map();
+      for(const b of boxes)for(let i=0;i<n.d;i++)if(p[i]>0n){
+        spend(work,"boxes");
+        const c=b.slice();if(c[i]>=p[i])c[i]=p[i]-1n;
+        if(this.#bound(n,c,cache,work)>0n)next.set(key(c),c);
+      }
+      boxes=[];
+      for(const b of next.values()){
+        let covered=false;
+        for(const c of next.values()){spend(work,"boxComparisons");if(b!==c&&le(b,c)){covered=true;break;}}
+        if(!covered)boxes.push(b);
+      }
+    }
+    return {points,complete:boxes.length===0,remaining_boxes:boxes.length,work};
   }
   #split(n,rank) {
     invariant(rank>=0n&&rank<n.total,"policy rank out of range");
@@ -155,29 +290,32 @@ class Atlas {
       return {id:c.id,node:c.node,rank:digit};
     })};
   }
-  #profile(n,rank) {
+  #profile(n,rank,cache=new Map(),work={}) {
+    spend(work,"inspection");
     invariant(rank>=0n&&rank<n.total,"policy rank out of range");
     if(n.valid===0n)return null;
-    if(n.hist.size===1&&n.valid===n.total)return n.hist.values().next().value.p;
+    if(n.valid===n.total&&key(n.min)===key(n.max))return n.min;
+    const k=n.version+":"+rank;if(cache.has(k))return cache.get(k);
     if(n.h===0)return n.p;
     let p=Array(n.d).fill(0n);
     for(const c of this.#split(n,rank).children){
-      const v=this.#profile(c.node,c.rank);
+      const v=this.#profile(c.node,c.rank,cache,work);
       if(v===null)return null;
       p=join(p,v);
     }
-    return p;
+    cache.set(k,p);return p;
   }
   inspect(version,id) {
     const n=this.#get(version),rank=nat(id), step=this.#split(n,rank),p=this.#profile(n,rank);
     return {version,id:String(rank),state:n.state,horizon:n.h,profile:p===null?null:p.map(String),
-      frontier:p!==null&&n.frontier.some(v=>key(v.p)===key(p)),
+      frontier:this.#nondominated(n,p,new Map(),{}),
       action:step===null?null:step.a.id,
       after:step===null?[]:step.children.map(c=>({outcome:c.id,version:c.node.version,id:String(c.rank)}))};
   }
   // Weighted order statistic over the original ordered policy space.
   // Every feasible policy occurs weight(profile) times, contiguously.
-  #weighted(n,weights,ordinal){
+  #weighted(n,weights,ordinal,work){
+    spend(work,"selection");
     invariant(ordinal>=0n&&ordinal<mass(n.hist,weights),"weighted ordinal out of range");
     // When every identity has equal positive multiplicity, mixed-radix rank is direct.
     if(n.valid===n.total&&n.hist.size===1){
@@ -197,10 +335,10 @@ class Atlas {
       const child=action.children[i].node, suffix=action.suffix[i+1], childWeights=new Map();
       for(const [k,v] of child.hist){
         let w=0n;
-        for(const z of suffix.values()) w+=z.count*(weights.get(key(join(join(prefix,v.p),z.p)))??0n);
+        for(const z of suffix.values()){spend(work,"weightedProducts");w+=z.count*(weights.get(key(join(join(prefix,v.p),z.p)))??0n);}
         if(w>0n)childWeights.set(k,w);
       }
-      const chosen=this.#weighted(child,childWeights,ordinal);
+      const chosen=this.#weighted(child,childWeights,ordinal,work);
       rank+=chosen.rank*action.radices[i+1];
       prefix=join(prefix,chosen.p);ordinal=chosen.rest;
     }
@@ -209,9 +347,10 @@ class Atlas {
   select(version,profile,ordinal){
     const n=this.#get(version);
     invariant(Array.isArray(profile)&&profile.length===n.d,"profile width");
+    const work={};this.#hist(n,work);
     const p=profile.map(nat),k=key(p),v=n.hist.get(k),r=nat(ordinal);
     invariant(v&&r<v.count,"profile ordinal out of range");
-    const chosen=this.#weighted(n,new Map([[k,1n]]),r);
+    const chosen=this.#weighted(n,new Map([[k,1n]]),r,work);
     invariant(chosen.rest===0n&&key(chosen.p)===k,"weighted selection invariant");
     return this.inspect(version,String(chosen.rank));
   }
@@ -223,6 +362,7 @@ class Atlas {
     if(n.valid===0n)return null;
     let best=null;
     if(kind==="envelope"){
+      this.#hist(n,zeroWork());
       const dot=p=>p.reduce((s,x,i)=>s+x*w[i],0n);
       for(const v of n.frontier){
         const score=dot(v.p);
@@ -261,7 +401,7 @@ class Atlas {
 
 function selftest(){
   let seed=0x7350a119;
-  const random=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed%n;};
+  const random=n=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return (seed>>>8)%n;};
   let cases=0,identities=0,selections=0,edits=0;
   // Independent explicit policy enumerator retains complete terminal vectors.
   // It does not use histogram multiplication or the weighted selector.
@@ -281,7 +421,8 @@ function selftest(){
   };
   const summarize=(row,d)=>row.leaves.includes(null)?null:Array.from({length:d},(_,i)=>Math.max(...row.leaves.map(p=>p[i])));
   const verify=(atlas,m,s,h)=>{
-    const result=atlas.prepare(m,s,h),rows=oracle(m,s,h),profiles=rows.map(r=>summarize(r,m.dimensions));
+    const countOnly=atlas.prepare(m,s,h,"count"),result=atlas.prepare(m,s,h),rows=oracle(m,s,h),profiles=rows.map(r=>summarize(r,m.dimensions));
+    invariant(countOnly.version===result.version&&countOnly.policies===result.policies,"count preparation");
     const buckets=new Map();
     profiles.forEach((p,i)=>{if(p!==null){const k=p.join(",");if(!buckets.has(k))buckets.set(k,[]);buckets.get(k).push(i);}});
     const nondominated=p=>p!==null&&!profiles.some(q=>q!==null&&q.every((x,i)=>x<=p[i])&&q.some((x,i)=>x<p[i]));
@@ -289,6 +430,13 @@ function selftest(){
     invariant(result.feasible===String(profiles.filter(p=>p!==null).length),"oracle feasible");
     invariant(result.frontier_identities===String(profiles.filter(nondominated).length),"oracle frontier count");
     invariant(result.profiles.length===buckets.size,"oracle distinct profiles");
+    const points=atlas.frontierPoints(result.version,1000);
+    invariant(points.complete&&JSON.stringify(points.points.map(p=>p.profile.join(",")).sort())===JSON.stringify(result.frontier.map(p=>p.profile.join(",")).sort()),"oracle threshold frontier");
+    for(const b of result.profiles){
+      const bound=b.profile.map(Number),eligible=profiles.flatMap((p,i)=>p!==null&&p.every((x,j)=>x<=bound[j])?[i]:[]);
+      invariant(atlas.countUnder(result.version,b.profile).count===String(eligible.length),"oracle threshold count");
+      for(let j=0;j<eligible.length;j++)invariant(atlas.selectUnder(result.version,b.profile,j).id===String(eligible[j]),"oracle bounded ordinal");
+    }
     for(const b of result.profiles){
       const ranks=buckets.get(b.profile.join(","));
       invariant(ranks&&b.count===String(ranks.length)&&b.first===String(ranks[0]),"oracle bucket count/first");
@@ -353,14 +501,25 @@ function selftest(){
   ]};
   const masked=verify(a,mask,0,2);
   invariant(masked.frontier_identities==="2"&&masked.frontier.length===1&&masked.frontier[0].profile[0]==="3","masked dominated child identity");
+  // 32 independent binary decisions induce 2^32 distinct profiles but a
+  // single nondominated profile. The threshold path never builds a histogram.
+  const d=32,zero=Array(d).fill(0),leaf=i=>({terminal:i<0?zero:zero.map((_,j)=>i===j?1:0),actions:[{id:0,outcomes:[{id:0,next:0}]}]});
+  const wide={dimensions:d,states:[{terminal:zero,actions:[{id:0,outcomes:Array.from({length:d},(_,i)=>({id:i,next:i+1}))}]},
+    ...Array.from({length:d},(_,i)=>({terminal:zero,actions:[{id:0,outcomes:[{id:0,next:d+1}]},{id:1,outcomes:[{id:0,next:d+2+i}]}]})),
+    leaf(-1),...Array.from({length:d},(_,i)=>leaf(i))]};
+  const lazy=new Atlas(),w=lazy.prepare(wide,0,2,"count"),frontier=lazy.frontierPoints(w.version);
+  invariant(w.policies==="4294967296"&&w.work.products===0&&frontier.complete&&frontier.points.length===1&&frontier.points[0].count==="1","wide frontier without histogram");
+  invariant(lazy.selectUnder(w.version,zero,0).id==="0","wide bounded identity");
   let rejected=0;
   for(const f of [()=>big.inspect(b.version,b.policies),()=>big.select(b.version,[0,0],b.policies),
     ()=>big.inspect(-1,0),()=>big.prepare({...binary,states:[{...binary.states[0],actions:[binary.states[0].actions[0],binary.states[0].actions[0]]}]},0,1),
-    ()=>big.prepare({...binary,states:[{...binary.states[0],terminal:[9007199254740992,0]}]},0,1)]){
+    ()=>big.prepare({...binary,states:[{...binary.states[0],terminal:[9007199254740992,0]}]},0,1),
+    ()=>big.prepare(binary,0,20,"count"),()=>big.selectUnder(b.version,[0,0],b.policies)]){
     try{f();}catch(e){rejected++;}
   }
-  invariant(rejected===5,"negative controls");
-  return {cases,identities,selections,edits,rejected,binary_horizon:16,binary_count_bits:65536,binary_versions:b.work.built,binary_profile_products:b.work.products,binary_comparisons:b.work.comparisons};
+  invariant(rejected===7,"negative controls");
+  invariant(big.prepare(binary,0,16,"count").archive===17,"failed prepare committed no versions");
+  return {cases,identities,selections,edits,rejected,binary_horizon:16,binary_count_bits:65536,binary_versions:b.work.built,binary_profile_products:b.work.products,binary_comparisons:b.work.comparisons,wide_policies:w.policies,wide_versions:w.work.built,wide_frontier:frontier.points.length,wide_query_work:frontier.work};
 }
 
 module.exports = {Atlas,selftest};

@@ -98,8 +98,60 @@ bit complexity (the count itself may need exponentially many bits in horizon).
 General histogram products can still grow combinatorially in distinct profiles.
 Pair comparisons are over profile buckets, not policy identities; no claim
 of worst-case polynomial complexity or physical end-to-end speedup is made.
-The horizon bound is not a resource budget, and arbitrary inputs can exhaust
-memory. There is no durable archive, authenticated proof receipt, native
+Deterministic work and integer-width guards refuse oversized operations; they are not physical memory or time guarantees. Arbitrary input size and retained archives still require operational controls. There is no durable archive, authenticated proof receipt, native
 adapter, stochastic/infinite horizon, or complete automated program extraction.
 The next admission boundary is a kernel-checked histogram and weighted rank
 theorem against AdaptiveFrontier plus a native adapter and full frozen gate.
+
+## Demand-driven threshold projection
+
+Prepare with `"mode":"count"` builds the same ordered version graph without
+constructing any histogram. Each node retains total/feasible count and the
+coordinatewise minimum and maximum feasible profiles. A histogram is computed
+only when requested by summary, exact profile selection, or envelope weighting.
+All version references remain the same across the modes.
+
+For upper bound b define C(s,h,b) as the number of original policy identities
+whose every terminal leaf is feasible and coordinatewise <= b. For a leaf
+it is 0 or 1. For an internal node the exact recurrence is
+
+    C(s,h,b) = sum_a product_o C(next(s,a,o),h-1,b).
+
+A child bound is the same b because profiles combine by componentwise maximum.
+There is no need to enumerate profiles at all. Memoize exact (version,b)
+queries and shortcut by the coordinate extrema. This is an exact threshold
+count, not a heuristic. `count_under` queries it; `select_under` takes
+a bound and an ordinal in the filtered ordered space and recovers the original
+global rank by the same ordered action intervals and mixed radices, but uses
+C for filtered radices. Infeasible branches retain their original rank gaps.
+
+`frontier_points` computes a deterministic prefix of the distinct exact
+frontier, with profile multiplicity and first rank, without materializing
+dominated profiles. Begin with the upper box of coordinate maxima. Find a
+feasible lexicographically minimal point by successively bisecting each
+coordinate with the threshold oracle. Any strict dominator would be in the
+same box and lexicographically smaller, which is impossible. Remove the
+point's weakly dominated orthant from **all** remaining boxes by replacing
+each box b with the union of boxes whose i-th bound is min(b_i,p_i-1),
+for every positive p_i. Remove empty and subsumed boxes. This is exact set
+subtraction; overlapping boxes do not duplicate an emitted point because its
+whole dominated orthant is removed globally. Each emitted nondominated point
+has C(p) identities, since a strictly smaller feasible profile would dominate
+it. Empty boxes establish completion; a limit returns an explicit incomplete
+prefix, never a falsely complete frontier. Repeated calls currently restart
+box enumeration. No persistent cursor is claimed.
+
+There are guards for input dimensions/menu sizes, exact integer width
+(262144 bits), reachable work, histogram products and comparisons,
+bounded search and selection. Failed preparation does not publish partially
+constructed graph versions; derived caches on old nodes may be populated.
+This does not enforce a physical memory/time cap. A count of 2^65535 still
+fits, while the horizon-20 binary count is refused before multiplication.
+
+The additional 32-dimensional adversary has 2^32 distinct profiles, of which
+one is nondominated. The count-only preparation and exact frontier query
+construct no profile histogram. This distinguishes threshold projection from
+merely grouping equal profiles. Worst-case output and threshold/box complexity
+remain large. This is still an experimental JavaScript implementation; the
+new arguments require kernel proofs and a faithful native adapter before
+admission.
