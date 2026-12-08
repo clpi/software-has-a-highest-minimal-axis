@@ -311,3 +311,68 @@ existing program and funded-systems recipes. There is no claim of automatic
 program extraction, stochastic or infinite-horizon optimality, durable or
 authenticated Node versions, verified machine-code compilation, physical
 observation fidelity, or a universal polynomial-time bound.
+
+## Demand-driven Pareto pages
+
+`frontier` accepts a client version, optional terminal predicate, and page
+limit (1..1000). `frontier_next` accepts the returned cursor and an optional
+limit. Each page returns nondominated coordinate profiles, exact identity
+multiplicities, first and last original ranks, and the terminal qualification
+predicate for that entire profile family. A non-null cursor identifies an
+immutable, process-local remaining search; old cursors may be replayed even
+after another source revision. An empty remaining box set is the completeness
+criterion. Cursors are not persistent or authenticated.
+
+The algorithm first collects the finite sorted domains of reachable terminal
+coordinates. Each feasible policy profile is a coordinatewise maximum of
+terminal vectors, hence lies in those domains. The upper box of domain
+maxima covers every feasible profile. Each query for a box is the existing
+universal terminal predicate conjoined with coordinate caps. An upper box
+has a policy precisely when that exact family count is nonzero.
+
+In any nonempty upper box, successive coordinate bisection finds its
+lexicographically minimal feasible profile p. Every strict dominator of p
+would also be in that box and lexicographically smaller. Thus p is globally
+nondominated among policies satisfying the base predicate. The exact family
+count at p equals its multiplicity, since no smaller feasible profile exists.
+The existing family rank selector recovers all original identities, even
+where local child dominance is masked by another outcome. The predicate
+can be sent directly to native qualify/accept for source-bound admission.
+
+Remove the upward orthant of p from every remaining box. For each coordinate
+whose index in p is positive, intersect the box with the preceding coordinate
+domain bound; the union is precisely the box minus the orthant. Empty boxes
+are discarded by exact qualification and subsumed boxes are removed. This
+maintains the invariant that the remaining union covers exactly the feasible
+profiles not weakly dominated by a previously emitted point. Consequently a
+completed page sequence is exhaustive and emits no duplicates. An incomplete
+page never asserts completeness. This argument is not a new Lean proof of the
+box algorithm; native family counts and rank checks retain their existing
+proved semantics.
+
+The client uses the same shared DAG and predicate counts as scalar reasoning;
+it does not construct a histogram or explicit policy trees. Bisection is over
+distinct reachable coordinate values, not integer bit ranges. The new
+`symbolic_frontier_check.cjs` compares every emitted point, multiplicity,
+rank and paginated coverage with an independent explicit-tree oracle, and
+includes a 32-axis example with 2^32 distinct profiles but one Pareto profile.
+This is not a polynomial bound: a frontier itself may be exponentially large,
+and the number of overlapping residual boxes and exact count queries may grow.
+Cursor and query work budgets are explicit; no physical memory/time guarantee
+or native proof of page completeness is claimed.
+
+### Independent source-bound frontier verification
+
+`symbolic_frontier_verify.py` accepts a proposed sequence of points and a
+completion claim, and only needs the existing exact native family count and
+selection operations as its authority. It starts from an **unbounded** box,
+not the client's claimed coordinate domain. For every point it checks exact
+multiplicity, both original-rank endpoints, the canonical predicate, and
+absence of a strictly dominating profile (one strict coordinate cap per
+positive coordinate). It independently subtracts the emitted orthants and
+checks whether any feasible box remains. It refuses duplicates, omissions,
+false counts/ranks/predicates and false completion. Work exhaustion is a
+refusal, not evidence. This is an executable verifier over the Lean-owned
+family oracle; the Python orchestration itself is not kernel verified.
+The native gate campaign covers both actual source adapters, goal failure,
+masked child ties, and a 32-axis source program.

@@ -201,6 +201,7 @@ def main() -> int:
             emit("GATE ATTACK CONTROL: PASS (unused metaprogram-generated logical axiom rejected)")
             commands = [
                 ["node", str(ROOT / "solver/symbolic_policy.cjs")],
+                ["node", str(ROOT / "solver/symbolic_frontier_check.cjs")],
                 [sys.executable, str(ROOT / "solver/transport_check.py")],
                 [sys.executable, str(ROOT / "solver/certificate_runner_check.py")],
                 [sys.executable, str(ROOT / "solver/check.py")],
@@ -244,7 +245,7 @@ def main() -> int:
                              "qualification_check.py", "reasoning_certificate_check.py",
                              "streaming_check.py", "circuit_check.py", "systems_check.py",
                              "adaptive_check.py", "program_check.py", "policy_repair_check.py",
-                             "systems_repair_check.py", "symbolic_native_check.py"):
+                             "systems_repair_check.py", "symbolic_native_check.py", "symbolic_frontier_native_check.py"):
                 command = [sys.executable, str(ROOT / "solver" / filename)]
                 with subprocess.Popen(command, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE,
                                       stderr=subprocess.STDOUT, bufsize=1) as process:
