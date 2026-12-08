@@ -360,3 +360,19 @@ This is not a polynomial bound: a frontier itself may be exponentially large,
 and the number of overlapping residual boxes and exact count queries may grow.
 Cursor and query work budgets are explicit; no physical memory/time guarantee
 or native proof of page completeness is claimed.
+
+### Independent source-bound frontier verification
+
+`symbolic_frontier_verify.py` accepts a proposed sequence of points and a
+completion claim, and only needs the existing exact native family count and
+selection operations as its authority. It starts from an **unbounded** box,
+not the client's claimed coordinate domain. For every point it checks exact
+multiplicity, both original-rank endpoints, the canonical predicate, and
+absence of a strictly dominating profile (one strict coordinate cap per
+positive coordinate). It independently subtracts the emitted orthants and
+checks whether any feasible box remains. It refuses duplicates, omissions,
+false counts/ranks/predicates and false completion. Work exhaustion is a
+refusal, not evidence. This is an executable verifier over the Lean-owned
+family oracle; the Python orchestration itself is not kernel verified.
+The native gate campaign covers both actual source adapters, goal failure,
+masked child ties, and a 32-axis source program.

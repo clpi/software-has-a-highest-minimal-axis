@@ -245,7 +245,7 @@ def main() -> int:
                              "qualification_check.py", "reasoning_certificate_check.py",
                              "streaming_check.py", "circuit_check.py", "systems_check.py",
                              "adaptive_check.py", "program_check.py", "policy_repair_check.py",
-                             "systems_repair_check.py", "symbolic_native_check.py"):
+                             "systems_repair_check.py", "symbolic_native_check.py", "symbolic_frontier_native_check.py"):
                 command = [sys.executable, str(ROOT / "solver" / filename)]
                 with subprocess.Popen(command, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE,
                                       stderr=subprocess.STDOUT, bufsize=1) as process:
