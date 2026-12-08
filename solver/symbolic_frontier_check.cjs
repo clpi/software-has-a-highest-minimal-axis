@@ -44,6 +44,35 @@ function test(){
  const d=32,z=Array(d).fill(0),m={dimensions:d,states:[{terminal:z,actions:[{id:0,outcomes:Array.from({length:d},(_,i)=>({id:i,next:i+1}))}]},...Array.from({length:d},(_,i)=>({terminal:z,actions:[{id:0,outcomes:[{id:0,next:d+1}]},{id:1,outcomes:[{id:0,next:d+2+i}]}]})),{terminal:z,actions:[{id:0,outcomes:[{id:0,next:0}]}]},...Array.from({length:d},(_,i)=>({terminal:z.map((_,j)=>i===j?1:0),actions:[{id:0,outcomes:[{id:0,next:0}]}]}))]};
  const c=a.compile(m,0,2),q=a.frontier(c.version);
  assert(c.policies==="4294967296"&&q.complete&&q.points.length===1&&q.points[0].profile.every(x=>x==="0")&&q.points[0].count==="1","wide adversary");
- return {cases,identities,points,queries,pages,wide:{policies:c.policies,nodes:c.work.built,frontier:q.points.length,work:q.work}};
+ // Every independent choice trades off disjoint axes; all 32 profiles are
+ // incomparable. This adversary exercises overlapping residual boxes,
+ // pagination, old-cursor replay after a source revision, and all ties.
+ const k=5,dd=2*k,z2=Array(dd).fill(0);
+ const many={dimensions:dd,states:[{terminal:z2,actions:[{id:0,outcomes:Array.from({length:k},(_,i)=>({id:i,next:i+1}))}]},
+ ...Array.from({length:k},(_,i)=>({terminal:z2,actions:[0,1].map(id=>({id,outcomes:[{id:0,next:k+1+2*i+id}]}))})),
+ ...Array.from({length:dd},(_,i)=>({terminal:z2.map((_,j)=>i===j?1:0),actions:[{id:0,outcomes:[{id:0,next:0}]}]}))]};
+ const manyRoot=a.compile(many,0,2);
+ let page=a.frontier(manyRoot.version,undefined,7),got=new Set(),manyPages=0,oldCursor=page.cursor;
+ for(;;){
+   manyPages++;
+   for(const pt of page.points){
+     assert(!got.has(pt.first)&&pt.count==="1"&&pt.first===pt.last,"incomparable identity");
+     assert(pt.profile.filter(x=>x==="1").length===k,"incomparable profile");
+     got.add(pt.first);
+   }
+   if(page.complete)break;
+   page=a.frontierNext(page.cursor,7);
+ }
+ assert(got.size===2**k&&manyPages===5,"complete incomparable pagination");
+ const changed=JSON.parse(JSON.stringify(many));changed.states[k+1].terminal=z2;
+ const revised=a.compile(changed,0,2);
+ assert(revised.version!==manyRoot.version,"revision must change frontier source");
+ const replay=a.frontierNext(oldCursor,7);assert(replay.version===manyRoot.version&&replay.distinct_emitted==="14","retained cursor after revision");
+ const disjunction={op:"or",args:[{op:"caps",values:[0,null]},{op:"caps",values:[null,0]}]};
+ const correlated={dimensions:2,states:[{terminal:[0,0],actions:[{id:"cross",outcomes:[{id:0,next:1},{id:1,next:2}]},{id:"flat",outcomes:[{id:0,next:3}]}]},
+ ...[[0,10],[10,0],[6,6]].map(p=>({terminal:p,actions:[{id:0,outcomes:[{id:0,next:0}]}]}))]};
+ const cr=a.compile(correlated,0,1),cf=a.frontier(cr.version,disjunction);
+ assert(cf.complete&&cf.points.length===1&&cf.points[0].first==="0"&&cf.points[0].profile.join(",")==="10,10","predicate on leaves not envelope");
+ return {cases,identities,points,queries,pages,incomparable:{points:got.size,pages:manyPages},wide:{policies:c.policies,nodes:c.work.built,frontier:q.points.length,work:q.work}};
 }
 console.log(JSON.stringify(test()));

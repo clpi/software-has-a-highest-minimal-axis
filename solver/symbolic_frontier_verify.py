@@ -16,6 +16,23 @@ def natural(value):
     raise ValueError("expected canonical natural")
 
 
+def normalize_predicate(value, d, depth=0):
+    if depth > 64 or not isinstance(value, dict):
+        raise ValueError("invalid predicate")
+    op = value.get("op")
+    if op in ("true", "false") and set(value) == {"op"}:
+        return {"op": op}
+    if op == "caps" and set(value) == {"op", "values"} and isinstance(value["values"], list) and len(value["values"]) == d:
+        return {"op": op, "values": [None if v is None else str(natural(v)) for v in value["values"]]}
+    if op == "linear" and set(value) == {"op", "weights", "bound"} and isinstance(value["weights"], list) and len(value["weights"]) == d:
+        return {"op": op, "weights": [str(natural(v)) for v in value["weights"]], "bound": str(natural(value["bound"]))}
+    if op in ("and", "or") and set(value) == {"op", "args"} and isinstance(value["args"], list):
+        return {"op": op, "args": [normalize_predicate(v, d, depth+1) for v in value["args"]]}
+    if op == "not" and set(value) == {"op", "arg"}:
+        return {"op": op, "arg": normalize_predicate(value["arg"], d, depth+1)}
+    raise ValueError("invalid predicate")
+
+
 def verify_frontier(dimensions, base, points, complete, count, select, *, limit=100000):
     """count(predicate)->natural; select(predicate, ordinal)->original rank.
 
@@ -28,6 +45,7 @@ def verify_frontier(dimensions, base, points, complete, count, select, *, limit=
         raise ValueError("invalid frontier contract")
     if type(limit) is not int or limit < 1:
         raise ValueError("invalid verification limit")
+    base = normalize_predicate(base, dimensions)
     work = {"queries": 0, "selections": 0, "box_steps": 0}
     cache = {}
 
