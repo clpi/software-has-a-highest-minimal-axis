@@ -1,105 +1,313 @@
-# Symbolic policy projection (experimental)
+# Exact symbolic policy families
 
-This executable is a finite-horizon projection of the ordered enumeration in
-`AdaptiveFrontier.enumerate` and its profile in `AdaptiveFrontier.profile`.
-It is **not** a substitute for the Lean-owned admission rules, native
-`OnlineAdaptive` interpreter or its proof certificates. A future adapter must
-derive the ordered menus and terminal resources from that existing authority,
-including accumulated costs, original baseline, migration budget and goals.
-No migration, execution, external measurement, or release admission is performed here.
+The symbolic lane represents the ordered finite-horizon policy catalogue as a
+shared graph of alternatives and outcome products. It supports exact family
+counts, original policy identities, selection, inverse ranks, terminal
+constraints, every scalar-optimal identity, and retained continuation. The same
+source projection applies to guarded programs and funded adaptive systems.
 
-## Contract
+Native projection derives the graph from the existing source semantics. The
+Node client can inspect that graph and propose a rank. Native admission checks
+the proposal against its current source and qualification predicate before
+retaining or executing it.
 
-`node solver/symbolic_policy.cjs` executes the independent explicit-oracle
-campaign. `node solver/symbolic_cli.cjs` accepts JSON Lines. Prepare takes a
-finite, explicit state table, unique ordered action and outcome identities
-(strings or safe nonnegative integers), nonempty menus, a root state index
-and a horizon in 0..512. Terminal resources are nonnegative integers, supplied
-as safe JSON numbers or canonical decimal strings; null denotes an infeasible
-terminal goal. An infeasible tree retains its original catalogue ordinal but
-is excluded from feasible profiles. Edges do not add costs: the state must
-carry all accumulated resource facts, exactly as the cited AdaptiveFrontier
-terminal profile does. All result counts and ranks use decimal strings.
+## What changes
 
-Example:
-```json
-{"op":"prepare","model":{"dimensions":2,"states":[{"terminal":[0,0],"actions":[{"id":"a","outcomes":[{"id":0,"next":0},{"id":1,"next":0}]},{"id":"b","outcomes":[{"id":0,"next":0},{"id":1,"next":0}]}]}]},"state":0,"horizon":4}
+An explicit policy tree contains a continuation for every possible outcome at
+every step. Distinct trees can grow doubly exponentially in the horizon even
+when the reachable state/depth graph is small. The new interface stores that
+graph and exact counts. It materializes one selected action and its immediate
+continuation references when needed.
+
+Coordinate profile histograms are a separate, demand-driven query. The new
+`compile`, `compile_dag`, `structure`, `follow`, `qualify`, `select_qualified`,
+`rank_qualified`, and `optimal` client operations avoid histogram construction.
+The compatibility `prepare`, `summary`, `inspect`, profile `select`, and
+`optimize` interfaces request histograms, including `optimize` with scalar kind.
+
+| Value | Meaning |
+| --- | --- |
+| Original rank | Position in the complete ordered `AdaptiveFrontier.enumerate` catalogue, including infeasible policies |
+| Qualified ordinal | Position among policies accepted by the predicate, in original catalogue order |
+| Node version | Immutable, process-local structural reference used by the Node client |
+| Native generation and sequence | Binding to the current native source session and accepted transitions |
+
+Filtering never renumbers original ranks. Relaxing a predicate can admit an
+additional policy without changing its original identity. Action and outcome
+order is part of the catalogue definition.
+
+## Run
+
+The public native JSON Lines entry point is:
+
+```sh
+python3 solver/reasoning.py symbolic --lean /path/to/lean-4.19.0/bin/lean
 ```
-The root version is returned, along with exact profile counts, smallest
-enumeration ordinal per profile, and nondominated profile buckets.
-`inspect` takes version/id and returns one layer of the policy with exact
-continuation references. `select` takes version/profile/ordinal and selects
-the ordinal-th member of that profile bucket in original catalogue order.
-`summary` takes version. `optimize` takes version/weights and kind
-(envelope or scalar); envelope restricts to frontier identities and optionally
-honors a preferred globally ranked identity on a tied optimum. Scalar returns
-a minimax witness, not necessarily the earliest global identity among all
-minimax ties. Old versions remain queryable in the same process; prepare on
-an earlier model reuses exact signatures. Versions are process-scoped,
-not semantic identities, not persistent or remotely authenticated.
 
-## Derivation
+`reasoning.py` builds the fixed native executable before reading requests. The
+`symbolic` lane shares that executable with all existing reasoning lanes. The
+examples exercise actual source projection, selection, and observed continuation:
 
-For a subproblem (state,remaining), let T be the number of all ordered
-trees, H(p) the count of feasible trees with coordinatewise terminal maximum p,
-and R(p) the first original ordinal with that profile. At a leaf T=1;
-H is one at the terminal vector (or zero everywhere for an infeasible goal).
-At an action, trees are the ordered Cartesian product of the distinct outcome
-continuations. For successive factors X,Y, their product obeys
+```sh
+python3 solver/reasoning.py symbolic --lean /path/to/lean-4.19.0/bin/lean --build-only /tmp/hma-native
+python3 solver/reasoning.py symbolic --binary /tmp/hma-native/hma-reasoning < solver/examples/symbolic-program.jsonl
+python3 solver/reasoning.py symbolic --binary /tmp/hma-native/hma-reasoning < solver/examples/symbolic-systems.jsonl
+```
 
-    T(XY) = T(X) T(Y)
-    H_XY(p) = sum_{max(x,y)=p} H_X(x) H_Y(y)
-    R_XY(p) = min_{max(x,y)=p} (R_X(x) T(Y) + R_Y(y)).
+The standalone projection client is:
 
-Alternatives concatenate: sum their counts, sum the histograms, and shift
-their first ranks by the total counts of preceding actions. Induction on
-horizon and on outcome list length establishes these equations: the map
-(i,j) -> i*T(Y)+j is a bijection from the ordered product to its ordinal
-interval, and every pair has exactly one componentwise maximum. Filtering
-root profiles by strict coordinate dominance is equivalent to filtering
-all feasible identities, since dominance depends only on profile, and
-equal profiles never strictly dominate. Do NOT prune dominated child
-profiles before convolution: a worse child can become tied at a parent.
+```sh
+node solver/symbolic_cli.cjs
+```
 
-For order statistics, give each policy with profile p an integer multiplicity
-w(p). Choose the first action whose weighted interval contains the ordinal.
-Given the already chosen prefix profile x, a candidate child profile y has
-weight sum_z H_suffix(z)*w(max(x,y,z)). Recursing on the child selects its
-global ordinal and a residual ordinal within its weight. Pass that residual
-to the suffix. Induction on factors and horizon proves this traverses the
-same ordered multiset as explicit enumeration. Set w=1 at a requested
-profile and 0 elsewhere for exact bucket selection. If all identities have
-one profile and are feasible, direct division gives rank and residual
-without expanding a tree.
+It accepts an explicit finite state model or a native exported DAG. For example,
+this stationary binary model has two actions, each with two outcomes returning
+to the same state:
 
-Signatures contain state index, remaining horizon, dimensions and either
-the terminal vector/goal or the entire ordered action/outcome structure
-with exact archived child version references. No hash is treated as identity.
-Children are resolved from the current input before parent lookup.
-Induction on horizon establishes same signature implies same ordered
-policy structure and histogram; old version references are immutable within
-the process. This is a mathematical argument, **not a Lean theorem**.
+```json
+{"op":"compile","model":{"dimensions":2,"states":[{"terminal":[0,0],"actions":[{"id":"a","outcomes":[{"id":0,"next":0},{"id":1,"next":0}]},{"id":"b","outcomes":[{"id":0,"next":0},{"id":1,"next":0}]}]}]},"state":0,"horizon":4}
+```
 
-Scalar minimax uses the weighted terminal vectors and a separate dynamic
-program over these same child references: max over outcome minima, then min
-over actions. It is deliberately not derived from coordinate envelopes,
-which destroy correlations. Neither algorithm certifies model faithfulness.
+The reply supplies the root `version`, total `policies`, goal-feasible count,
+and structural work counters. Subsequent requests use that returned version:
 
-## Evidence and limits
+```json
+{"op":"qualify","version":4,"predicate":{"op":"caps","values":[0,null]}}
+{"op":"select_qualified","version":4,"predicate":{"op":"true"},"ordinal":"7"}
+{"op":"rank_qualified","version":4,"predicate":{"op":"true"},"id":"7"}
+{"op":"optimal","version":4,"weights":[1,1],"ordinal":"0"}
+```
 
-The embedded campaign compares all identities, all profile bucket ordinals,
-root frontiers, recursive selected continuations and both objectives against
-an independently enumerated oracle; it edits and restores input models.
-There are explicit correlation and masked-dominance controls. The stationary
-binary example at horizon 16 represents 2^65535 policies and their exact
-equal-profile frontier using 17 versions. It checks selected ordinals
-including the final identity without enumerating trees. Counts have real
-bit complexity (the count itself may need exponentially many bits in horizon).
-General histogram products can still grow combinatorially in distinct profiles.
-Pair comparisons are over profile buckets, not policy identities; no claim
-of worst-case polynomial complexity or physical end-to-end speedup is made.
-The horizon bound is not a resource budget, and arbitrary inputs can exhaust
-memory. There is no durable archive, authenticated proof receipt, native
-adapter, stochastic/infinite horizon, or complete automated program extraction.
-The next admission boundary is a kernel-checked histogram and weighted rank
-theorem against AdaptiveFrontier plus a native adapter and full frozen gate.
+In a fresh process this example's root is version 4. In general, use the returned
+value. Counts, ranks, ordinals, scalar scores, and resource values are returned
+as canonical decimal strings. Inputs accept safe nonnegative JSON integers or
+canonical decimal strings; values above JavaScript's exact integer range must
+be strings.
+
+`compile_dag` accepts the `projection` returned by native `project`. The client
+validates topological child references and one-step horizon decreases.
+`structure` and `follow` remain structural queries. `follow` returns one policy
+layer without calculating its coordinate profile.
+
+### Terminal predicates
+
+A predicate is evaluated independently on each terminal resource vector. A
+policy qualifies exactly when every terminal outcome satisfies the predicate
+and the source's existing goal.
+
+| Predicate | Meaning at one terminal vector |
+| --- | --- |
+| `{"op":"true"}` | No additional restriction |
+| `{"op":"false"}` | Reject the terminal |
+| `{"op":"caps","values":[limit,null,...]}` | Coordinate upper bounds; `null` leaves a coordinate unrestricted |
+| `{"op":"linear","weights":[...],"bound":limit}` | Nonnegative weighted sum is at most the bound |
+| `{"op":"and","args":[...]}` | All argument predicates hold |
+| `{"op":"or","args":[...]}` | At least one argument predicate holds |
+| `{"op":"not","arg":...}` | Negate the additional terminal predicate |
+
+An empty `and` is true; an empty `or` is false. Weights and bounds are exact
+nonnegative integers. Width must match the model dimensions. Negation cannot
+turn a failed source goal into a qualified terminal.
+
+The placement of universal quantification matters. Terminal `or` permits
+different outcomes to satisfy different alternatives. It expresses
+`every leaf satisfies A or B`; it does not require either `every leaf satisfies
+A` or `every leaf satisfies B`. The executable campaign distinguishes these
+cases.
+
+`qualify` is count-only by default. Optional `"bounds":true` also asks for the
+first and last original ranks. `select_qualified` takes a qualified ordinal and
+returns its original rank plus one continuation layer. `rank_qualified` takes
+an original rank and returns its qualified ordinal, or `qualified:false` and a
+null ordinal when the original policy fails the predicate.
+
+### All scalar optima
+
+`optimal` minimizes the maximum weighted terminal cost over feasible policies.
+The weighted sum is computed at each actual terminal before taking the maximum,
+so mutually exclusive expensive resources remain correlated correctly.
+
+The optimizer proposes a minimax bound. Qualification then uses that single
+root bound at every terminal. It retains every globally optimal original
+identity, including continuations that are worse than their local optimum but
+still within the root bound. The Node client's reply includes the optimal
+score, exact number of optimal identities, earliest original identity, chosen
+qualified ordinal, and selected one-layer policy.
+
+In the Node client, optional `ordinal` selects any member of the optimal family. Optional
+`preferred` requests an original rank and is honored if it is globally optimal;
+otherwise the earliest optimum is selected. These options are mutually
+exclusive. The reply is null when no policy satisfies both the source goal and
+the additional predicate.
+
+Native `optimal` requires `predicate`, `weights`, and `ordinal`. It returns the
+selected original identity without a separate earliest-identity field, has no
+`preferred` option, and refuses an empty qualified family.
+
+The native lane independently validates the proposed bound using exact family
+counts: at least one policy must qualify at the bound, and, unless the bound is
+zero, none may qualify at the bound minus one. For natural-valued objectives,
+these facts establish global minimality. The checker reuses the same
+source-bound counting algebra instead of trusting the optimizer's proposal.
+
+## Native source and continuation boundary
+
+Native `project` takes `source:"program"` or `source:"systems"`, a source
+`recipe`, and a reachable-node `limit`. Recipe entries use the existing source
+decoder and transition authority, with a preflight that permits source updates
+and refuses legacy policy-materializing operations before replay:
+
+| Source | Permitted recipe operations |
+| --- | --- |
+| Program | `start`, `incremental`, `revise`, `replan` |
+| Systems | `start`, `adapt`, `catalogue`, `advance`, `migrate`, `parameters` |
+
+Historical program recipes containing legacy `prepare`, `tick`, or `continue`
+are not imported by this lane. Native symbolic continuations execute through
+the new retained cursor. Systems `advance` and `migrate` recipe entries still
+reconstruct their actual source state and remaining budget.
+
+Projection builds only states reachable
+within the current finite horizon. Memoization compares the full state and
+remaining depth. A cache-key hint cannot identify a source state by itself.
+
+Every projected node is independently checked against the source:
+
+- At a leaf, the complete terminal resource vector and source goal agree.
+- At an internal node, the ordered actions and distinct ordered outcomes agree.
+- Every child precedes its parent and has the actual source successor state at
+  one less remaining step.
+- The root identifies the current full state and horizon.
+
+These checks preserve accumulated resources, the original comparison baseline,
+active models, and the remaining lifetime migration budget. Typed actions and
+outcomes receive canonical positional encodings in the wire graph.
+
+Requests after projection carry the returned `generation` and `seq`.
+`qualify` and `inspect` read the current projection. `select` chooses a qualified
+ordinal, `accept` checks a proposed original rank, and `optimal` selects from the
+checked optimal family. Accepted selection updates the native cursor and
+sequence. Stale source bindings and infeasible proposals are refused.
+A new `select`, `accept`, or `optimal` request establishes a new commitment at
+the current state; read-only queries preserve the retained commitment.
+
+`continue` identifies the realized local outcome. The native source computes
+the selected action's successor, checks the corresponding projected child,
+and retains its continuation rank with the original predicate and scalar bound.
+Programs additionally require the observed state and charge prescribed by the
+existing program interface. A refused request leaves the accepted session
+available for subsequent requests.
+
+The Node client never supplies a new source goal, accumulated cost, baseline,
+migration budget, or authoritative successor. An exported graph is an
+inspection and proposal interface; native state remains execution authority.
+
+## Why the representation is exact
+
+A leaf has one original identity and zero or one qualified identity. Ordered
+alternatives concatenate their catalogues. Distinct outcomes form an ordered
+Cartesian product of continuations. For total count `T` and qualified count `Q`:
+
+```text
+T(choice X Y)  = T(X) + T(Y)
+Q(choice X Y)  = Q(X) + Q(Y)
+T(product X Y) = T(X) * T(Y)
+Q(product X Y) = Q(X) * Q(Y)
+```
+
+Product selection decomposes the qualified ordinal using qualified-count
+radices, then recombines the selected child original ranks using total-count
+radices. Using qualified radices for that second step would erase infeasible
+holes and change original identities.
+
+`SymbolicFamily.lean` proves counts, exact selection, boundedness, completeness,
+inverse positions, and uniqueness. It connects the denotation to
+`AdaptiveFrontier.enumerate` and `GoalFrontier.feasible` through the existing
+`IncrementalPolicy.fresh_exact` theorem. Source theorems cover admissibility,
+universal terminal goals, retained outcomes, predicate relaxation, the checked
+optimum boundary, and all original scalar-optimal identities.
+
+`SymbolicProjection.lean` checks finite source-local facts and proves that an
+accepted graph unfolds to the authoritative source family. Its reference
+unfolding is separate from runtime count storage. `SymbolicDAG.lean` supplies the
+shared cached recurrence and validates actual inverse-rank memo transcripts.
+`SymbolicDecode.lean` checks one-layer action order, child bounds, and original
+rank recomposition. It proves that the child identity is the selected parent's
+exact outcome continuation. `OnlineSymbolic.lean` uses these proof-producing
+checks to construct its graph-indexed cursor and execute the certified action
+for both existing source backends.
+
+The JavaScript implementation is independently exercised against explicit
+enumeration and the native adapter. Compatibility histograms and weighted
+profile selectors remain executable algorithms with oracle evidence. This
+change does not claim a universal Lean theorem about JavaScript execution or
+every histogram query.
+
+## Validation and practical limits
+
+`symbolic_native_check.py` is mandatory in the complete cold gate. It runs the
+actual Node CLI, independent ordered-tree oracles, both native source adapters,
+refused requests, retained continuations, and complete captured replies checked
+by ordinary Lean kernel reduction. Mutated count, rank, goal, successor, and
+correlated-objective receipts must fail at the intended false proposition. A
+timeout, crash, missing import, or unrelated diagnostic fails the check.
+
+The deterministic report is `solver/results/symbolic-native.json`. The full
+gate reruns every prior campaign, audits all source and generated theorem
+axioms, preserves the original 58-theorem baseline, and binds the unchanged
+shared binary, executable inputs, example bytes, and expected reports.
+
+### Recorded execution
+
+The complete symbolic campaign runs the actual Node protocol twice and the
+actual native protocol twice, requiring byte-identical replies within each
+pair. The report records 27,081 Node replies per run and 595 native replies per
+run, with another 608 native-to-Node bridge replies. Independent small-tree
+oracles check 1,282 ordered identities, 210 predicate families, 12,820 inverse
+ranks, 6,793 qualified selections, and 5,026 optimal selections.
+
+| Actual case | Shared source graph | Exact policy family | Observed result |
+| --- | --- | --- | --- |
+| Program diagonal, depth 28 | 58 nodes, 84 edges | 268,435,456 scalar-optimal original identities | Selects the last identity and executes two observed continuations |
+| Program binary, horizon 16 | 17 nodes, 64 edges | `2^65535` identities | Executes all 16 observed continuations to the source goal |
+| Program correlated, horizon 16 | 49 nodes, 276 edges | `3^65535` total; `2^65535` scalar-optimal | Optimum 10; executes all 16 observed continuations |
+| Masked child choice | Small explicit source | Both globally optimal identities retained | Original ID 1 keeps a cost-2 child despite a local cost-1 alternative |
+| Funded migration | Existing adaptive-system source | Selected funded continuation | Actual cost 1, reference cost 10, remaining migration budget 0 |
+
+These large-family lazy queries construct zero coordinate histograms, profile
+products, or dominance comparisons. The separate measured depth-12 coordinate
+baseline constructs 4,096 profiles, performs 8,214 profile products, and makes
+8,415,254 dominance comparisons. The depth-28 coordinate histogram was not
+constructed; this is a measured smaller baseline and an actual larger lazy
+execution, not a same-size elapsed-time comparison.
+
+For the correlated horizon-16 case, original-rank selection and inverse-rank
+admission each record 63 rank-transform visits, including 30 memo hits. These
+counters measure the named transformers; independent certificate validation is
+additional work. The total policy count has 103,871 bits and 31,269 decimal
+digits. Exact arithmetic is also exercised with native 81-bit terminal values
+and 161-bit weighted scores. Both 1,024-argument AND and OR predicates survive
+selection and observed continuation.
+
+Ten complete captured native replies receive ordinary-kernel equality proofs.
+Five deliberately false receipts test count, rank, goal, successor, and scalar
+correlation. These finite receipts complement the general source and rank
+theorems; the full gate status is recorded in [VALIDATION.md](VALIDATION.md).
+
+Structural sharing does not make every problem small. Reachable source states
+can grow exponentially, coordinate histograms can have exponentially many
+distinct profiles, and count/rank integers have real bit complexity. Arbitrary
+rank traversal can require many distinct `(node,rank)` pairs. Explicit node,
+edge, count-bit, predicate, and optional histogram budgets apply in the Node
+client. Native projection separately bounds source nodes, count bits, rank
+visits, JSON input, and funded routes. It refuses more than 100,000 routes or
+100,000 total route entries before materializing them; accepted lifetime
+migration budgets are preserved exactly. The horizon cap alone is not a
+resource guarantee.
+
+This is exact finite-horizon reasoning over the supplied semantics. Generic
+proofs permit arbitrary state carriers; current native wire adapters use the
+existing program and funded-systems recipes. There is no claim of automatic
+program extraction, stochastic or infinite-horizon optimality, durable or
+authenticated Node versions, verified machine-code compilation, physical
+observation fidelity, or a universal polynomial-time bound.

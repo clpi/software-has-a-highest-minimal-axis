@@ -31,7 +31,34 @@ executable input and expected report, the theorem census/axioms, required check
 outcomes and the exact shared native binary. CI preserves these with its
 commit-labelled artifact; failed invocations replace stale pass status.
 
-## Recorded qualification
+## Symbolic family qualification
+
+The current source adds the shared symbolic family/projection/DAG proof modules,
+the native `symbolic` lane, lazy Node family queries, and captured-output kernel
+checks. Its required gate includes 30 commands: the 28 earlier commands, the
+Node symbolic oracle campaign, and the native symbolic integration campaign.
+The two JSONL source examples are included in the executable-input manifest.
+The original 29 reports remain standing obligations; the symbolic report adds
+the new source-adapter, rank, correlation, large-family, and refusal evidence.
+
+This source requires its own complete qualification. Prior PASS records below
+qualify their recorded manifests. The candidate receipt remains `NOT_RUN`
+until the complete gate finishes; focused tests do not stand in for that gate.
+
+The new general proofs relate accepted projections and cached counts to the
+existing ordered policy catalogue and terminal goals. A native scalar proposal
+is accepted only after exact threshold counts establish a feasible bound and
+the absence of a better natural-valued bound. Finite captured replies are
+checked by ordinary kernel reduction of the actual native dispatcher and reply
+function. Every field of the emitted JSON is included, and false count, rank,
+goal, successor, and scalar-correlation claims require the intended logical
+rejection. These checks do not make JavaScript, the native compiler, or physical
+observations part of the trusted proof kernel.
+
+See [SYMBOLIC-POLICY.md](SYMBOLIC-POLICY.md) for the API, proof connections, exact
+identity conventions, resource budgets, and limitations.
+
+## Prior circuit receipt qualification
 
 The circuit receipt execution change passed the complete ordinary cold gate in
 [source-push run 47804946943](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47804946943)
@@ -51,8 +78,9 @@ was downloaded and independently verified against that published checkout.
 The intermediate merge also passed
 [run 47820595952](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47820595952).
 
-The committed [receipt](../proof/receipt.json) and [complete log](../proof/CHECK.log)
-are the exact files downloaded from the successful push run's
+The prior [receipt](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/ddd53dfa9cc1890bc8f7951c9ed55da86b2773f0/proof/receipt.json)
+and [complete log](https://github.com/clpi/software-has-a-highest-minimal-axis/blob/ddd53dfa9cc1890bc8f7951c9ed55da86b2773f0/proof/CHECK.log)
+are the exact files downloaded from that successful push run's
 [artifact 16054718332](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47804946943/artifacts/16054718332).
 Its ZIP SHA-256 is
 `89698c8b9b28a6d1b2a2793415f0c5fd3d3ae4d768c46e0662a9c40168b79962`;
@@ -67,10 +95,10 @@ receipt SHA-256
 `889880c3933fc13055fc7a2455fdd0251a9a1a2413d749a5a561ecc9cf166f6a`,
 and log SHA-256
 `6d9af4ea5f41b5f69513250753295dbca7240c58d8b607590abd07364837c265`.
-The committed receipt and log retain the exact source-push artifact bytes;
+That evidence commit retains the exact source-push artifact bytes;
 the later run has its own elapsed time and log hash.
 
-| Complete current qualification | Verified result |
+| Complete circuit qualification | Verified result |
 | --- | --- |
 | Executable inputs | 169; digest `0c464cb35e441e4037f321d898f32c5b8b9667f723e540a9c908468e11499a99` |
 | Expected reports | All 29 byte-identical to the frozen source checkout |
@@ -168,7 +196,7 @@ expected-report manifest, theorem ledger and native executable hash in
 commit-labelled artifact. A passing receipt qualifies its recorded file
 hashes; changing executable inputs requires a fresh complete gate.
 
-The combined gate has 28 mandatory validation commands, including both the
+That prior combined gate had 28 mandatory validation commands, including both the
 certificate runner's adversarial controls and the systems policy-repair
 campaign. Standing incremental certificates use fresh processes for state
 and outcome modules, retain the full renderer equalities, and explicitly

@@ -14,6 +14,9 @@ engaged hyperedge.
 
 ## Contents
 
+- [solver/SYMBOLIC-POLICY.md](solver/SYMBOLIC-POLICY.md) — exact predicate-qualified
+  policy families over a checked native source DAG, all scalar-optimal original
+  identities, lazy coordinate profiles, and retained program/system continuation.
 - [solver/SESSION-GUARANTEES.md](solver/SESSION-GUARANTEES.md) — complete program
   request-history proofs, exact incremental policy repair, retained evidence and
   bounds, transport failure controls, and input-bound validation receipts.
