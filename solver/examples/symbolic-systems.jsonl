@@ -1,0 +1,5 @@
+{"limit":100,"op":"project","recipe":[{"context":{"actors":["system","environment"],"labels":["request","reply"],"metrics":[{"name":"metric0","peak":false,"unit":"declared-units"}],"scope":"finite-systems"},"horizon":1,"model":{"edges":[{"cost":[10],"label":0,"source":0,"target":0}],"observations":[0],"owners":[0]},"op":"start","state":0,"weights":[1]},{"catalogue":[{"model":{"edges":[{"cost":[1],"label":0,"source":0,"target":0}],"observations":[0],"owners":[0]},"overhead":[0],"state":0}],"epoch":0,"migration_budget":1,"op":"adapt","seq":1}],"source":"systems"}
+{"generation":1,"op":"qualify","predicate":{"op":"caps","values":[2]},"seq":0}
+{"generation":1,"op":"select","ordinal":"0","predicate":{"op":"caps","values":[2]},"seq":0}
+{"generation":1,"op":"continue","outcome":0,"seq":1}
+{"generation":1,"op":"qualify","predicate":{"op":"caps","values":[2]},"seq":2}

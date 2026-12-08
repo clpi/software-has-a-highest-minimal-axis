@@ -32,7 +32,7 @@ def input_manifest() -> dict[str, str]:
                     or (path.is_relative_to(ROOT / "solver/results") and path.suffix == ".json")
                     or path == ROOT / "proof/receipt.json"):
                 continue
-            if path.suffix not in {".lean", ".py", ".sh", ".json", ".cjs", ".yml"} and path.name != "lean-toolchain":
+            if path.suffix not in {".lean", ".py", ".sh", ".json", ".jsonl", ".cjs", ".yml"} and path.name != "lean-toolchain":
                 continue
             entries[path.relative_to(ROOT).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     return dict(sorted(entries.items()))
@@ -244,7 +244,7 @@ def main() -> int:
                              "qualification_check.py", "reasoning_certificate_check.py",
                              "streaming_check.py", "circuit_check.py", "systems_check.py",
                              "adaptive_check.py", "program_check.py", "policy_repair_check.py",
-                             "systems_repair_check.py"):
+                             "systems_repair_check.py", "symbolic_native_check.py"):
                 command = [sys.executable, str(ROOT / "solver" / filename)]
                 with subprocess.Popen(command, cwd=ROOT, env=env, text=True, stdout=subprocess.PIPE,
                                       stderr=subprocess.STDOUT, bufsize=1) as process:
@@ -258,7 +258,7 @@ def main() -> int:
 
         require(input_manifest() == inputs, "Gate inputs changed during validation")
         require(report_manifest() == reports, "Expected validation reports changed during validation")
-        emit("GATE PASS: original proof baseline, exact HMA admission and complete original-definition rendering, kernel-checked incremental certificates, hypergraph/replay/counting proofs, complete parametric Pareto identity coverage, retained adaptive-policy atlas, globally optimal bounded controllers, streaming native select/execute/measure/admit qualification, exact compositional circuits and selected derivations, cumulative semantic evidence across branches and revisions, conflict-aware witnesses, arbitrary-state machine and resource semantics, exact finite machine comparison and hypergraph refutations, robust workload measurement, complete capability portfolios, state-preserving funded migrations, final-resource minimax control, reconstruction, exponential controls, actual affected-region relation repair, generated verified refutations, joint funded migration and execution, complete contingent-policy Pareto catalogues, retained original resource bounds, arbitrary-state semantic policy transport, guarded natural-state programs and universal terminal goals, observed state and charge admission, captured native kernel receipts, incremental scored policy repair across semantic revisions, profile-keyed dominance reuse, canonical hypergraph support and cumulative reconstruction, ordered lawful variations and induced composition, shared keyed policy repair across program and funded-system adapters, sequence-preserving current preparation reuse, exact correlated scalar objectives, linked-prefix kernel certificates, and byte-exact determinism")
+        emit("GATE PASS: original proof baseline, exact HMA admission and complete original-definition rendering, kernel-checked incremental certificates, hypergraph/replay/counting proofs, complete parametric Pareto identity coverage, retained adaptive-policy atlas, globally optimal bounded controllers, streaming native select/execute/measure/admit qualification, exact compositional circuits and selected derivations, cumulative semantic evidence across branches and revisions, conflict-aware witnesses, arbitrary-state machine and resource semantics, exact finite machine comparison and hypergraph refutations, robust workload measurement, complete capability portfolios, state-preserving funded migrations, final-resource minimax control, reconstruction, exponential controls, actual affected-region relation repair, generated verified refutations, joint funded migration and execution, complete contingent-policy Pareto catalogues, retained original resource bounds, arbitrary-state semantic policy transport, guarded natural-state programs and universal terminal goals, observed state and charge admission, captured native kernel receipts, incremental scored policy repair across semantic revisions, profile-keyed dominance reuse, canonical hypergraph support and cumulative reconstruction, ordered lawful variations and induced composition, shared keyed policy repair across program and funded-system adapters, sequence-preserving current preparation reuse, exact correlated scalar objectives, checked reachable source DAGs, predicate-qualified original policy identities, checked scalar-optimum boundaries, exact retained symbolic continuations, linked-prefix kernel certificates, and byte-exact determinism")
         receipt.update(status="PASS", elapsed_seconds=round(time.monotonic() - started, 3),
                        check_log_sha256=hashlib.sha256((ROOT / "proof/CHECK.log").read_bytes()).hexdigest(),
                        reports_unchanged=True, inputs_unchanged=True, native_binary_unchanged=True)

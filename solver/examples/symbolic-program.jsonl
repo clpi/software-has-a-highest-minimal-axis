@@ -1,0 +1,5 @@
+{"limit":100,"op":"project","recipe":[{"horizon":1,"initial":{"control":0,"registers":[]},"op":"start","program":{"dimensions":1,"goal":{"left":{"control":true},"op":"eq","right":{"const":2}},"instructions":[{"action":0,"costs":[{"const":0}],"guard":{"true":true},"outcome":0,"target":{"const":1},"updates":[]},{"action":1,"costs":[{"const":3}],"guard":{"true":true},"outcome":1,"target":{"const":2},"updates":[]},{"action":2,"costs":[{"const":3}],"guard":{"true":true},"outcome":2,"target":{"const":2},"updates":[]}],"modes":["additive"],"owner":{"const":0}}}],"source":"program"}
+{"generation":1,"op":"qualify","predicate":{"arg":{"op":"false"},"op":"not"},"seq":0}
+{"generation":1,"op":"optimal","ordinal":"0","predicate":{"op":"true"},"seq":0,"weights":[1]}
+{"generation":1,"observed":{"accumulated":[3],"charged":[3],"control":2,"registers":[]},"op":"continue","outcome":0,"seq":1}
+{"generation":1,"op":"qualify","predicate":{"op":"caps","values":[3]},"seq":2}

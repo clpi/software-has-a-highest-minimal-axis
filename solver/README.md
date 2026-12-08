@@ -55,6 +55,13 @@ the check.
 
 ## Incremental use and the existing interface
 
+[SYMBOLIC-POLICY.md](SYMBOLIC-POLICY.md) adds the `symbolic` lane and the Node
+projection client. A source-checked reachable DAG supports predicate-qualified
+counts, original-rank selection and inverse ranks, every globally scalar-optimal
+identity, and retained native program/system continuation. The new family
+queries and `optimal` avoid constructing coordinate histograms. The complete gate exercises
+both source adapters and checks captured native replies in the Lean kernel.
+
 The persistent online and parametric interfaces are documented in
 [PARAMETRIC-REASONING.md](PARAMETRIC-REASONING.md). `reasoning.py` builds one fixed
 native executable, then reads current requests without generating source for
