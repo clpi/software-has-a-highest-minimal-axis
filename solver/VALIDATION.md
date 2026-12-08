@@ -41,6 +41,16 @@ The PR synthetic checkout `8bf210e0e6af9006e2b00a4557e56a43186b378d`
 and the landed merge `bc096e43e7cd6291b6264c3b6a42713181ff23e1` have the
 identical source tree `a6652851bf0faad40b291913dd42a58538a2736c`.
 
+The published evidence commit `ddd53dfa9cc1890bc8f7951c9ed55da86b2773f0`
+subsequently passed the complete gate in
+[main run 47821125245](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47821125245).
+Its executable inputs and expected reports are identical to the qualified
+candidate. The separately retained
+[artifact 16062162494](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47821125245/artifacts/16062162494)
+was downloaded and independently verified against that published checkout.
+The intermediate merge also passed
+[run 47820595952](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47820595952).
+
 The committed [receipt](../proof/receipt.json) and [complete log](../proof/CHECK.log)
 are the exact files downloaded from the successful push run's
 [artifact 16054718332](https://github.com/clpi/software-has-a-highest-minimal-axis/actions/runs/47804946943/artifacts/16054718332).
@@ -51,11 +61,20 @@ the receipt SHA-256 is
 and the log SHA-256 is
 `d9bd19b795841d6abea4e1f92185511e136d84c8d62468530b8fc4cfbcbf22d8`.
 
+The final-main artifact has ZIP SHA-256
+`325fb610c577cbb7bf0bfd3cb018eb9cb372dc47f1242963ade7e45b6a806079`,
+receipt SHA-256
+`889880c3933fc13055fc7a2455fdd0251a9a1a2413d749a5a561ecc9cf166f6a`,
+and log SHA-256
+`6d9af4ea5f41b5f69513250753295dbca7240c58d8b607590abd07364837c265`.
+The committed receipt and log retain the exact source-push artifact bytes;
+the later run has its own elapsed time and log hash.
+
 | Complete current qualification | Verified result |
 | --- | --- |
 | Executable inputs | 169; digest `0c464cb35e441e4037f321d898f32c5b8b9667f723e540a9c908468e11499a99` |
 | Expected reports | All 29 byte-identical to the frozen source checkout |
-| Mandatory commands | All 28 passed in the required order in both hosted runs |
+| Mandatory commands | All 28 passed in the required order in all three independently verified hosted runs |
 | Cold compilation | All 84 Lean source modules, each exactly once in valid import order |
 | Named declarations | All 2,364 source/log/receipt mappings and axiom sets checked |
 | Actual theorem environment | 5,595 constants, including 3,231 generated helpers; zero custom logical axioms |
@@ -63,19 +82,22 @@ and the log SHA-256 is
 | Incremental certificates | All 555 generated named proofs retained and audited |
 | Circuit certificates | All 25 captured cases, 30 named proofs and nine intended logical rejections |
 | Shared native executable | `b17feb99d48edf867ac019f8baa5a63a4c2fe707d1439361b12c06d4e0f1c6d7`, unchanged within each run |
-| Complete gate elapsed time | Push: 1,424.926 seconds; PR: 1,745.223 seconds |
+| Complete gate elapsed time | Push: 1,424.926 seconds; PR: 1,745.223 seconds; published main: 1,904.358 seconds |
 
-Both downloaded ZIPs were checked against GitHub's sizes and digests, extracted
+All three downloaded ZIPs were checked against GitHub's sizes and digests, extracted
 with an exact member allowlist, and independently verified against all frozen
 input/report hashes, source declarations, printed axioms, import order and
 run/job/artifact identities. The reports, theorem ledgers and native binary
-hashes match across both runs. Their logs differ only in two explicitly
+hashes match across all three runs. Their logs differ only in two explicitly
 indicative synthetic timing measurements.
 
-This evidence update changes only documentation and recorded logs/receipts.
-It preserves all 169 executable-input hashes and all 29 expected-report hashes.
-Later main-push runs have separately identified complete artifacts; the stored
-receipt qualifies its exact manifest, not an unexamined later source change.
+The published evidence update changed only documentation and recorded
+logs/receipts. The subsequent documentation correction to adaptive-system
+repair limits also preserves all 169 executable-input hashes and all 29
+expected-report hashes. Later main-push runs have separately identified
+complete artifacts; the stored receipt qualifies its exact manifest, not an
+unexamined later source change. The [PR #14 closure record](https://github.com/clpi/software-has-a-highest-minimal-axis/pull/14)
+identifies completed follow-up runs without replacing the committed evidence.
 
 ### Separate local execution status
 
@@ -93,7 +115,7 @@ audit, and the first six required commands. Its last checkpoint was at
 local PASS was observed. The original RUNNING receipt, log, manifests and
 interruption observation are retained in
 [the local interruption record](measurements/circuit-local-interruption.log).
-That partial invocation is not counted as either of the complete passes above.
+That partial invocation is not counted as any of the complete passes above.
 
 ### Prior qualification of shared systems policy repair
 

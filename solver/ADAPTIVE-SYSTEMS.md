@@ -391,10 +391,18 @@ The implementation does not establish:
   equivalence, or complete nondeterministic trace-language equivalence.
 - A migration that relaxes current-to-new cost refinement while retaining only
   original-baseline safety.
-- Incremental maintenance of the complete policy frontier across arbitrary
-  model, horizon, catalogue, or live-state changes. Such mutations invalidate
-  preparation; retained conditional continuation is the supported reuse path.
-- A cached scalar joint planner or a polynomial policy enumeration algorithm.
+- Unconditional reuse of the current preparation or selected continuation after
+  unrelated model, horizon, catalogue, or live-state mutations. These invalidate
+  the current objects while retaining the policy and dominance archives for
+  explicit `frontier_prepare` or `scalar_prepare`. Historical repair checks the
+  current dependencies before reusing archived results; consecutive current
+  preparations use the proved sequence-only transport. See
+  [SYSTEMS-REPAIR.md](SYSTEMS-REPAIR.md) for that implemented repair lifecycle.
+- A polynomial policy enumeration algorithm or a claimed cold scalar speedup.
+  `scalar_prepare` supplies cached policies for `joint_plan` and `joint_tick`;
+  unprepared scalar queries retain their Bellman computation. An accepted scalar
+  tick clears its preparation, and no retained scalar continuation protocol is
+  supplied.
 
 Finite completeness has a real cost.
 [PolicySpace.lean](../proof/PolicySpace.lean) proves the exact generic count:
