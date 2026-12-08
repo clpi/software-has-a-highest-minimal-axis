@@ -1032,7 +1032,7 @@ def main():
                   "observed continuations, revision/refusal controls, and ordinary-kernel captured replies")
             print(verify.canonical(report), end="")
         return 0
-    except (OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
+    except (ImportError, OSError, ValueError, RuntimeError, subprocess.SubprocessError) as error:
         print("SYMBOLIC NATIVE REJECTED: " + str(error))
         return 1
 
