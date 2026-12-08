@@ -104,7 +104,7 @@ function predicate(raw,d){
   return {value:normalized,key:JSON.stringify(normalized),test:compile(normalized)};
 }
 class Atlas {
-  #versions=[];#index=new Map();#histories=new Map();#families=new Map();#scalars=new Map();
+  #versions=[];#index=new Map();#histories=new Map();#families=new Map();#scalars=new Map();#frontiers=[];
   #get(v){return this.#versions[idx(v,this.#versions.length)];}
   #structural(raw,state,horizon,layered,eager){
     const m=model(raw,layered),work=zeroWork(),live=new Map(),staged=[],index=new Map();
@@ -263,6 +263,93 @@ class Atlas {
     const n=this.#get(version),rank=nat(id);invariant(rank<n.total,"policy rank out of range");
     const ctx=this.#context(n,raw),count=this.#family(n,ctx),ordinal=this.#rankFamily(n,rank,ctx);
     const result={...this.#policy(n,rank),qualified:ordinal!==null,ordinal:ordinal===null?null:String(ordinal),count:String(count),work:ctx.work};this.#publishFamily(ctx);return result;
+  }
+  // Frontier pages reuse the existing universal-terminal family algebra.
+  // A box is a vector of indices into sorted reachable terminal domains.
+  // All mutable search state is local until the complete page succeeds.
+  #frontierDomain(n,work){
+    const seen=new Set(),domains=Array.from({length:n.d},()=>new Set());
+    let cells=0,edges=0;const stack=[n];
+    while(stack.length){
+      const v=stack.pop();if(seen.has(v.version))continue;seen.add(v.version);
+      if(v.valid===0n)continue;
+      if(v.h===0){
+        for(let i=0;i<n.d;i++){invariant(++cells<=LIMITS.products,"frontier domain budget exceeded");domains[i].add(v.p[i]);}
+      }else for(const a of v.actions)for(const c of a.children){invariant(++edges<=LIMITS.edges,"frontier domain edge budget exceeded");stack.push(c.node);}
+    }
+    work.domain_nodes=seen.size;work.domain_cells=cells;work.domain_edges=edges;
+    return domains.map(s=>[...s].sort((a,b)=>a<b?-1:a>b?1:0));
+  }
+  #frontierPage(n,base,domains,initial,limit,work){
+    invariant(Number.isSafeInteger(limit)&&limit>0&&limit<=1000,"invalid frontier page size");
+    let boxes=initial.map(b=>b.slice()),local=new Map(),queries=new Map(),points=[];
+    const compare=(a,b)=>{work.box_comparisons++;invariant(work.box_comparisons<=LIMITS.comparisons,"frontier box comparison budget exceeded");return a.every((x,i)=>x<=b[i]);};
+    const context=b=>{
+      const k=b.join(",");
+      if(queries.has(k))return queries.get(k);
+      invariant(++work.threshold_queries<=100000,"frontier threshold query budget exceeded");
+      invariant(work.threshold_queries*n.d<=LIMITS.products,"frontier threshold coordinate budget exceeded");
+      const caps={op:"caps",values:b.map((x,i)=>String(domains[i][x]))};
+      const raw=base.value.op==="true"?caps:{op:"and",args:[base.value,caps]};
+      const ctx=this.#context(n,raw,work);ctx.local=local;
+      const count=this.#family(n,ctx);
+      invariant(local.size<=LIMITS.nodes&&work.predicate_nodes<=LIMITS.products&&work.count_products<=LIMITS.products,"frontier family work budget exceeded");
+      const v={ctx,count};queries.set(k,v);return v;
+    };
+    const feasible=b=>context(b).count>0n;
+    const insert=(next,b)=>{
+      if(!feasible(b))return;
+      if(next.some(c=>compare(b,c)))return;
+      for(let i=next.length-1;i>=0;i--)if(compare(next[i],b))next.splice(i,1);
+      invariant(next.length<LIMITS.nodes,"frontier box budget exceeded");next.push(b);
+    };
+    if(boxes.length&&!feasible(boxes[0])&&boxes.length===1)boxes=[];
+    while(boxes.length&&points.length<limit){
+      const p=boxes[0].slice();
+      for(let i=0;i<n.d;i++){
+        let lo=0,hi=p[i];
+        while(lo<hi){const mid=Math.floor((lo+hi)/2);p[i]=mid;work.bisections++;if(feasible(p))hi=mid;else lo=mid+1;}
+        p[i]=lo;
+      }
+      const {ctx,count}=context(p);invariant(count>0n,"frontier point not feasible");
+      const first=this.#selectFamily(n,0n,ctx);
+      const last=this.#selectFamily(n,count-1n,ctx);
+      invariant(work.rank_nodes<=LIMITS.products,"frontier rank work budget exceeded");
+      points.push({profile:p.map((x,i)=>String(domains[i][x])),count:String(count),first:String(first),last:String(last),predicate:ctx.predicate.value});
+      // Subtract the upward orthant globally, not just from the chosen box.
+      // Every remaining maximal box has at least one qualifying policy.
+      const next=[];
+      for(const b of boxes)for(let i=0;i<n.d;i++)if(p[i]>0){
+        invariant(++work.box_splits<=LIMITS.products,"frontier box split budget exceeded");
+        const c=b.slice();c[i]=Math.min(c[i],p[i]-1);insert(next,c);
+      }
+      boxes=next;
+    }
+    return {points,boxes,local};
+  }
+  #frontierResult(n,base,domains,boxes,limit,prior,work){
+    work.threshold_queries=0;work.bisections=0;work.box_splits=0;work.box_comparisons=0;
+    const result=this.#frontierPage(n,base,domains,boxes,limit,work);
+    const count=prior+BigInt(result.points.length);
+    let cursor=null;
+    if(result.boxes.length){
+      invariant(this.#frontiers.length<LIMITS.nodes,"frontier cursor budget exceeded");
+      cursor=this.#frontiers.length;
+      this.#frontiers.push({version:n.version,base,domains,boxes:result.boxes,prior:count});
+    }
+    // Frontier-specific threshold caches are request-local; do not fill the
+    // persistent family archive with every coordinate bisection.
+    return {version:n.version,points:result.points,complete:result.boxes.length===0,cursor,distinct_emitted:String(count),
+      remaining_boxes:result.boxes.length,work};
+  }
+  frontier(version,raw,limit=100){
+    const n=this.#get(version),base=predicate(raw,n.d),work=zeroWork(),domains=this.#frontierDomain(n,work);
+    const boxes=n.valid===0n?[]:[domains.map(a=>a.length-1)];
+    return this.#frontierResult(n,base,domains,boxes,limit,0n,work);
+  }
+  frontierNext(cursor,limit=100){
+    const c=this.#frontiers[idx(cursor,this.#frontiers.length)],work=zeroWork();
+    return this.#frontierResult(this.#get(c.version),c.base,c.domains,c.boxes,limit,c.prior,work);
   }
   optimal(version,weights,options={}){
     const n=this.#get(version),w=width(weights,n.d,"weights").map(nat);keys(options,[],["predicate","ordinal","preferred"]);

@@ -32,7 +32,7 @@ function fields(q,required,optional=[]){
     !Object.keys(q).every(k=>required.includes(k)||optional.includes(k)))throw new Error('unexpected or missing request fields');
 }
 function dispatch(q){
-  fields(q,['op'],['model','state','horizon','projection','version','id','profile','ordinal','weights','kind','preferred','predicate','bounds']);
+  fields(q,['op'],['model','state','horizon','projection','version','id','profile','ordinal','weights','kind','preferred','predicate','bounds','limit','cursor']);
   switch(q.op){
     case 'prepare':fields(q,['op','model','state','horizon']);return atlas.prepare(q.model,q.state,q.horizon);
     case 'compile':fields(q,['op','model','state','horizon']);return atlas.compile(q.model,q.state,q.horizon);
@@ -46,6 +46,8 @@ function dispatch(q){
     case 'qualify':fields(q,['op','version'],['predicate','bounds']);return atlas.qualify(q.version,q.predicate,q.bounds);
     case 'select_qualified':fields(q,['op','version','ordinal'],['predicate']);return atlas.selectQualified(q.version,q.predicate,q.ordinal);
     case 'rank_qualified':fields(q,['op','version','id'],['predicate']);return atlas.rankQualified(q.version,q.predicate,q.id);
+    case 'frontier':fields(q,['op','version'],['predicate','limit']);return atlas.frontier(q.version,q.predicate,q.limit);
+    case 'frontier_next':fields(q,['op','cursor'],['limit']);return atlas.frontierNext(q.cursor,q.limit);
     case 'optimal':{
       fields(q,['op','version','weights'],['predicate','ordinal','preferred']);const options={};
       for(const k of ['predicate','ordinal','preferred'])if(Object.hasOwn(q,k))options[k]=q[k];

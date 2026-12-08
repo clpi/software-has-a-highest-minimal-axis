@@ -201,6 +201,7 @@ def main() -> int:
             emit("GATE ATTACK CONTROL: PASS (unused metaprogram-generated logical axiom rejected)")
             commands = [
                 ["node", str(ROOT / "solver/symbolic_policy.cjs")],
+                ["node", str(ROOT / "solver/symbolic_frontier_check.cjs")],
                 [sys.executable, str(ROOT / "solver/transport_check.py")],
                 [sys.executable, str(ROOT / "solver/certificate_runner_check.py")],
                 [sys.executable, str(ROOT / "solver/check.py")],
